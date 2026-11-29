@@ -203,7 +203,7 @@ outputs/v1_fashion_mnist/  Fashion-MNIST results, same phase/step folders
 proposals/           the project proposal and our group proposal
 reports/             LaTeX final reports (MNIST, Fashion-MNIST, both datasets), progress report, Word and Markdown report folders
 research_paper/      the journal paper (draft on branch feature/integrated-research-paper)
-presentation/        slides
+presentation/        slides, poster and video notes
 demo/                pipeline diagram and interactive HTML plots
 cookbooks/           kept for walkthrough notebooks (none yet)
 .github/workflows/   the automatic test run on every push and pull request
