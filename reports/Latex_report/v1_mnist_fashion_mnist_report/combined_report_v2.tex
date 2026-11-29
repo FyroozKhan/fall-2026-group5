@@ -59,7 +59,7 @@
 
 	\vfill
 	\begin{abstract}
-	Deep neural networks can reach high average accuracy and still fail in systematic ways that explanations of individual predictions do not reveal. This project uses a Self-Organizing Map (SOM), trained with the NNSOM library on the penultimate-layer features of a fixed LeNet-5, as a post-training tool for error analysis, novelty detection and guided retraining. The same pre-registered pipeline was applied to MNIST (99.18\% test accuracy) and to the harder Fashion-MNIST (90.90\%), and every result was compared with a chance level or a simple baseline. On both datasets the classes form distinct regions on the map (purity 98.2\% and 89.3\%, against about 17\% under label shuffling), and the network's errors concentrate in a few cells where classes overlap, at 11.1 and 3.9 times their expected share. However, a k-means clustering locates the errors equally well, and the network's own softmax confidence locates them better. For novelty detection, the SOM's quantization error separates SVHN images from MNIST well (AUROC 0.981) but from Fashion-MNIST only weakly (0.789), and the energy score is better on both datasets. On clothing classes withheld from training, however, the SOM outperforms the network's confidence (+0.046 AUROC). For guided retraining, adding augmented copies of SOM-selected hard images reduced the error in the hotspot cells on MNIST (11.4\% to 7.8\%), but not significantly on Fashion-MNIST, and selecting the least-confident images was equally effective. Curriculum learning degraded accuracy on both datasets. Overall, the SOM is most useful as an explanatory tool that shows where, and between which classes, a network fails; it is not a better error detector, novelty detector or sample selector than simpler methods.
+	Deep neural networks can reach high average accuracy and still fail in systematic ways that explanations of individual predictions do not reveal. This project uses a Self-Organizing Map (SOM), trained on the penultimate-layer features of a fixed LeNet-5 with the NNSOM library (modified training loop; no other SOM package was used), as a post-training tool for error analysis, novelty detection and guided retraining. The same pre-registered pipeline was applied to MNIST (99.18\% test accuracy) and to the harder Fashion-MNIST (90.90\%), and every result was compared with a chance level or a simple baseline. The study is limited to one network (LeNet-5) and two $28\times28$ grayscale datasets. On both datasets the classes form distinct regions on the map (purity 98.2\% and 89.3\%, against about 17\% under label shuffling), and the network's errors concentrate in a few cells where classes overlap, at 11.1 and 3.9 times their expected share. However, in our experiments a k-means clustering located the errors about as well, and the network's own softmax confidence located them better. For novelty detection, the SOM's quantization error separates SVHN images from MNIST well (AUROC 0.981) but from Fashion-MNIST only weakly (0.789), and the energy score was better on both datasets. On clothing classes withheld from training, however, the SOM scored higher than the network's confidence on average (+0.046 AUROC over five class splits). For guided retraining, adding augmented copies of SOM-selected hard images reduced the error in the hotspot cells on MNIST (11.4\% to 7.8\%, a 31\% reduction), but not significantly on Fashion-MNIST, and selecting the least-confident images gave no significantly different result. Over all test images, the net change varied in sign between seeds (MNIST $-12$ to $+31$ mistakes, Fashion-MNIST $-49$ to $+69$). Curriculum learning lowered accuracy on both datasets in our setting. Overall, the SOM is most useful as an explanatory tool that shows where, and between which classes, a network fails; in our experiments it was not a better error detector, novelty detector or sample selector than the simpler methods we compared.
 	\end{abstract}
 	\vfill
 \end{titlepage}
@@ -70,7 +70,7 @@
 
 Deep learning models achieve high accuracy on standard benchmarks, yet they often fail unexpectedly in deployment. Understanding \emph{why} a model fails is therefore as important as improving its average accuracy. Widely used interpretability methods such as saliency maps~\cite{simonyan2014saliency}, LIME~\cite{ribeiro2016lime} and SHAP~\cite{lundberg2017shap} explain individual predictions: they identify the input features that influenced a single output, but they do not reveal whether the errors follow a pattern across the dataset.
 
-This project uses a Self-Organizing Map (SOM)~\cite{kohonen1990som} to obtain a global, post-training view of a trained network. A SOM projects high-dimensional data onto a two-dimensional grid so that similar inputs are mapped to nearby cells. We train a convolutional neural network (CNN), extract the 84-dimensional representation it computes for each image before the output layer (the \emph{embedding}), and train a SOM on these embeddings with the NNSOM library~\cite{jafari_nnsom}. The map is then used for three tasks:
+This project uses a Self-Organizing Map (SOM)~\cite{kohonen1990som} to obtain a global, post-training view of a trained network. A SOM projects high-dimensional data onto a two-dimensional grid so that similar inputs are mapped to nearby cells. We train a convolutional neural network (CNN), extract the 84-dimensional representation it computes for each image before the output layer (the \emph{embedding}), and train a SOM on these embeddings with the NNSOM library~\cite{jafari_nnsom}, using a modified training loop (Section~\ref{sec:method}); no other SOM package was used. The map is then used for three tasks:
 \begin{itemize}
   \item \textbf{Error analysis:} identifying where the network's errors fall on the map, and why.
   \item \textbf{Novelty detection:} flagging inputs that differ from the training distribution.
@@ -83,8 +83,8 @@ The complete pipeline was applied to two datasets under the same design: MNIST h
 \begin{itemize}
   \item A reusable pipeline (CNN $\rightarrow$ embeddings $\rightarrow$ SOM $\rightarrow$ error analysis, novelty detection and guided retraining) that runs without modification on both datasets.
   \item Evidence that classification errors concentrate in regions where classes overlap on the map, on both datasets and for three grid sizes, well beyond chance.
-  \item A controlled comparison with simple baselines, showing that the network's own confidence detects errors and far out-of-distribution inputs better than the map, and that k-means clustering locates errors about as well as the SOM.
-  \item Two settings in which the SOM adds value: it outperforms the network's confidence on unseen clothing classes, and on MNIST it identified training images whose augmentation reduced the errors in the affected regions.
+  \item A controlled comparison with simple baselines, showing that, in our experiments, the network's own confidence detected errors and far out-of-distribution inputs better than the map, and that k-means clustering located errors about as well as the SOM.
+  \item Two settings in which the SOM was useful in our experiments: it scored higher than the network's confidence on average on unseen clothing classes, and on MNIST the training images it selected, once augmented, were followed by fewer errors in the affected regions.
 \end{itemize}
 
 The remainder of the report is organised as follows. Section~\ref{sec:problem} states the problem and the objectives of the project proposal. Section~\ref{sec:related} reviews related work. Section~\ref{sec:method} describes the pipeline phase by phase. Section~\ref{sec:results} presents the experimental protocol, the results tables and the figures for both datasets. Section~\ref{sec:discussion} discusses the findings and limitations, and Section~\ref{sec:conclusion} concludes.
@@ -122,7 +122,7 @@ The remainder of the report is organised as follows. Section~\ref{sec:problem} s
 
 \textbf{Explaining individual predictions.} Saliency maps~\cite{simonyan2014saliency} highlight the pixels that most affect a class score, LIME~\cite{ribeiro2016lime} fits an interpretable local model around a single prediction, and SHAP~\cite{lundberg2017shap} attributes a prediction to its input features. These methods address the question ``why was this prediction made?''. We address a complementary question: ``where in the feature space do the errors concentrate?''.
 
-\textbf{Self-Organizing Maps.} Kohonen's SOM~\cite{kohonen1990som} preserves the neighbourhood structure of the data on a low-dimensional grid, and Vesanto and Alhoniemi~\cite{vesanto2000clustering} showed how the cells of a trained map can be clustered and evaluated. NNSOM~\cite{jafari_nnsom} provides the training algorithm and quality measures used in this work. SOM-VAE~\cite{fortuin2019somvae} and DESOM~\cite{forest2021desom} learn the representation and the map jointly. We deliberately keep the network fixed instead, so that the contribution of the map can be assessed in isolation.
+\textbf{Self-Organizing Maps.} Kohonen's SOM~\cite{kohonen1990som} preserves the neighbourhood structure of the data on a low-dimensional grid, and Vesanto and Alhoniemi~\cite{vesanto2000clustering} showed how the cells of a trained map can be clustered and evaluated. NNSOM~\cite{jafari_nnsom} provides the SOM implementation and quality measures used in this work. We modified its training loop so that the winning cell of every image is recomputed at each epoch; no other SOM package was used. SOM-VAE~\cite{fortuin2019somvae} and DESOM~\cite{forest2021desom} learn the representation and the map jointly. We deliberately keep the network fixed instead, so that the contribution of the map can be assessed in isolation.
 
 \textbf{Discovering systematic errors.} Domino~\cite{eyuboglu2022domino} identifies data slices on which a model underperforms and describes them in natural language, and the Spotlight~\cite{deon2022spotlight} searches the representation space for regions of high loss. These methods are closest to our error analysis. Our approach differs in two respects: it uses a topology-preserving map that yields a single, interpretable view of the feature space, and it tests every claim against chance and against simple baselines.
 
@@ -162,7 +162,7 @@ The project follows the four phases of the proposal: model training baseline, SO
 
 \subsection{Phase 2: SOM Training and Visualization}
 
-\textbf{SOM principle.} A SOM is a competitive network consisting of a layer of neurons arranged on a grid, each with a weight vector of the same dimension as the input~\cite{kohonen1990som,hagan2014nnd_ch16}. For each input, the neuron whose weight vector is closest wins the competition. The winner and its neighbours on the grid then move their weights towards the input. Because neighbouring neurons are updated together, nearby cells come to represent similar inputs, and the grid becomes a two-dimensional summary of the data. NNSOM uses the batch version of this rule~\cite{hagan2014nnd_ch26}, which requires no learning rate: after each pass over the data, each weight vector is replaced by a weighted average of the embeddings whose winning neurons lie in its neighbourhood. Figure~\ref{fig:som_explained} illustrates these steps.
+\textbf{SOM principle.} A SOM is a competitive network consisting of a layer of neurons arranged on a grid, each with a weight vector of the same dimension as the input~\cite{kohonen1990som,hagan2014nnd_ch16}. For each input, the neuron whose weight vector is closest wins the competition. The winner and its neighbours on the grid then move their weights towards the input. Because neighbouring neurons are updated together, nearby cells come to represent similar inputs, and the grid becomes a two-dimensional summary of the data. We use the batch version of this rule~\cite{hagan2014nnd_ch26}, which requires no learning rate: after each pass over the data, each weight vector is replaced by a weighted average of the embeddings whose winning neurons lie in its neighbourhood. NNSOM~\cite{jafari_nnsom} supplies the implementation, but we replaced its training loop with a modified one that recomputes the winning neuron of every embedding at each epoch (NNSOM 1.8.x selects the winners from the initial weights); no other SOM package was used. Figure~\ref{fig:som_explained} illustrates these steps.
 
 \begin{figure}[H]
 \centering
@@ -172,11 +172,12 @@ The project follows the four phases of the proposal: model training baseline, SO
 \end{figure}
 
 \begin{itemize}
-  \item \textbf{Map training.} A hexagonal $15\times15$ SOM (225 cells) is trained with NNSOM's batch rule on the 49,000 training embeddings for 250 epochs, with the neighbourhood radius decreasing from 11 to 1 (seed 42). Each image is assigned to its best-matching unit (BMU), the cell with the closest weight vector. Map quality is measured by the quantization error (QE, the mean distance between an image and its BMU) and the topographic error (TE1, the proportion of images whose two closest cells are not adjacent on the grid).
+  \item \textbf{Map training.} A hexagonal $15\times15$ SOM (225 cells) is trained with the modified NNSOM loop described above (batch rule, winners recomputed at every epoch) on the 49,000 training embeddings for 250 epochs, with the neighbourhood radius decreasing from 11 to 1 (seed 42). Each image is assigned to its best-matching unit (BMU), the cell with the closest weight vector. Map quality is measured by the quantization error (QE, the mean distance between an image and its BMU) and the topographic error (TE1, the proportion of images whose two closest cells are not adjacent on the grid).
   \item \textbf{Grid size.} Grids of $10\times10$, $15\times15$ and $20\times20$ were compared with a pre-specified procedure: ten maps were trained per grid, and the error rate of each cell, estimated on one half of the validation set, was used to predict the errors on the other half (AUROC), over 200 random splits. Retraining all maps of the MNIST comparison with the final code reproduced the same choices and verdicts. A 20-trial Optuna~\cite{akiba2019optuna} search per grid (scored on validation QE and TE1 only, followed by 5 new seeds for the best setting) checked the initial radius and the number of epochs; the headline map was fixed regardless of its outcome.
+  \item \textbf{Why $15\times15$ is the headline grid.} The first selection rule (ranks of quantization error, topographic error and occupancy) chose $20\times20$ on MNIST, but chose $10\times10$ after the maps were retrained, so it was not stable; the $15\times15$ grid was adopted by project decision rather than by the rule. The equal-budget comparison described above, fixed before it was run, found no detectable difference between $15\times15$ and $20\times20$ on MNIST ($+0.001$, 95\% range $-0.100$ to $+0.089$; only 92 mistakes) and favoured $15\times15$ on Fashion-MNIST ($-0.042$, $-0.077$ to $-0.008$, for $20\times20$ minus $15\times15$; Table~\ref{tab:ablation}). We therefore report $15\times15$ as the headline map and use $10\times10$ and $20\times20$ as robustness checks; the error findings were the same on all three.
   \item \textbf{Feature layer.} As the proposal requires, SOMs trained on the earlier fc1 layer (120 dimensions) and on fc2 were compared using 5 SOM seeds each. Three statements were fixed in advance: which layer locates the errors better (the primary statement), which yields purer cells, and which detects SVHN better.
   \item \textbf{Cluster analysis.} Each image is assigned to its BMU. For each cell we compute the purity (the proportion of its images that belong to its majority class) and the class entropy, and we compare the overall purity with 1,000 random label permutations. Confusions are overlaid on the map.
-  \item \textbf{Error hotspots.} Cells are ranked by the lower bound of the 95\% Wilson interval of their error rate, and the top 5\% (11 cells) are designated as hotspots. Hotspots are selected on one half of the validation set and evaluated on the other half using the concentration ratio, defined as the proportion of errors in the hotspots divided by the proportion of images in the hotspots. This is repeated over 200 random splits and compared with 200 permutations of the error labels.
+  \item \textbf{Error hotspots.} Cells are ranked by the lower bound of the 95\% Wilson interval of their error rate, and the top 5\% (11 cells) are designated as hotspots. Hotspots are selected on one half of the validation set and evaluated on the other half using the concentration ratio, defined as the proportion of errors in the hotspots divided by the proportion of images in the hotspots. This is repeated over 100 random splits, each used in both directions (200 ratios), and compared with 200 permutations of the error labels.
   \item \textbf{Baselines.} The same error-localisation test is applied to k-means clustering with 225 clusters, to the class impurity of the 15 nearest training embeddings, and to the network's maximum softmax probability~\cite{hendrycks2017baseline}.
 \end{itemize}
 
@@ -193,7 +194,8 @@ The project follows the four phases of the proposal: model training baseline, SO
 \subsection{Phase 4: Guided Retraining}
 
 \begin{itemize}
-  \item \textbf{Hard-example pool.} A training image is considered hard if its cell is one of the 11 hotspots, if its cell's purity is below 0.95, or if its distance to its BMU exceeds the 95th percentile. Two control pools of the same size and class composition are formed: randomly selected images, and the least-confident images (lowest maximum softmax probability).
+  \item \textbf{Retraining algorithm.} (1)~Train the SOM on the training embeddings and keep it fixed. (2)~Rank its cells by the lower bound of the Wilson interval of their error rate on validation images and mark the top 5\% (11 cells) as hotspots. (3)~Build the hard pool from the three rules below, and two control pools of the same size and class composition. (4)~For each arm, add three augmented copies of every pool image to the original training set, or order the pool for curriculum learning. (5)~Retrain a new LeNet-5 from scratch with the Phase 1 recipe for seeds 1 to 5. (6)~Compare the arms on the hotspot test images and on all other test images with paired bootstrap intervals, and train a new SOM on each retrained network.
+  \item \textbf{Hard-example pool.} A training image is considered hard if its cell is one of the 11 hotspots, if its cell's purity is below 0.95, or if its distance to its BMU exceeds the 95th percentile. Two control pools of the same size and class composition are formed: randomly selected images, and the least-confident images (lowest maximum softmax probability). A smaller hotspot-only pool (the first rule alone; 685 images on MNIST) and its random control are also evaluated.
   \item \textbf{Curriculum learning.} Training starts with the easy images and 10\% of the hard pool, and a further 10\% of the pool is added every 5 epochs, following the pacing function suggested in the proposal.
   \item \textbf{Targeted augmentation.} Three augmented copies (small rotation, translation, scaling and shear) of every pool image are added to the training set. Before any training, the augmentation ranges must pass a check: the baseline network may lose at most 2 percentage points of validation accuracy on augmented images. Gradually paced variants are also evaluated.
   \item \textbf{Training and evaluation.} Each arm is retrained from scratch with the Phase 1 recipe for seeds 1 to 5, using the same seeds in every arm. The test set is evaluated once, after the success criteria (Table~\ref{tab:criteria}) and a macro-F1 guard had been recorded and time-stamped with a SHA-256 hash. Differences between arms are assessed with paired bootstrap intervals over the test images.
@@ -215,7 +217,7 @@ The project follows the four phases of the proposal: model training baseline, SO
 \label{fig:endtoend}
 \end{figure}
 
-For a fair end-to-end comparison, CF1 is computed not from the single Phase 1 network but from the five-seed average of the normally retrained arm (99.11\% on MNIST and 90.66\% on Fashion-MNIST, compared with 99.18\% and 90.90\% for the single Phase 1 networks). Both paths use the same recipe, data and seeds, so any difference can be attributed to the SOM guidance.
+For a fair end-to-end comparison, CF1 is computed not from the single Phase 1 network but from the five-seed average of the normally retrained arm (99.11\% on MNIST and 90.66\% on Fashion-MNIST, compared with 99.18\% and 90.90\% for the single Phase 1 networks). Both paths use the same recipe, data and seeds, so they differ only in the images added for retraining; the random and least-confident controls show how much of any difference is specific to the SOM selection, but this design cannot by itself show that the SOM is the cause.
 
 % ------------------------------------------------------------------------------------------------------------------------
 \section{Results and Discussion}\label{sec:results}
@@ -274,7 +276,9 @@ Quantization error (training) & 1.041 (1.039) & 0.899 (0.915) \\ \hline
 Topological error TE1 & 6.18\% & 5.37\% \\ \hline
 Purity (with shuffled labels) & 98.2\% (17.4\%) & 89.3\% (17.3\%) \\ \hline
 Cells with purity below 95\% & 44 & 121 \\ \hline
-Hotspot concentration ratio, held out (95\% range) & 11.1 (6.1--17.6) & 3.9 (3.2--4.4) \\ \hline
+Hotspot concentration ratio, held out (spread over half-splits) & 11.1 (6.1--17.6) & 3.9 (3.2--4.4) \\ \hline
+k-means hotspot concentration ratio (median; range over 10 k-means seeds) & 5.6 (4.6--6.1) & 4.0 (3.7--4.5) \\ \hline
+Spread over 10 retrained maps (SD): purity / TE1 & 0.12 / 0.28 points & 0.18 / 0.45 points \\ \hline
 Chance level of the ratio & about 1.0 & about 1.0 \\ \hline
 Spearman, cell error rate vs.\ purity & $-0.810$ & $-0.946$ \\ \hline
 Spearman, cell error rate vs.\ class mix (entropy) & $+0.816$ & $+0.956$ \\ \hline
@@ -283,13 +287,13 @@ Mean distance to cell, wrong / correct images & 1.349 / 0.960 & 0.994 / 0.840 \\
 \end{tabular}
 
 \par\vspace{3pt}
-{\footnotesize\raggedright\noindent All label-shuffle tests give $p=0.001$ (purity) or $p=0.005$ (hotspots, Spearman). The concentration ratio cannot exceed one divided by the error rate (about 114 on MNIST, about 12 on Fashion-MNIST), so the two ratios are not comparable.\par}
+{\footnotesize\raggedright\noindent All label-shuffle tests give $p=0.001$ (purity) or $p=0.005$ (hotspots, Spearman). The concentration ratio cannot exceed one divided by the error rate (about 114 on MNIST, about 12 on Fashion-MNIST), so the two ratios are not comparable. The bracketed range of the concentration ratio is the 2.5th to 97.5th percentile of 200 half-split ratios (100 random splits, each used in both directions); it shows how much the ratio depends on which images fall in each half, and is not a confidence interval. The k-means ratio uses the same test with 225 clusters. The spread row uses the 10 maps per grid trained with different seeds for the grid comparison.\par}
 \end{table}
 
 \begin{itemize}
   \item \textbf{Class structure.} On both maps the classes occupy distinct regions, well beyond chance. On Fashion-MNIST, footwear, trousers and bags form almost pure regions, whereas the upper-body garments share one large mixed region.
   \item \textbf{Error concentration.} Errors concentrate where classes overlap, on both datasets and also on the $10\times10$ and $20\times20$ maps (ratios of 10.5 and 13.4 on MNIST, and 3.81 and 3.81 on Fashion-MNIST). The error rate of a cell is strongly correlated with its class mixture.
-  \item \textbf{Nature of the errors.} On MNIST, each frequent confusion (4 predicted as 9, 5 as 0, and 9 as 4) is located in four or five cells, mostly among the cells of the predicted digit; the hotspot images suggest digits that share strokes (4 and 9, 7 and 9, 5, 6 and 8) and some unusual handwriting. On Fashion-MNIST, each frequent confusion spreads over 24 to 27 cells, and every hotspot mixes upper-body garments (Coat with Shirt or Dress, Pullover with Coat, Shirt with T-shirt/top). At $28\times28$ pixels, a collar, buttons or sleeve length occupy only a few pixels, so entire classes overlap. These interpretations of the hotspot images are hypotheses rather than tested results.
+  \item \textbf{Nature of the errors.} On MNIST, each frequent confusion (4 predicted as 9, 5 as 0, and 9 as 4) is located in four or five cells, mostly among the cells of the predicted digit; the hotspot images suggest digits that share strokes (4 and 9, 7 and 9, 5, 6 and 8) and some unusual handwriting. On Fashion-MNIST, each frequent confusion spreads over 24 to 27 cells, and in eight of the eleven hotspot cells the most frequent confusions are among upper-body garments (Coat with Shirt or Dress, Pullover with Coat or Shirt, Shirt with T-shirt/top); the other three are small cells that also contain bags resembling garments. At $28\times28$ pixels, a collar, buttons or sleeve length occupy only a few pixels, so entire classes overlap. These interpretations of the hotspot images are hypotheses rather than tested results.
 \end{itemize}
 
 \begin{table}[H]
@@ -333,7 +337,7 @@ Network max-softmax confidence & \textbf{0.981} & \textbf{53.3\%} & \textbf{0.90
 {\footnotesize\raggedright\noindent ``Mistakes caught'': share of mistakes among the images flagged when every method flags the same share as the SOM's hotspots (MNIST 1.6\%, Fashion-MNIST 3.5\%); $^*$k-means flags its own hotspot share (3.8\% and 4.0\%). The same-budget check is exploratory.\par}
 \end{table}
 
-\textbf{The SOM is not the best error detector.} On both datasets, k-means clustering locates the errors as well as the SOM, and the network's own confidence performs best. The gap is smaller on Fashion-MNIST, where the network is more often wrong with high confidence.
+\textbf{The SOM is not the best error detector.} On both datasets, k-means clustering locates the errors as well as the SOM in AUROC, and the network's own confidence performs best. The concentration ratios agree on Fashion-MNIST (k-means 4.0, SOM 3.9) but not on MNIST, where the SOM's hotspots concentrate the errors about twice as strongly as k-means (11.1 against 5.6, Table~\ref{tab:som}); the SOM's advantage over k-means on MNIST is therefore in how strongly its hotspots concentrate errors, not in how well it ranks images. The gap is smaller on Fashion-MNIST, where the network is more often wrong with high confidence.
 
 \subsubsection*{Phase 3: novelty detection}
 
@@ -367,7 +371,7 @@ SVHN caught by the fixed QE alarm (normal flagged) & \multicolumn{2}{c|}{96.2\% 
   \item \textbf{Detection of SVHN.} The SOM detects SVHN on both datasets, with QE well above chance: strongly on MNIST and weakly on Fashion-MNIST. The energy score and the maximum softmax probability perform better on both. The difference between QE and the maximum softmax probability is $-0.017$ AUROC ($-0.019$ to $-0.015$) on MNIST and $-0.094$ on Fashion-MNIST.
   \item \textbf{Paired comparisons.} On MNIST, QE is slightly better than the nearest-neighbour distance ($+0.005$, $+0.002$ to $+0.007$), the U-matrix score ($+0.011$) and the Mahalanobis distance ($+0.205$), but worse than the energy score ($-0.019$, $-0.021$ to $-0.017$). On Fashion-MNIST, QE is worse than the energy score ($-0.193$), the maximum softmax probability, the nearest-neighbour distance ($-0.074$) and the U-matrix score ($-0.022$), and better only than the Mahalanobis distance ($+0.076$). On both datasets the SOM detects SVHN but is not competitive with the strongest baseline.
   \item \textbf{Fixed threshold.} The QE threshold works on MNIST but not on Fashion-MNIST, where it flags a smaller proportion of SVHN images than of normal images.
-  \item \textbf{Embedding length.} SVHN embeddings have a much smaller norm (mean length 5.8 against 40.3 on MNIST, and 8.5 against 20.7 on Fashion-MNIST). On MNIST, QE is strongly correlated with length (Spearman $-0.83$), which favours it; on Fashion-MNIST the correlation is weak ($-0.29$), while length alone separates SVHN almost perfectly (0.995).
+  \item \textbf{Embedding length.} SVHN embeddings have a much smaller norm (mean length 5.8 against 40.3 on MNIST, and 8.5 against 20.7 on Fashion-MNIST). On MNIST, QE is strongly correlated with length (Spearman $-0.83$), which favours it; on Fashion-MNIST the correlation is weak ($-0.29$), while length alone separates SVHN almost perfectly (0.995). When the comparison is restricted to images whose embedding length lies within the 5th to 95th percentile of the Fashion-MNIST training lengths (9,478 Fashion-MNIST and 532 SVHN images), QE separates SVHN from Fashion-MNIST with an AUROC of 0.958 (95\% interval 0.953 to 0.962), far above the 0.789 of the full comparison. This suggests that the weak overall result is largely due to the length difference. On MNIST only 8 SVHN images fall in the matching band, so no length-matched comparison is possible. This analysis is exploratory.
   \item \textbf{Inverted detectors.} Isolation Forest rates SVHN as more normal than the in-distribution data on both datasets, consistent with previous findings for models of normal data~\cite{nalisnick2019deep}. The autoencoder is sensitive to input scaling (0.979 on MNIST with standardised inputs).
   \item \textbf{Location of SVHN on the map.} On MNIST, all SVHN images fall in 28 of the 225 cells, and a single cell, mostly containing the digit 4, receives 86.5\% of them. On Fashion-MNIST they fall in 42 cells, 91\% of them in cells whose majority class is Bag.
 \end{itemize}
@@ -445,7 +449,7 @@ Curriculum, random order & 99.07\% & 12.2\% & 89.15\% & 42.1\% \\ \hline
 \end{tabular}
 
 \par\vspace{3pt}
-{\footnotesize\raggedright\noindent Hotspot error is measured on the test images that fall on the 11 hotspot cells of the original map. The single Phase 1 networks scored 99.18\% and 90.90\%.\par}
+{\footnotesize\raggedright\noindent Hotspot error is measured on the test images that fall on the 11 hotspot cells of the original map (146 on MNIST, 422 on Fashion-MNIST). The hotspots were chosen from validation errors, so the test set is the independent confirmation of the hotspot result. The single Phase 1 networks scored 99.18\% and 90.90\%.\par}
 \end{table}
 
 \begin{table}[H]
@@ -468,10 +472,34 @@ C2: SOM curriculum beats random curriculum on hotspots & $+9.18$: worse & $+9.76
 {\footnotesize\raggedright\noindent Difference in test error (percentage points, first arm minus second) with the 95\% paired bootstrap interval. C1, C2, A1 and A2 also require the macro-F1 guard to hold.\par}
 \end{table}
 
+\begin{table}[H]
+\centering
+\caption{Additional Phase 4 Comparisons on the Test Set}
+\label{tab:p4extra}
+\renewcommand{\arraystretch}{1.12}
+\footnotesize
+\begin{tabular}{|L{0.46\textwidth}|C{0.22\textwidth}|C{0.22\textwidth}|}
+\hline
+\textbf{Hotspot error, difference in points (first arm minus second)} & \textbf{MNIST} & \textbf{Fashion-MNIST} \\ \hline
+SOM-chosen minus least-confident images & $-0.7$ ($-2.9$, $+1.2$) & $-1.2$ ($-3.3$, $+0.8$) \\ \hline
+Hotspot-only images minus normal training & $-1.9$ ($-4.4$, $+0.7$) & $+0.4$ ($-1.8$, $+2.5$) \\ \hline
+Hotspot-only images minus their random control & $-2.2$ ($-4.5$, $+0.1$) & $-0.3$ ($-2.3$, $+1.7$) \\ \hline
+Paced SOM copies minus normal training & $-0.1$ ($-2.7$, $+2.3$) & $-0.9$ ($-2.7$, $+0.9$) \\ \hline
+Paced SOM copies minus paced random copies & $-0.3$ ($-2.5$, $+1.9$) & $-1.5$ ($-3.3$, $+0.4$) \\ \hline
+Paced SOM copies minus unpaced SOM copies & $+3.4$ ($+1.6$, $+5.3$) & $+1.0$ ($-1.5$, $+3.6$) \\ \hline
+\end{tabular}
+
+\par\vspace{3pt}
+{\footnotesize\raggedright\noindent Intervals are 95\% paired bootstrap intervals over the test images in the 11 hotspot cells (146 images on MNIST, 422 on Fashion-MNIST), mean of 5 seeds. A negative value means a lower error for the first arm. These comparisons were specified as secondary and are not part of the success criteria.\par}
+\end{table}
+
 \begin{itemize}
   \item \textbf{MNIST: SOM-guided augmentation reduced the errors in the hotspots}, by about 5 of the 146 hotspot images, without increasing the error elsewhere. Random and least-confident augmentation also slightly reduced the overall error, so only the hotspot improvement is specific to the SOM.
+  \item \textbf{Seed-level check of the MNIST result.} The image-level interval for criterion A1 excludes zero, but it treats the five networks as one fixed sample. Computed from the five per-seed hotspot errors saved with the test results (an additional calculation, not a new experiment), the difference between SOM-chosen and random augmentation is $-2.47$ points with a 95\% $t$-interval of $-6.66$ to $+1.73$, which includes zero, whereas the difference from normal training stays clear ($-3.56$, $-5.92$ to $-1.20$). The benefit of the SOM-chosen images over random images on MNIST is therefore suggestive, not established. On Fashion-MNIST the corresponding values are $-1.04$ ($-2.37$ to $+0.28$) and $-1.99$ ($-4.42$ to $+0.44$).
+  \item \textbf{Per-class error (independent of the map).} On MNIST, the only class whose test error changes significantly is the digit 9 (1.30\% to 0.98\%, $-0.33$ points, $-0.67$ to $-0.04$), one of the digits of the dominant 4--9 confusion. On Fashion-MNIST, the error of Shirt falls from 28.7\% to 26.4\% ($-2.3$ points, $-3.5$ to $-1.0$), whereas those of T-shirt/top (13.4\% to 14.8\%), Dress (7.5\% to 8.4\%) and Bag (1.7\% to 2.7\%) rise significantly, which is the exchange of errors seen in the confusion matrices.
+  \item \textbf{Hotspot-only and paced arms.} Using only the hotspot-cell images, or bringing the augmented images in gradually, did not improve on normal training on either dataset (Table~\ref{tab:p4extra}); on MNIST the gradually paced SOM arm was clearly worse than the unpaced one ($+3.4$ points, $+1.6$ to $+5.3$).
   \item \textbf{Fashion-MNIST: no significant improvement.} The hard pool contains 41\% of the training images and is therefore much less selective, and the augmentation ranges had to be four times smaller than on MNIST.
-  \item \textbf{The SOM is not a better selector than confidence.} On both datasets, SOM-selected and least-confident images cannot be distinguished.
+  \item \textbf{The SOM is not a better selector than confidence.} On both datasets, SOM-selected and least-confident images cannot be distinguished: the difference in hotspot error (SOM minus least-confident) is $-0.7$ points ($-2.9$ to $+1.2$) on MNIST and $-1.2$ points ($-3.3$ to $+0.8$) on Fashion-MNIST (Table~\ref{tab:p4extra}). The two pools share 81\% of their images on Fashion-MNIST (16,213 of 19,997) and 47\% on MNIST (1,965 of 4,217), which is one reason why they behave alike.
   \item \textbf{Curriculum learning degraded accuracy on both datasets}, more strongly on Fashion-MNIST. Because the schedule never uses more than 40\% of the hard pool, the hardest 60\% is never trained on; this corresponds to about 5\% of all training images on MNIST and about a quarter on Fashion-MNIST.
   \item \textbf{No catastrophic forgetting:} the largest drop in validation accuracy between consecutive epochs was at most 0.6 percentage points (MNIST) and 0.9 points (Fashion-MNIST) in every arm.
 \end{itemize}
@@ -518,11 +546,11 @@ Test mistakes, CF1 / CF2 & 93.2 / 82.6 & 980.6 / 985.2 \\ \hline
 Hotspot mistakes, CF1 / CF2 & 16.6 / 11.4 & 151.8 / 143.4 \\ \hline
 Seeds with fewer hotspot mistakes in CF2 & 5 of 5 & 4 of 5 \\ \hline
 Mistakes fixed / new mistakes per seed & about 40 / 30 & about 335 / 340 \\ \hline
-Net change over all images, range over seeds & $-12$ to $+31$ & $-49$ to $+69$ \\ \hline
+Net change over all images (fixed minus new; positive = CF2 better), range over seeds & $-12$ to $+31$ & $-49$ to $+69$ \\ \hline
 \end{tabular}
 
 \par\vspace{3pt}
-{\footnotesize\raggedright\noindent Path 1 (CNN, CF1) and path 2 (SOM-guided retraining, then CNN, CF2) on the same 10,500 test images.\par}
+{\footnotesize\raggedright\noindent Path 1 (CNN, CF1) and path 2 (SOM-guided retraining, then CNN, CF2) on the same 10,500 test images. A mistake is \emph{fixed} if CF1 is wrong and CF2 is right on that image, and \emph{new} if CF1 is right and CF2 is wrong. The net change is the number of mistakes of CF1 minus those of CF2: a positive value means CF2 made fewer mistakes, a negative value means it made more.\par}
 \end{table}
 
 \subsection{Graphs}
@@ -537,7 +565,7 @@ Figure~\ref{fig:errormaps} shows the location of the validation errors on each m
 \begin{minipage}[c]{0.49\textwidth}\centering
 \includegraphics[width=\linewidth,keepaspectratio]{fashion_mnist_p2_validation_complex_error_map.pdf}\\{\small (b) Fashion-MNIST}
 \end{minipage}
-\caption{Validation error maps of the 15$\times$15 SOMs. Fill: most common true class of the cell; edge colour: most common wrong answer; size: number of mistakes.}
+\caption{Validation error maps of the 15$\times$15 SOMs. Fill: most common true class of the cell; edge colour: most common wrong answer; size: number of mistakes. On MNIST the frequent confusions are 4 predicted as 9, 5 as 0 and 9 as 4, and the hotspot images suggest shared strokes between 4 and 9, between 7 and 9, and among 5, 6 and 8 (a hypothesis, not a tested result). On Fashion-MNIST the hotspots mix Shirt, T-shirt/top, Pullover, Coat and Dress.}
 \label{fig:errormaps}
 \end{figure}
 
@@ -573,7 +601,7 @@ Figure~\ref{fig:reanalysis} reports the measures of the new SOMs for each seed. 
 \label{fig:reanalysis}
 \end{figure}
 
-Figure~\ref{fig:cf} compares CF1 and CF2. On MNIST, a few confusions become less frequent. On Fashion-MNIST, the main change is an exchange of errors between Shirt and T-shirt/top, with almost no net improvement (Table~\ref{tab:endtoend}).
+Figure~\ref{fig:cf} compares CF1 and CF2. On MNIST, a few confusions become less frequent. On Fashion-MNIST, the main change is an exchange of errors between Shirt and T-shirt/top, with almost no net improvement (Table~\ref{tab:endtoend}). Per seed, CF2 fixed about 40 of the CF1 mistakes on MNIST and made about 30 new ones, so the net change over all images ranged from $-12$ to $+31$ mistakes; on Fashion-MNIST it fixed about 335 and made about 340 new ones ($-49$ to $+69$). In the 11 hotspot cells the balance was better on MNIST (about 8 fixed and 3 new per seed; hotspot error 11.4\% to 7.8\%, a 31\% reduction) than on Fashion-MNIST (about 56 fixed and 47 new; 36.0\% to 34.0\%, a 6\% reduction). The reduction is therefore real in the hotspot cells but is accompanied by mistakes elsewhere, and its size varies between seeds.
 
 \begin{figure}[H]
 \centering
@@ -599,7 +627,7 @@ Figure~\ref{fig:cf} compares CF1 and CF2. On MNIST, a few confusions become less
 
 \textbf{Where simpler methods perform better.}
 \begin{itemize}
-  \item For error detection, the network's confidence is clearly superior and k-means is equally good.
+  \item For error detection, the network's confidence is clearly superior and k-means is equally good in AUROC (but concentrates the MNIST errors less than the SOM).
   \item For far novelty, the energy score and the maximum softmax probability are superior on both datasets, and the SVHN results are largely explained by embedding length.
   \item For near novelty, the nearest-neighbour distance on the same embeddings outperforms the map on both datasets.
   \item For selecting retraining images, the least-confident images are as effective as SOM-selected ones.
