@@ -89,11 +89,11 @@ with SHA-256 in the manifest. Mean confidence on validation: 0.942 when right, 0
 **Reading.** As expected in section 1, the untuned MNIST recipe reaches clearly lower accuracy on
 Fashion-MNIST, and its mistakes concentrate in a few similar classes. With about ten times as many
 validation mistakes as MNIST, Phases 2 to 4 have much more to study. No deviation from sections 1 to 4.
-Report: `reports/Latex_report/v1_fashion_mnist/Final_report/final_report.tex` (Phase 1 section).
+Report: `reports/Latex_report/v1_mnist_fashion_mnist_report/Final_report.tex`.
 
 ## 6. References
 
-Keys in `reports/Latex_report/v1_mnist/Final_report/references.bib`.
+Keys in `reports/Latex_report/v1_mnist_fashion_mnist_report/references.bib`.
 
 - Xiao, H., Rasul, K. and Vollgraf, R. (2017). Fashion-MNIST: a novel image dataset for benchmarking machine
   learning algorithms. arXiv:1708.07747. (`xiao2017fashion`)

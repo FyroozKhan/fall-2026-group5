@@ -252,7 +252,7 @@ both settings.
 
 ## 8. References
 
-Keys in `reports/Latex_report/v1_mnist/Final_report/references.bib` and the Phase 3 `references.bib`.
+Keys in `reports/Latex_report/v1_mnist_fashion_mnist_report/references.bib` and the Phase 3 `references.bib`.
 
 - Netzer, Y., Wang, T., Coates, A., Bissacco, A., Wu, B. and Ng, A. Y. (2011). Reading digits in natural
   images with unsupervised feature learning. NIPS Workshop on Deep Learning and Unsupervised Feature

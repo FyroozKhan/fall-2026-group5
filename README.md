@@ -23,7 +23,7 @@ three tasks: error analysis, novelty detection and guided retraining. The same p
 Fashion-MNIST.
 
 The full write-up is the paper in [`research_paper/`](research_paper/Latex/neurocomputing_paper.pdf); the combined
-report is [`combined_report_v2.pdf`](reports/Latex_report/v1_mnist_fashion_mnist_report/combined_report_v2.pdf).
+report is [`Final_report.pdf`](reports/Latex_report/v1_mnist_fashion_mnist_report/Final_report.pdf).
 
 ## At a glance
 
