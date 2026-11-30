@@ -97,13 +97,13 @@ Every folder has a README that says what is in it.
 | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | [`src/v1_mnist/`](src/v1_mnist/docs/README.md)                 | Code, protocols and tests, by phase and step (p1 baseline, p2 SOM, p3 novelty, p4 retraining) |
 | [`src/v1_fashion_mnist/`](src/v1_fashion_mnist/docs/README.md) | Fashion-MNIST settings, protocols and tests; it runs the same step code                       |
-| `outputs/`                                                     | Results for each dataset, in the same phase and step folders (large files in DVC)             |
+| [`outputs/`](outputs/README.md)                                                     | Results for each dataset, in the same phase and step folders (large files in DVC)             |
 | [`reports/`](reports/README.md)                                | LaTeX reports and the progress report                                                         |
 | [`research_paper/`](research_paper/Latex/README.md)            | The journal paper: LaTeX source, figures and submission package                               |
 | [`presentation/`](presentation/README.md)                      | Slides, poster and video notes                                                                |
 | [`demo/`](demo/README.md)                                      | Pipeline diagram and interactive HTML plots                                                   |
 | [`proposals/`](proposals/README.md)                            | The project proposal and the group proposal                                                   |
-| `.github/workflows/`                                           | The automatic test run on every push and pull request                                         |
+| [`.github/workflows/`](.github/workflows/README.md)                                           | The automatic test run on every push and pull request                                         |
 
 ## Reproducibility
 
