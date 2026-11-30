@@ -79,4 +79,4 @@ Filled in after the runs, without changing sections 1 to 4. Not run yet.
 
 ## 6. References
 
-As in the MNIST Phase 4 protocols and `reports/Latex_report/v1_mnist_fashion_mnist_report/references.bib`.
+As in the MNIST Phase 4 protocols and `reports/Latex_report/v1_mnist/Final_report/references.bib`.

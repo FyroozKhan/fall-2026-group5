@@ -232,4 +232,4 @@ test data was used (`test_split_read: false`).
 
 ## 6. References
 
-As in the MNIST Phase 2 protocols and `reports/Latex_report/v1_mnist_fashion_mnist_report/references.bib`.
+As in the MNIST Phase 2 protocols and `reports/Latex_report/v1_mnist/Final_report/references.bib`.
