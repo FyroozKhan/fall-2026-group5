@@ -129,38 +129,4 @@ Figures are saved as PDF only. Small results (`.json`, `.csv`) are kept in git; 
 
 PyTorch, [NNSOM](https://amir-jafari.github.io/SOM/), scikit-learn, NumPy, Matplotlib, Plotly, pytest, DVC (S3), LaTeX
 
-## Team
-
-|                                              | Fyrooz Anika Khan | Nazish Atta |
-| -------------------------------------------- | :---------------: | :---------: |
-| Repository, DVC/S3 versioning, CI            |         ⬤         |             |
-| Phase 1 · Model training baseline            |         ⬤         |      ◦      |
-| Phase 2 · SOM training and visualization     |         ⬤         |      ◦      |
-| Phase 2 · Cluster and error-pattern analysis |         ⬤         |      ◦      |
-| Phase 3 · Novelty detection                  |         ◦         |      ⬤      |
-| Phase 4 · Guided retraining                  |         ⬤         |             |
-| Fashion-MNIST study (all phases)             |         ⬤         |             |
-| Reports, journal paper, README files         |         ⬤         |      ◦      |
-| Pipeline diagram, presentation and poster    |         ◦         |      ⬤      |
-
-⬤ led &nbsp; ◦ contributed. MNIST was done first; Fashion-MNIST reuses the same step code with its own settings.
-
-<details>
-<summary>Details by phase</summary>
-
-- **Phase 1:** Fyrooz wrote the data pipeline and LeNet-5 and the final evaluation and embedding code; Nazish did the
-  first evaluation and embedding extraction.
-- **Phase 2:** Nazish built the first NNSOM pipeline, the interactive convergence plots and the first cluster and
-  error-pattern analysis. Fyrooz built the official 15x15 SOM, batch trainer, grid comparison, Optuna tuning,
-  feature-layer ablation and official interactive plot report, and adapted and extended the cluster and error-pattern analysis
-  (robustness checks, error-detector baselines).
-- **Phase 3:** Nazish built the QE and U-Matrix scores, the classical and distance baselines, the SVHN benchmark and
-  its provenance checks. Fyrooz added the held-out-class test, the embedding-length diagnostics and the
-  dataset-generic code.
-- **Phase 4 and Fashion-MNIST:** Fyrooz.
-- **Revisions after each review** were made by the author of that part: Nazish for Phase 3, Fyrooz for the rest.
-
-</details>
-
-Supervisor and co-author: **Dr. Amir Hossein Jafari**, The George Washington University, Data Science Program.
-Developed as a capstone project in the GWU MS Data Science program.
+Supervisor: **Dr. Amir Hossein Jafari**, The George Washington University, Data Science Program.
