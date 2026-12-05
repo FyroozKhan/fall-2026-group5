@@ -6,8 +6,9 @@ This script draws the same content at its final size (fonts 7-9 pt in print):
 * ``svhn_overlay_large.pdf``: SVHN images per SOM cell, share missed by the QE cutoff, and the dominant
   class per cell, for both datasets (from ``tables/svhn_neuron_summary.csv`` of the SVHN overlay runs and the
   cell positions in ``tables/val_error_geography.csv``).
-* ``confusion_large.pdf``: CF1 (standard training), CF2 (SOM-guided augmentation) and CF2 minus CF1, test
-  images, mean over the 5 seeds (``confusion_mean`` in the Phase 4 ``test_results.json``).
+* ``confusion_<dataset>_large.pdf``: CF1 (standard training), CF2 (SOM-guided augmentation) and CF2 minus CF1,
+  test images, mean over the 5 seeds (``confusion_mean`` in the Phase 4 ``test_results.json``), one figure
+  per dataset so that the counts fit in the cells.
 * ``hotspot_examples_<dataset>_large.pdf``: the 11 representative hotspot errors from the project's own
   ``hotspot_representatives.pdf``, placed on a 4-column page with larger labels (the images are not changed).
 
@@ -131,37 +132,44 @@ def svhn_overlay(repo: Path, out: Path) -> Path:
     return save(fig, out / "svhn_overlay_large.pdf")
 
 
-def confusion(repo: Path, out: Path) -> Path:
-    """CF1, CF2 and CF2 - CF1 (rows) for both datasets (columns)."""
-    fig, axes = plt.subplots(3, 2, figsize=(TEXT_WIDTH_IN, 6.1))
-    for col, study in enumerate(STUDIES):
-        results = json.loads((repo / "outputs" / study.root / "p4_guided_retraining/targeted_augmentation"
-                              / study.retraining_run / "test_results.json").read_text(encoding="utf-8"))
-        cf1 = np.array(results["confusion_mean"]["standard"])
-        cf2 = np.array(results["confusion_mean"]["augmented_som"])
-        rows = [("CF1: standard training", cf1, "Blues", False),
-                ("CF2: SOM-guided augmentation", cf2, "Blues", False),
-                ("CF2 minus CF1 (blue: fewer, red: more)", cf2 - cf1, "RdBu_r", True)]
-        for row, (title, matrix, cmap, diff) in enumerate(rows):
-            ax = axes[row, col]
-            limit = float(np.abs(matrix).max()) or 1.0
-            image = ax.imshow(matrix, cmap=cmap, vmin=-limit if diff else 0.0, vmax=limit)
-            for (i, j), value in np.ndenumerate(matrix):
-                if (abs(value) >= 0.5 if diff else value >= 0.5 and i != j):
-                    dark = abs(value) > 0.6 * limit
-                    ax.text(j, i, f"{value:+.0f}" if diff else f"{value:.0f}", ha="center", va="center",
-                            fontsize=5.5, color="white" if dark else "black")
-            ax.set_xticks(range(10))
-            ax.set_yticks(range(10))
-            ax.set_xticklabels(study.classes, rotation=90 if study.key != "mnist" else 0)
-            ax.set_yticklabels(study.classes)
-            ax.set_xlabel(f"Predicted {study.class_word}")
+def confusion(repo: Path, out: Path, study: Study) -> Path:
+    """CF1 and CF2 side by side (one color scale), CF2 minus CF1 below, for one dataset (full width)."""
+    results = json.loads((repo / "outputs" / study.root / "p4_guided_retraining/targeted_augmentation"
+                          / study.retraining_run / "test_results.json").read_text(encoding="utf-8"))
+    cf1 = np.array(results["confusion_mean"]["standard"])
+    cf2 = np.array(results["confusion_mean"]["augmented_som"])
+    fig = plt.figure(figsize=(TEXT_WIDTH_IN, 5.8), layout="constrained")
+    top, bottom = fig.subfigures(2, 1, height_ratios=[1.0, 1.0], hspace=0.02)
+    ax1, ax2 = top.subplots(1, 2)
+    left, ax3, right = bottom.subplots(1, 3, width_ratios=[0.5, 1, 0.5])
+    left.set_axis_off()
+    right.set_axis_off()
+    count_limit = float(max(cf1.max(), cf2.max()))
+    diff = cf2 - cf1
+    diff_limit = float(np.abs(diff).max()) or 1.0
+    panels = [(ax1, "(a) CF1: standard training", cf1, "Blues", False, count_limit, True),
+              (ax2, "(b) CF2: SOM-guided augmentation", cf2, "Blues", False, count_limit, False),
+              (ax3, "(c) CF2 minus CF1", diff, "RdBu_r", True, diff_limit, True)]
+    images = []
+    for ax, title, matrix, cmap, is_diff, limit, row_labels in panels:
+        images.append(ax.imshow(matrix, cmap=cmap, vmin=-limit if is_diff else 0.0, vmax=limit))
+        for (i, j), value in np.ndenumerate(matrix):
+            if (abs(value) >= 0.5 if is_diff else value >= 0.5 and i != j):
+                dark = abs(value) > 0.6 * limit
+                ax.text(j, i, f"{value:+.0f}" if is_diff else f"{value:.0f}", ha="center", va="center",
+                        fontsize=6.5, color="white" if dark else "black")
+        ax.set_xticks(range(10))
+        ax.set_yticks(range(10))
+        ax.set_xticklabels(study.classes, rotation=90 if study.key != "mnist" else 0)
+        ax.set_yticklabels(study.classes if row_labels else [])
+        ax.set_xlabel(f"Predicted {study.class_word}")
+        if row_labels:
             ax.set_ylabel(f"True {study.class_word}")
-            ax.set_title(f"{study.title}: {title}", fontsize=7.5)
-            bar = fig.colorbar(image, ax=ax, fraction=0.046, pad=0.03)
-            bar.ax.tick_params(labelsize=6.5)
-    fig.tight_layout(h_pad=0.8, w_pad=0.8)
-    return save(fig, out / "confusion_large.pdf")
+        ax.set_title(title)
+    for image, subfig, axes_for_bar in ((images[0], top, [ax1, ax2]), (images[2], bottom, [ax3])):
+        bar = subfig.colorbar(image, ax=axes_for_bar, shrink=0.72, pad=0.02, aspect=25)
+        bar.ax.tick_params(labelsize=7)
+    return save(fig, out / f"confusion_{study.key}_large.pdf")
 
 
 def hotspot_examples(repo: Path, out: Path, study: Study) -> Path:
@@ -224,8 +232,8 @@ def main() -> None:
     style()
     args.out.mkdir(parents=True, exist_ok=True)
     svhn_overlay(args.repo, args.out)
-    confusion(args.repo, args.out)
     for study in STUDIES:
+        confusion(args.repo, args.out, study)
         hotspot_examples(args.repo, args.out, study)
 
 

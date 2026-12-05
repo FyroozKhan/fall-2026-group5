@@ -16,7 +16,7 @@ Figure titles: the guide for authors asks that a figure's title appear only in i
 The paper page is 390 pt wide, so the wide multi-panel figures printed with 3-4 pt text. These files draw the same saved results at their final size (no new runs, no value changed), made by `research_paper/scripts/paper_figures.py`:
 
 - `svhn_overlay_large.pdf` (Fig. 7): replaces `svhn_som_overlay_mnist.pdf` and `svhn_som_overlay_fashion_mnist.pdf` in the paper. Source: `tables/svhn_neuron_summary.csv` of the SVHN overlay runs and the cell positions in `val_error_geography.csv`.
-- `confusion_large.pdf` (Fig. 10): replaces the two `*_p4_confusion_standard_vs_augmented_som.pdf` files. Source: `confusion_mean` in the Phase 4 `test_results.json`.
+- `confusion_mnist_large.pdf` (Fig. 10) and `confusion_fashion_mnist_large.pdf` (Fig. 11): replace the two `*_p4_confusion_standard_vs_augmented_som.pdf` files. One full-width figure per dataset, with CF1 and CF2 on one color scale, so that the counts fit in the cells. Source: `confusion_mean` in the Phase 4 `test_results.json`. (`confusion_large.pdf`, the earlier one-page version with both datasets, is no longer used.)
 - `hotspot_examples_mnist_large.pdf` and `hotspot_examples_fashion_mnist_large.pdf` (Figs. A.1, A.2): the same images from `hotspot_representatives.pdf`, on a 4-column page with larger labels.
 
 The error maps (`error_map_*_labeled.pdf`) were remade by `label_error_maps.py` with larger labels and key, and `diagram_pipeline.pdf` was rebuilt from `research_paper/scripts/diagrams/fig_pipeline.tex` in two rows with 8 pt text. The replaced files are kept here but are no longer used by the paper.
