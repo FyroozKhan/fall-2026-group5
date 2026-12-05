@@ -31,7 +31,7 @@ FASHION_CLASSES = ["T-shirt/top", "Trouser", "Pullover", "Dress", "Coat",
                    "Sandal", "Shirt", "Sneaker", "Bag", "Ankle boot"]
 FASHION_SHORT = ["T-shirt", "Trouser", "Pullover", "Dress", "Coat",
                  "Sandal", "Shirt", "Sneaker", "Bag", "Boot"]
-KEY_HEIGHT = 120.0
+KEY_HEIGHT = 160.0
 GRID = 15
 
 
@@ -143,7 +143,7 @@ def label_one(study: Study, repo: Path, out: Path) -> Path:
     for n in sorted(hot, key=lambda k: cell_rects[k].y0):
         (t, p), _ = pairs[n].most_common(1)[0]
         text = f"{study.short[t]}→{study.short[p]}"
-        size = 8.5
+        size = 11.0
         tw = font.text_length(text, fontsize=size)
         rect = cell_rects[n]
         cx, cy = (rect.x0 + rect.x1) / 2, (rect.y0 + rect.y1) / 2
@@ -173,24 +173,24 @@ def label_one(study: Study, repo: Path, out: Path) -> Path:
     top = min([gy0] + [b.y0 for b in boxes]) - 4
     kw = x1 - x0
     y0 = gy1 + 8
-    new.insert_text((x0 + 4, y0 + 9), "Key", fontname="dvb", fontsize=10, color=(0, 0, 0))
+    new.insert_text((x0 + 4, y0 + 9), "Key", fontname="dvb", fontsize=12.5, color=(0, 0, 0))
     col_w = (kw - 8) / 5
     for i in range(len(study.classes)):
         row, col = divmod(i, 5)
         x = x0 + 4 + col * col_w
-        y = y0 + 16 + row * 15
-        new.draw_rect(pymupdf.Rect(x, y, x + 11, y + 10), color=(0.3, 0.3, 0.3), fill=colours[i], width=0.4)
-        new.insert_text((x + 14, y + 9), study.classes[i], fontname="dv", fontsize=9, color=(0, 0, 0))
+        y = y0 + 18 + row * 19
+        new.draw_rect(pymupdf.Rect(x, y, x + 14, y + 13), color=(0.3, 0.3, 0.3), fill=colours[i], width=0.4)
+        new.insert_text((x + 17, y + 11.5), study.classes[i], fontname="dv", fontsize=11.5, color=(0, 0, 0))
     notes = ("Fill color: most common true class of the cell. Edge color: most common wrong prediction "
              "(same color code). Edge width: how strongly errors concentrate in the cell. "
              "Number: validation images in the cell. Bold black outline: hotspot cell, labeled with its "
              "most frequent confusion (true class \u2192 predicted class).")
-    note_rect = pymupdf.Rect(x0 + 4, y0 + 48, x1 - 4, y0 + 110)
-    new.insert_textbox(note_rect, notes, fontname="dv", fontsize=8.5, color=(0, 0, 0))
+    note_rect = pymupdf.Rect(x0 + 4, y0 + 60, x1 - 4, y0 + 150)
+    new.insert_textbox(note_rect, notes, fontname="dv", fontsize=11, color=(0, 0, 0))
     page_h = new.rect.height  # set_mediabox takes PDF coordinates (origin at the bottom left)
-    new.set_mediabox(pymupdf.Rect(x0, page_h - (y0 + 94), x1, page_h - top))
+    new.set_mediabox(pymupdf.Rect(x0, page_h - (y0 + 132), x1, page_h - top))
     target = out / f"error_map_{study.key}_labeled.pdf"
-    doc.save(target, garbage=4, deflate=True)
+    target.write_bytes(doc.tobytes(garbage=4, deflate=True))  # write in place (no delete needed)
     logger.info("wrote %s (%d hotspot labels)", target, len(hot))
     return target
 

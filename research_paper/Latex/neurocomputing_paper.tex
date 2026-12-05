@@ -11,6 +11,11 @@
 \usepackage{placeins}
 \usepackage{url}
 \usepackage{lineno}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{etoolbox}
+% algorithms single-spaced, also under the review option
+\AtBeginEnvironment{algorithmic}{\linespread{1}\selectfont\small}
 % DOIs in the bibliography contain underscores: make \path verbatim-like and \href plain text
 \DeclareUrlCommand\path{\urlstyle{same}}
 \providecommand{\href}[2]{#2}
@@ -27,7 +32,7 @@
 
 \begin{frontmatter}
 
-\title{Post-Training Analysis and Novelty Detection Using Neural Network Self-Organizing Maps (NNSOM)}
+\title{Post-Training Analysis and Novelty Detection Using Neural Network Self-Organizing Maps}
 
 \author[gwu]{Fyrooz Anika Khan\corref{cor1}}
 \ead{f.khan1@gwmail.gwu.edu}
@@ -43,7 +48,7 @@
 % ORCID iDs are entered in Elsevier's submission system (Fyrooz Anika Khan: 0009-0001-4265-4040).
 
 \begin{abstract}
-Deep networks can be accurate yet fail systematically in ways that single-prediction explanations miss. This paper studies whether a self-organizing map (SOM), built with a modified training loop of the Neural Network Self-Organizing Map (NNSOM) library on the penultimate-layer features of a fixed LeNet-5 convolutional neural network (CNN), helps to analyze errors, detect novel inputs and guide retraining. The same pre-registered design, with chance-level controls and simple baselines, is applied to Modified National Institute of Standards and Technology (MNIST) digits (99.18\% test accuracy) and Fashion-MNIST (90.90\%). What works: classes form distinct map regions (purity 98.2\% and 89.3\%, against about 17\% for shuffled labels), and errors concentrate in a few cells where classes overlap, at 11.1 and 3.9 times their share. On unseen clothing classes, the map's quantization error scores higher than the network's confidence (+0.046 area under the receiver operating characteristic curve, AUROC), although the nearest-neighbor distance scores higher still. What does not: k-means ranks errors about as well, the network's confidence ranks them better, and the energy score detects Street View House Numbers (SVHN) images better on both datasets. Guided retraining reduces the MNIST hotspot error (11.4\% to 7.8\%), but least-confident images do about as well and the gain over random images is not significant across seeds; on Fashion-MNIST the gain is not significant. A curriculum that never reaches the hardest 60\% of the hard pool lowers accuracy. The SOM is most useful as an explanatory map that shows where, and between which classes, a network fails.
+Deep networks can be accurate yet fail systematically in ways that single-prediction explanations miss. This paper studies whether a self-organizing map (SOM), built with a modified training loop of the Neural Network Self-Organizing Map (NNSOM) library on the penultimate-layer features of a fixed LeNet-5 convolutional neural network (CNN), helps to analyze errors, detect novel inputs and guide retraining. The same pre-specified design, with chance-level controls and simple baselines, is applied to Modified National Institute of Standards and Technology (MNIST) digits (99.18\% test accuracy) and Fashion-MNIST (90.90\%). What works: classes form distinct map regions (purity 98.2\% and 89.3\%, against about 17\% for shuffled labels), and errors concentrate in a few cells where classes overlap, at 11.1 and 3.9 times their share. On unseen clothing classes, the map's quantization error scores higher than the network's confidence (+0.046 area under the receiver operating characteristic curve, AUROC), although the nearest-neighbor distance scores higher still. What does not: k-means ranks errors about as well, the network's confidence ranks them better, and the energy score detects Street View House Numbers (SVHN) images better on both datasets. Guided retraining reduces the MNIST hotspot error (11.4\% to 7.8\%), but least-confident images do about as well and the gain over random images is not significant across seeds; on Fashion-MNIST the gain is not significant. A curriculum that never reaches the hardest 60\% of the hard pool lowers accuracy. The SOM is most useful as an explanatory map that shows where, and between which classes, a network fails.
 \end{abstract}
 
 \begin{highlights}
@@ -69,7 +74,7 @@ Deep neural networks have achieved high accuracy on many benchmark tasks, yet th
 
 In this paper, we use a self-organizing map (SOM)~\cite{kohonen1990som} to obtain a global, post-training view of a trained network. A SOM projects high-dimensional data onto a two-dimensional grid so that similar inputs are placed in nearby cells. We train a convolutional neural network (CNN), take the 84-dimensional vector that it computes for each image before its output layer (the \emph{embedding}), and train a SOM on these embeddings with the Neural Network Self-Organizing Map (NNSOM) library~\cite{jafari_nnsom}. The training loop of the library was modified (Section~\ref{sec:method}), and no other SOM package was used. The map is then applied to three tasks: \emph{error analysis} (where the errors fall on the map, and why), \emph{novelty detection} (flagging inputs that differ from the training data) and \emph{guided retraining} (choosing training images for augmentation, compared with random choice and with choice by the network's confidence).
 
-We follow the questions ``what works, what does not, what works best, and why?'' and apply the complete pipeline to two datasets under one pre-registered design. The first is the Modified National Institute of Standards and Technology (MNIST) database of handwritten digits~\cite{lecun1998gradient}, on which the network makes very few errors. The second is Fashion-MNIST~\cite{xiao2017fashion}, a set of clothing images on which the same network makes about ten times as many errors. Novelty detection is also tested with the Street View House Numbers (SVHN) dataset~\cite{netzer2011reading}, which differs strongly from both. The study is limited to one network (LeNet-5) and to these two $28\times28$ grayscale datasets. All success criteria were specified before the test data were used, and every result is compared with a chance level or a simple baseline.
+We follow the questions ``what works, what does not, what works best, and why?'' and apply the complete pipeline to two datasets under one pre-specified design. The first is the Modified National Institute of Standards and Technology (MNIST) database of handwritten digits~\cite{lecun1998gradient}, on which the network makes very few errors. The second is Fashion-MNIST~\cite{xiao2017fashion}, a set of clothing images on which the same network makes about ten times as many errors. Novelty detection is also tested with the Street View House Numbers (SVHN) dataset~\cite{netzer2011reading}, which differs strongly from both. The study is limited to one network (LeNet-5) and to these two $28\times28$ grayscale datasets. All success criteria were specified before the test data were used, and every result is compared with a chance level or a simple baseline.
 
 The main contributions of this paper are as follows.
 \begin{itemize}
@@ -92,10 +97,10 @@ Saliency maps~\cite{simonyan2014saliency} highlight the pixels that most affect 
 Kohonen's SOM~\cite{kohonen1990som} preserves the neighborhood structure of the data on a low-dimensional grid, and Vesanto and Alhoniemi~\cite{vesanto2000clustering} showed how the cells of a trained map can be clustered and evaluated. NNSOM~\cite{jafari_nnsom} provides the SOM implementation and quality measures used in this work. The Self-Organizing Map Variational Autoencoder (SOM-VAE)~\cite{fortuin2019somvae} and the Deep Embedded Self-Organizing Map (DESOM)~\cite{forest2021desom} learn the representation and the map jointly. We deliberately keep the network fixed, so that the contribution of the map can be assessed in isolation. SOMs and related topographic layouts have also been used to look inside trained networks: Krug et al.~\cite{krug2023topographic} arrange the neurons of a layer so that similar activations lie close together and use the resulting maps to spot errors and biases, Lee and Vijayan~\cite{lee2022generalization} use SOMs to study the internal codes of deep networks, d'Aquin~\cite{daquin2023concept} locates concept representations in layer activations with SOMs, and Braga et al.~\cite{braga2020batchsssom} train a semi-supervised SOM on CNN features of MNIST, Fashion-MNIST and SVHN. These works study representations or classify with the map; we instead use the map after training to locate the errors and novel inputs of a fixed classifier and test it against simple baselines.
 
 \subsection{Discovering systematic errors}
-Domino~\cite{eyuboglu2022domino} identifies data slices on which a model underperforms and describes them in natural language, and Spotlight~\cite{deon2022spotlight} searches the representation space for regions of high loss, and Zhang et al.~\cite{zhang2023diagnosing} use a shared image--text embedding to find high-error slices and correct them with language. Closer to our error-detection baselines, the trust score of Jiang et al.~\cite{jiang2018trust} measures how far a prediction agrees with a nearest-neighbor classifier in feature space, and Deep k-Nearest Neighbors~\cite{papernot2018dknn} uses the labels of neighboring training points in each layer to estimate confidence. Jiang et al.\ report that on high-dimensional data the trust score may give little or no gain over the model's confidence; our results for the SOM's cell error rate are similar (Table~\ref{tab:baselines}). These methods are closest to our error analysis. Our approach differs in two respects: it uses a topology-preserving map that gives a single, interpretable view of the feature space, and it tests every claim against chance and against simple baselines.
+Domino~\cite{eyuboglu2022domino} identifies data slices on which a model underperforms and describes them in natural language, and Spotlight~\cite{deon2022spotlight} searches the representation space for regions of high loss. Zhang et al.~\cite{zhang2023diagnosing} use a shared image--text embedding to find high-error slices and correct them with language. Closer to our error-detection baselines, the trust score of Jiang et al.~\cite{jiang2018trust} measures how far a prediction agrees with a nearest-neighbor classifier in feature space, and Deep k-Nearest Neighbors~\cite{papernot2018dknn} uses the labels of neighboring training points in each layer to estimate confidence. Jiang et al.\ report that on high-dimensional data the trust score may give little or no gain over the model's confidence; our results for the SOM's cell error rate are similar (Table~\ref{tab:baselines}). These methods are closest to our error analysis. Our approach differs in two respects: it uses a topology-preserving map that gives a single, interpretable view of the feature space, and it tests every claim against chance and against simple baselines.
 
 \subsection{Novelty and out-of-distribution detection}
-Hendrycks and Gimpel~\cite{hendrycks2017baseline} proposed the maximum softmax probability as a baseline detector. The Out-of-DIstribution detector for Neural networks (ODIN)~\cite{liang2018odin} improves on it, Lee et al.~\cite{lee2018mahalanobis} use the Mahalanobis distance to class centroids, Liu et al.~\cite{liu2020energy} propose an energy score, Deep Support Vector Data Description (Deep SVDD)~\cite{ruff2018deep} learns a compact description of normal data, and Sun et al.~\cite{sun2022knn} use the distance to the nearest training features; Yang et al.~\cite{yang2024generalized} provide a survey. We also compare with Isolation Forest~\cite{liu2008isolation}, the One-Class Support Vector Machine (SVM)~\cite{scholkopf2001support} and autoencoder reconstruction error~\cite{sakurada2014autoencoder}. SOM quantization errors have been used to detect anomalies in multi-scale deep features of industrial images~\cite{li2021somad} and outliers in microscopy images of blood cells~\cite{rohrl2022outlier}; both are unsupervised detectors trained for that purpose, whereas we use the QE of a map built on a classifier's features as a post-hoc diagnostic and compare it with the classifier's own scores. Nalisnick et al.~\cite{nalisnick2019deep} showed that models of normal data can assign higher likelihood to unfamiliar images; in our experiments two detectors of normal data likewise rate SVHN images as more normal than the in-distribution images. For unseen classes we follow the open-set protocol of Neal et al.~\cite{neal2018open}, under which the maximum softmax probability is a strong baseline~\cite{vaze2022openset}. We do not claim that the SOM outperforms these methods; we test whether its measures provide a useful signal and show where failures occur.
+Hendrycks and Gimpel~\cite{hendrycks2017baseline} proposed the maximum softmax probability as a baseline detector. The Out-of-DIstribution detector for Neural networks (ODIN)~\cite{liang2018odin} improves on it, Lee et al.~\cite{lee2018mahalanobis} use the Mahalanobis distance to class centroids, Liu et al.~\cite{liu2020energy} propose an energy score, Deep Support Vector Data Description (Deep SVDD)~\cite{ruff2018deep} learns a compact description of normal data, and Sun et al.~\cite{sun2022knn} use the distance to the nearest training features; Yang et al.~\cite{yang2024generalized} provide a survey. We also compare with Isolation Forest~\cite{liu2008isolation}, the One-Class Support Vector Machine (SVM)~\cite{scholkopf2001support} and autoencoder reconstruction error~\cite{sakurada2014autoencoder}. SOM quantization errors have been used to detect anomalies in multi-scale deep features of industrial images~\cite{li2021somad} and outliers in microscopy images of blood cells~\cite{rohrl2022outlier}; both are unsupervised detectors trained for that purpose, whereas we use the QE of a map built on a classifier's features as a post-hoc diagnostic and compare it with the classifier's own scores. Nalisnick et al.~\cite{nalisnick2019deep} showed that models of normal data can assign higher likelihood to unfamiliar images; in our experiments two detectors of normal data likewise rate SVHN images as more normal than the in-distribution images on at least one dataset (Isolation Forest on both, the autoencoder on MNIST). For unseen classes we follow the open-set protocol of Neal et al.~\cite{neal2018open}, under which the maximum softmax probability is a strong baseline~\cite{vaze2022openset}. We do not claim that the SOM outperforms these methods; we test whether its measures provide a useful signal and show where failures occur.
 
 \subsection{Hard examples, curriculum learning and augmentation}
 Curriculum learning presents easy examples before hard ones~\cite{bengio2009curriculum}; Soviany et al.~\cite{soviany2022curriculum} survey how difficulty is measured and how the pace of introducing harder data is set. Online hard example mining~\cite{shrivastava2016ohem} instead concentrates training on the examples with the highest loss, and data augmentation~\cite{shorten2019augmentation} adds altered copies of training images. We use the SOM to decide which training images count as hard, and compare this choice with random images and with the network's least-confident images.
@@ -127,7 +132,7 @@ LeNet-5~\cite{lecun1998gradient} is trained with Adam~\cite{kingma2015adam} (lea
 \subsection{Self-Organizing Map (Phase 2)}
 
 \subsubsection{Principle of the SOM}
-A SOM is a competitive network of neurons arranged on a grid, each with a weight vector of the input dimension~\cite{kohonen1990som,hagan2014nnd_ch16}. For each input, the neuron with the closest weight vector wins; the winner and its grid neighbors then move towards the input, so that nearby cells come to represent similar inputs. We use the batch version of this rule~\cite{hagan2014nnd_ch26}, which needs no learning rate: after each pass, each weight vector is replaced by a weighted average of the embeddings whose winners lie in its neighborhood. NNSOM~\cite{jafari_nnsom} supplies the implementation, but we replaced its training loop with a modified one that recomputes the winning neuron of every embedding at each epoch (NNSOM 1.8.x selects the winners from the initial weights); no other SOM package was used. Figure~\ref{fig:som} illustrates these steps.
+A SOM is a competitive network of neurons arranged on a grid, each with a weight vector of the input dimension~\cite{kohonen1990som,hagan2014nnd_ch16}. For each input, the neuron with the closest weight vector wins; the winner and its grid neighbors then move towards the input, so that nearby cells come to represent similar inputs. We use the batch version of this rule~\cite{hagan2014nnd_ch26}, which needs no learning rate: after each pass, each weight vector is replaced by a weighted average of the embeddings whose winners lie in its neighborhood. NNSOM~\cite{jafari_nnsom} supplies the implementation, but we replaced its training loop with a modified one that recomputes the winning neuron of every embedding at each epoch (NNSOM 1.8.3, the version used here, selects the winners from the initial weights at every epoch); no other SOM package was used. Figure~\ref{fig:som} illustrates these steps, and Algorithm~\ref{alg:som} gives the training loop.
 
 \begin{figure}[htbp]
 \centering
@@ -136,14 +141,58 @@ A SOM is a competitive network of neurons arranged on a grid, each with a weight
 \label{fig:som}
 \end{figure}
 
+\begin{algorithm}[htbp]
+\caption{Modified batch SOM training}\label{alg:som}
+\begin{algorithmic}[1]
+\Require training embeddings $x_1,\dots,x_Q$; grid distances $D_{ij}$ between cells; initial radius $r_0=11$; epochs $T=250$
+\State initialize the weights $w_1,\dots,w_S$ along the principal components of the embeddings (NNSOM)
+\For{$t = 0,\dots,T-1$}
+  \For{$q = 1,\dots,Q$}
+    \State $c_q \gets \arg\min_i \lVert x_q - w_i \rVert$ \Comment{recomputed every epoch}
+  \EndFor
+  \State $r_t \gets 1 + (r_0 - 1)(1 - t/T)$
+  \State keep each winner $c_q$ with probability 0.9 (as in NNSOM)
+  \For{$i = 1,\dots,S$}
+    \State $a_{iq} \gets [\,D_{i c_q} \le r_t\,] + [\,c_q = i\,]$ for every kept winner $c_q$
+    \If{$\sum_q a_{iq} > 0$}
+      \State $w_i \gets \sum_q a_{iq} x_q \,/\, \sum_q a_{iq}$ \Comment{batch update, no learning rate}
+    \EndIf
+  \EndFor
+\EndFor
+\State \Return $w_1,\dots,w_S$
+\end{algorithmic}
+\end{algorithm}
+
 \subsubsection{Training and map quality}
 A hexagonal $15\times15$ SOM (225 cells) is trained with the modified loop on the 49,000 training embeddings for 250 epochs, with the neighborhood radius decreasing from 11 to 1 (seed 42). Each image is assigned to its best-matching unit (BMU). Map quality is measured by the quantization error (QE), which is the distance between an image and its BMU, and by the topographic error (TE1), which is the share of images whose two closest cells are not adjacent.
 
 \subsubsection{Why the headline grid is $15\times15$}
-Grids of $10\times10$, $15\times15$ and $20\times20$ were compared with a pre-specified procedure: ten maps per grid, with the error rate of each cell estimated on one half of the validation images and used to predict the errors in the other half, scored by the area under the receiver operating characteristic curve (AUROC)~\cite{fawcett2006roc}, over 200 half-splits. The first selection rule (ranks of QE, TE1 and occupancy) chose $20\times20$ on MNIST but chose $10\times10$ after the maps were retrained, so it was not stable; the $15\times15$ grid was adopted by project decision rather than by the rule. The equal-budget comparison, fixed before it was run, found no detectable difference between $15\times15$ and $20\times20$ on MNIST ($+0.001$, 95\% range $-0.100$ to $+0.089$, with only 92 mistakes; $+0.002$, $-0.101$ to $+0.101$ when the maps were trained again with the final code) and favored $15\times15$ on Fashion-MNIST ($-0.042$, $-0.077$ to $-0.008$, for $20\times20$ minus $15\times15$). We therefore report $15\times15$ as the headline map and use $10\times10$ and $20\times20$ as robustness checks; the error findings were the same on all three. A 20-trial Optuna search per grid~\cite{akiba2019optuna} (scored on validation QE and TE1 only) found no better setting for $15\times15$ on either dataset. SOMs on the earlier fully connected layer (fc1, 120 dimensions) were also compared with fc2 over 5 SOM seeds: fc2 located errors better (mean over 5 SOM seeds: AUROC 0.685 against 0.622 on MNIST, 0.815 against 0.760 on Fashion-MNIST), whereas fc1 detected SVHN better ($+0.005$ AUROC on MNIST, $+0.087$ on Fashion-MNIST).
+Grids of $10\times10$, $15\times15$ and $20\times20$ were compared with a pre-specified procedure: ten maps per grid, with the error rate of each cell estimated on one half of the validation images and used to predict the errors in the other half, scored by the area under the receiver operating characteristic curve (AUROC)~\cite{fawcett2006roc}, over 200 half-splits. The first selection rule (ranks of QE, TE1 and occupancy) chose $20\times20$ on MNIST but chose $10\times10$ after the maps were retrained, so it was not stable and was not used to choose the grid; the $15\times15$ grid, between the two grids that the rule chose, was adopted instead and checked with the comparison below. The equal-budget comparison, fixed before it was run, found no detectable difference between $15\times15$ and $20\times20$ on MNIST ($+0.001$, 95\% range $-0.100$ to $+0.089$, with only 92 mistakes; $+0.002$, $-0.101$ to $+0.101$ when the maps were trained again with the final code) and favored $15\times15$ on Fashion-MNIST ($-0.042$, $-0.077$ to $-0.008$, for $20\times20$ minus $15\times15$). We therefore report $15\times15$ as the headline map and use $10\times10$ and $20\times20$ as robustness checks; the error findings were the same on all three. A 20-trial Optuna search per grid~\cite{akiba2019optuna} (scored on validation QE and TE1 only) found no better setting for $15\times15$ on either dataset. SOMs on the earlier fully connected layer (fc1, 120 dimensions) were also compared with fc2 over 5 SOM seeds: fc2 located errors better (mean over 5 SOM seeds: AUROC 0.685 against 0.622 on MNIST, 0.815 against 0.760 on Fashion-MNIST), whereas fc1 detected SVHN better ($+0.005$ AUROC on MNIST, $+0.087$ on Fashion-MNIST).
 
 \subsubsection{Error analysis}
-For each cell we compute the purity (the share of images of its majority class) and the class entropy, and compare the overall purity with 1,000 random label permutations. Cells are ranked by the lower bound of the 95\% Wilson interval~\cite{wilson1927probable} of their error rate, and the top 5\% (11 cells) are the \emph{hotspots}. Hotspots are selected on one half of the validation images and evaluated on the other half with the \emph{concentration ratio}, the share of errors in the hotspots divided by the share of images in the hotspots. This is repeated over 100 random splits, each used in both directions (200 ratios), and compared with 200 permutations of the error labels.
+For each cell we compute the purity (the share of images of its majority class) and the class entropy, and compare the overall purity with 1,000 random label permutations. Cells are ranked by the lower bound of the 95\% Wilson interval~\cite{wilson1927probable} of their error rate, and the top 5\% (11 cells) are the \emph{hotspots}. Hotspots are selected on one half of the validation images and evaluated on the other half with the \emph{concentration ratio}, the share of errors in the hotspots divided by the share of images in the hotspots. This is repeated over 100 random splits, each used in both directions (200 ratios), and compared with 200 permutations of the error labels (Algorithm~\ref{alg:hotspots}).
+
+\begin{algorithm}[htbp]
+\caption{Error hotspots and the held-out concentration ratio}\label{alg:hotspots}
+\begin{algorithmic}[1]
+\Require fixed SOM; for each validation image its BMU and whether the network is wrong; $k = 11$ hotspots; $B = 100$ splits
+\Function{Hotspots}{$V$}
+  \For{each cell $j$ that holds images of $V$}
+    \State $n_j, e_j \gets$ number of images and of errors of $V$ in cell $j$
+    \State $L_j \gets$ lower bound of the 95\% Wilson interval of $e_j / n_j$
+  \EndFor
+  \State \Return the $k$ cells with the largest $L_j$ (ties: more errors, more images, lower index)
+\EndFunction
+\For{$b = 1,\dots,B$}
+  \State split the validation images at random into halves $V_1$ and $V_2$
+  \For{$(V_{\mathrm{sel}}, V_{\mathrm{eval}}) \in \{(V_1, V_2), (V_2, V_1)\}$}
+    \State $H \gets \Call{Hotspots}{V_{\mathrm{sel}}}$
+    \State ratio $\gets$ (share of the errors of $V_{\mathrm{eval}}$ in $H$) / (share of the images of $V_{\mathrm{eval}}$ in $H$)
+  \EndFor
+\EndFor
+\State report the median of the $2B$ ratios and compare it with 200 permutations of the error labels
+\end{algorithmic}
+\end{algorithm}
 
 \subsubsection{Baselines for error detection}
 The same test is applied to k-means with 225 clusters, to the class impurity of the 15 nearest training embeddings, and to the network's maximum softmax probability~\cite{hendrycks2017baseline}.
@@ -159,9 +208,35 @@ Because SVHN differs strongly from both datasets, we add a harder test following
 \subsection{Guided retraining (Phase 4)}
 
 \subsubsection{Retraining algorithm}
-(1)~Train the SOM on the training embeddings and keep it fixed. (2)~Rank its cells by the Wilson lower bound of their error rate on validation images and mark the 11 hotspots. (3)~Build the hard pool: a training image is hard if its cell is a hotspot, if its cell's purity is below 0.95, or if its distance to its BMU exceeds the 95th percentile. Two control pools of the same size and class composition are formed: random images, and the least-confident images (lowest maximum softmax probability). (4)~For each arm, add three augmented copies (small rotation, translation, scaling and shear) of every pool image to the training set, or order the pool for curriculum learning (the easy images and 10\% of the pool at first, a further 10\% every 5 epochs). (5)~Retrain a new LeNet-5 from scratch with the Phase~1 recipe for seeds 1 to 5, using the same seeds in every arm. (6)~Compare the arms on the hotspot test images and on all other test images with paired bootstrap intervals, and train a new SOM on each retrained network. Before training, the augmentation ranges had to pass a check: the baseline network may lose at most 2 percentage points of validation accuracy on augmented images. A hotspot-only pool, gradually paced variants and a re-analysis of the new maps were also evaluated. In the end-to-end comparison a test image is classified by the normally trained CNN (confusion matrix CF1) or by the CNN retrained with SOM-guided augmentation (CF2), averaged over the same 5 seeds.
+(1)~Train the SOM on the training embeddings and keep it fixed. (2)~Rank its cells by the Wilson lower bound of their error rate on validation images and mark the 11 hotspots. (3)~Build the hard pool: a training image is hard if its cell is a hotspot, if its cell's purity is below 0.95, or if its distance to its BMU exceeds the 95th percentile. Two control pools of the same size and class composition are formed: random images, and the least-confident images (lowest maximum softmax probability). (4)~For each arm, add three augmented copies (small rotation, translation, scaling and shear) of every pool image to the training set, or order the pool for curriculum learning (the easy images and 10\% of the pool at first, a further 10\% every 5 epochs). (5)~Retrain a new LeNet-5 from scratch with the Phase~1 recipe for seeds 1 to 5, using the same seeds in every arm. (6)~Compare the arms on the hotspot test images and on all other test images with paired bootstrap intervals, and train a new SOM on each retrained network. Before training, the augmentation ranges had to pass a check: the baseline network may lose at most 2 percentage points of validation accuracy on augmented images. A hotspot-only pool, gradually paced variants and a re-analysis of the new maps were also evaluated. In the end-to-end comparison a test image is classified by the normally trained CNN (confusion matrix CF1) or by the CNN retrained with SOM-guided augmentation (CF2), averaged over the same 5 seeds. Algorithm~\ref{alg:retrain} summarizes these steps.
 
 Figure~\ref{fig:e2e} summarizes the end-to-end comparison.
+
+\begin{algorithm}[htbp]
+\caption{SOM-guided retraining and its controls (one dataset)}\label{alg:retrain}
+\begin{algorithmic}[1]
+\Require baseline network $f_0$ and fixed SOM (Phases 1 and 2); hotspots $H$ (Algorithm~\ref{alg:hotspots}); seeds $1,\dots,5$
+\State $P_{\mathrm{SOM}} \gets$ training images whose cell is in $H$, or whose cell purity is below 0.95, or whose QE exceeds the 95th percentile of the training QE
+\State $P_{\mathrm{rand}}, P_{\mathrm{conf}} \gets$ random images and least-confident images of $f_0$, each of the size and class composition of $P_{\mathrm{SOM}}$
+\Repeat
+  \State check the augmentation ranges: accuracy of $f_0$ on augmented validation images
+  \If{the accuracy drops by more than 2 percentage points}
+    \State reduce the ranges
+  \EndIf
+\Until{the check passes}
+\For{each arm $a$ (standard, augmentation or curriculum with $P_{\mathrm{SOM}}$, $P_{\mathrm{rand}}$ or $P_{\mathrm{conf}}$) and each seed $s$}
+  \If{$a$ is an augmentation arm}
+    \State add three augmented copies of every pool image to the training set
+  \ElsIf{$a$ is a curriculum arm}
+    \State start with the easy images and 10\% of the pool; add a further 10\% every 5 epochs
+  \EndIf
+  \State train a new LeNet-5 from scratch with the Phase~1 recipe and seed $s$; keep the best validation epoch
+  \State train a new SOM on the embeddings of the retrained network
+\EndFor
+\State read the test set once: paired bootstrap intervals on the hotspot and the other test images, and the macro-F1 guard
+\State CF1, CF2 $\gets$ test confusion matrices of the standard and the SOM augmentation arm, averaged over the seeds
+\end{algorithmic}
+\end{algorithm}
 
 \begin{figure}[htbp]
 \centering
@@ -171,12 +246,12 @@ Figure~\ref{fig:e2e} summarizes the end-to-end comparison.
 \end{figure}
 
 \subsection{Figures}
-All result figures are drawn by the project code from the saved experiment outputs. The hotspot outlines, hotspot labels and keys of the error maps (Figs.~\ref{fig:errormaps} and~\ref{fig:errormaps_f}) were added to the original figures by a script written with Claude Sonnet 5.5 (Anthropic) (\path{research_paper/scripts/label_error_maps.py}); the script reads the cell positions from the original figure and the labels from the saved validation results, and is included in the code repository.
+All result figures are drawn by the project code from the saved experiment outputs. The hotspot outlines, hotspot labels and keys of the error maps (Figs.~\ref{fig:errormaps} and~\ref{fig:errormaps_f}) were added to the original figures by a script written with Claude Sonnet 5.5 (Anthropic) (\path{research_paper/scripts/label_error_maps.py}); the script reads the cell positions from the original figure and the labels from the saved validation results, and is included in the code repository. To make them readable at the journal's page width, the SVHN overlay maps, the confusion matrices (Figs.~\ref{fig:svhn} and~\ref{fig:cf}) and the layout of the hotspot examples (Appendix~A) were redrawn from the saved results by a second script written with Claude Sonnet 5.5 (\path{research_paper/scripts/paper_figures.py}); it changes no value and is also in the repository.
 
 \subsection{Experimental protocol}
 
 \begin{itemize}
-  \item \textbf{Pre-registration.} Success criteria, thresholds, numbers of splits and permutations, and seeds were recorded before the corresponding results were seen; for Phase 4 the protocol was time-stamped with a Secure Hash Algorithm 256 (SHA-256) hash before the test set was opened. The Fashion-MNIST protocol reproduced the MNIST design and was written before any Fashion-MNIST data were loaded.
+  \item \textbf{Pre-specification.} Success criteria, thresholds, numbers of splits and permutations, and seeds were recorded before the corresponding results were seen; for Phase 4 the protocol was time-stamped with a Secure Hash Algorithm 256 (SHA-256) hash before the test set was opened. The Fashion-MNIST protocol reproduced the MNIST design and was written before any Fashion-MNIST data were loaded.
   \item \textbf{Leakage control.} The scaler, the SOM, k-means, the nearest-neighbor reference set, the novelty detectors and the QE threshold are fitted on training embeddings only, and all Phase~2 and Phase~3 statistics are computed on validation images. The test set was used only to evaluate the baseline network and once in the final Phase~4 evaluation; no setting was selected on it. SVHN images were used only for scoring, and in the near-novelty experiment the held-out classes were never used for training, checkpoint selection, fitting or threshold setting. The validation set was also used to select the network checkpoint, so it is not entirely independent of model development.
   \item \textbf{Uncertainty and controls.} Accuracies have Wilson intervals; differences have paired bootstrap intervals over images or $t$-intervals over 5 seeds; map statistics are compared with permutation controls.
   \item \textbf{Fair comparisons.} All retraining arms use the same data, recipe, number of added images and seeds. Criteria that were not met are reported as such, and none was changed after the test evaluation. Comparisons designed after earlier results were known (the equal-budget baseline comparison, the classical novelty detectors, the embedding-length diagnostics and the seed-level interval below) are labeled exploratory.
@@ -220,19 +295,19 @@ Spread over 10 retrained maps (standard deviation, SD): purity / TE1 & 0.12 / 0.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.85\linewidth,height=0.62\textheight,keepaspectratio]{error_map_mnist_labeled.pdf}
-\caption{Validation error map of the $15\times15$ SOM on MNIST. Each hexagon is one cell; the fill color is the most common true class of its images and the edge color is the most common wrong prediction (same color code, see the key below the map). The number in a cell is the count of validation images in it. Thick outlines mark the 11 hotspot cells; each label gives the most frequent confusion in that cell (true class $\rightarrow$ predicted class). The frequent confusions are 4 predicted as 9, 5 as 0 and 9 as 4, and the hotspot images suggest shared strokes between 4 and 9, between 7 and 9, and among 5, 6 and 8 (a hypothesis, not a tested result).}
+\includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{error_map_mnist_labeled.pdf}
+\caption{Validation error map of the $15\times15$ SOM on MNIST; the key below the map explains the colors and numbers. Thick outlines mark the 11 hotspot cells, each labeled with its most frequent confusion (true $\rightarrow$ predicted class). Over all 92 validation mistakes the most frequent confusions are 4 predicted as 9, 5 as 0 and 9 as 4 (six each); inside the hotspot cells most confusions occur only once or twice, so 4 predicted as 9 is not among the hotspot labels. The hotspot images suggest shared strokes between 4 and 9, between 7 and 9, and among 5, 6 and 8 (a hypothesis, not a tested result). Outlines, labels and key were added by a script written with Claude Sonnet 5.5 (Anthropic) and checked by the authors (Section~\ref{sec:method}).}
 \label{fig:errormaps}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.85\linewidth,height=0.62\textheight,keepaspectratio]{error_map_fashion_mnist_labeled.pdf}
-\caption{Validation error map of the $15\times15$ SOM on Fashion-MNIST, drawn as in Fig.~\ref{fig:errormaps}. Most hotspots mix Shirt, T-shirt/top, Pullover, Coat and Dress.}
+\includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{error_map_fashion_mnist_labeled.pdf}
+\caption{Validation error map of the $15\times15$ SOM on Fashion-MNIST, drawn as in Fig.~\ref{fig:errormaps}. Most hotspots mix Shirt, T-shirt/top, Pullover, Coat and Dress. In three cells the leading confusions are ties of one or two mistakes. Hotspot outlines, labels and the key were added by a script written with Claude Sonnet 5.5 (Anthropic) and checked by the authors (Section~\ref{sec:method}).}
 \label{fig:errormaps_f}
 \end{figure}
 
-The map also shows the nature of the errors. On MNIST each frequent confusion lies in four or five cells, mostly among the cells of the predicted digit. On Fashion-MNIST each frequent confusion spreads over 24 to 27 cells, and in eight of the eleven hotspot cells the most frequent confusions are among upper-body garments (Coat with Shirt or Dress, Pullover with Coat or Shirt, Shirt with T-shirt/top); the other three are small cells that also contain bags resembling garments. At $28\times28$ pixels a collar, buttons or sleeve length occupy only a few pixels. Figures~\ref{fig:hotspot_mnist} and~\ref{fig:hotspot_fashion} (Appendix~A) show one representative error per hotspot (the one farthest from its cell): on MNIST they are ambiguous or atypical handwriting, six of the eleven with a confidence above 0.85, and on Fashion-MNIST mostly garments that resemble a neighboring class. These interpretations of the hotspot images are hypotheses, not tested results.
+The map also shows the nature of the errors. On MNIST each frequent confusion lies in four or five cells, mostly among the cells of the predicted digit. On Fashion-MNIST each frequent confusion spreads over 24 to 27 cells, and in nine of the eleven hotspot cells the most frequent confusion is between garments (Coat with Shirt or Dress, Pullover with Coat or Shirt, Shirt with T-shirt/top); in the other two it is a bag taken for a garment. In these two cells and in one more, bags are among the mistakes and the leading confusions are ties of one or two images, so their labels in Fig.~\ref{fig:errormaps_f} are not decisive. At $28\times28$ pixels a collar, buttons or sleeve length occupy only a few pixels. Figures~\ref{fig:hotspot_mnist} and~\ref{fig:hotspot_fashion} (Appendix~A) show one representative error per hotspot (the one farthest from its cell): on MNIST they are ambiguous or atypical handwriting, six of the eleven with a confidence above 0.85, and on Fashion-MNIST mostly garments that resemble a neighboring class. These interpretations of the hotspot images are hypotheses, not tested results.
 
 
 
@@ -297,7 +372,7 @@ Figure~\ref{fig:umatrix} shows the U-matrices on which the U-matrix score is bas
 \begin{minipage}[c]{0.46\linewidth}\centering
 \includegraphics[width=\linewidth,keepaspectratio]{fashion_mnist_p2_u_matrix.pdf}\\{\small (b) Fashion-MNIST}
 \end{minipage}
-\caption{U-matrices of the $15\times15$ SOMs: distance between neighboring cells; high values mark borders between groups of cells. On Fashion-MNIST the strongest borders surround the footwear, while the clothing part has weak borders.}
+\caption{U-matrices of the $15\times15$ SOMs: distance between neighboring cells; high values mark borders between groups of cells. The small blue-gray hexagons are the cells; the colored patch between two neighboring cells shows the distance between their weight vectors, scaled within each map from yellow (smallest) through red to black (largest), so dark bands are borders. On Fashion-MNIST the strongest borders surround the footwear, while the clothing part has weak borders.}
 \label{fig:umatrix}
 \end{figure}
 
@@ -306,9 +381,8 @@ SVHN embeddings have a much smaller norm (mean length 5.8 against 40.3 on MNIST,
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\linewidth,height=0.3\textheight,keepaspectratio]{svhn_som_overlay_mnist.pdf}\\{\small (a) MNIST}\\[8pt]
-\includegraphics[width=\linewidth,height=0.3\textheight,keepaspectratio]{svhn_som_overlay_fashion_mnist.pdf}\\{\small (b) Fashion-MNIST}
-\caption{SVHN images on the frozen $15\times15$ SOMs. In each row, left: number of SVHN images per cell; middle: share of the SVHN images in each cell that are missed, i.e.\ whose QE is at or below the training cutoff (1.569 for MNIST and 1.421 for Fashion-MNIST, the 95th percentile of the training QE); right: most common class of each cell (class numbers as in the dataset; on MNIST the class is the digit, on Fashion-MNIST 8 is Bag). Gray cells received no SVHN image.}
+\includegraphics[width=\linewidth,height=0.6\textheight,keepaspectratio]{svhn_overlay_large.pdf}
+\caption{SVHN images on the frozen $15\times15$ SOMs (top: MNIST; bottom: Fashion-MNIST). (a)~Number of SVHN images per cell. (b)~Share of the SVHN images in each cell that are missed, i.e.\ whose QE is at or below the training cutoff (1.569 for MNIST and 1.421 for Fashion-MNIST, the 95th percentile of the training QE). (c)~Main (most common) class of each cell. Gray cells received no SVHN image. Drawn at print size from the saved results by a script written with Claude Sonnet 5.5 (Anthropic) and checked by the authors (Section~\ref{sec:method}).}
 \label{fig:svhn}
 \end{figure}
 
@@ -391,7 +465,7 @@ A2 recomputed over the 5 seeds ($t$-interval; not pre-specified) & $-3.56$ ($-5.
 \end{tabular}
 
 \par\vspace{3pt}
-{\footnotesize\raggedright C1, C2, A1 and A2 also require the macro-F1 guard to hold.\par}
+{\footnotesize\raggedright C1 is measured on the overall test error and C2 on the hotspot error; both are shown without intervals. C1, C2, A1 and A2 also require the macro-F1 guard to hold.\par}
 \end{table}
 
 \subsubsection{Curriculum learning}
@@ -404,9 +478,9 @@ Training a new SOM on each retrained network, SOM guidance changes the SVHN QE A
 \begin{figure}[p]
 \centering
 \includegraphics[viewport=0 204 264 402,clip,width=0.47\linewidth]{mnist_p4_map_measures_by_arm.pdf}\hfill
-\includegraphics[viewport=264 204 522 402,clip,width=0.47\linewidth]{mnist_p4_map_measures_by_arm.pdf}\\[4pt]
+\includegraphics[viewport=264 204 522 402,clip,width=0.47\linewidth]{mnist_p4_map_measures_by_arm.pdf}\\[1pt]
 \includegraphics[viewport=522 204 785 402,clip,width=0.47\linewidth]{mnist_p4_map_measures_by_arm.pdf}\hfill
-\includegraphics[viewport=0 2 264 202,clip,width=0.47\linewidth]{mnist_p4_map_measures_by_arm.pdf}\\[4pt]
+\includegraphics[viewport=0 2 264 202,clip,width=0.47\linewidth]{mnist_p4_map_measures_by_arm.pdf}\\[1pt]
 \includegraphics[viewport=264 2 522 202,clip,width=0.47\linewidth]{mnist_p4_map_measures_by_arm.pdf}\hfill
 \includegraphics[viewport=522 2 785 202,clip,width=0.47\linewidth]{mnist_p4_map_measures_by_arm.pdf}
 \caption{Measures of the new SOMs trained on the retrained MNIST networks, on validation images. Each dot is one CNN seed, the black bar is the mean over seeds, and the dashed line is the original (Phase~2) map. The arms are normal training (standard, CF1), SOM-guided augmentation (augmented\_som, CF2) and random augmentation (augmented\_random). The six panels are cut from one figure produced by the project code and enlarged for reading; their content is unchanged.}
@@ -426,7 +500,7 @@ Training a new SOM on each retrained network, SOM guidance changes the SVHN QE A
 \end{figure}
 
 \subsubsection{End-to-end comparison}
-Table~\ref{tab:endtoend} compares CF1 with CF2 on the same 10,500 test images, and Fig.~\ref{fig:cf} shows the confusion matrices. On MNIST a few confusions become less frequent; on Fashion-MNIST the main change is an exchange of errors between Shirt and T-shirt/top. Per seed, CF2 fixed about 40 of the CF1 mistakes on MNIST and made about 30 new ones, so the net change over all images ranged from $-12$ to $+31$ mistakes; on Fashion-MNIST it fixed about 335 and made about 340 new ones ($-49$ to $+69$). In the hotspot cells the balance was better on MNIST (about 8 fixed and 3 new per seed) than on Fashion-MNIST (about 56 fixed and 47 new). The reduction is therefore real in the hotspot cells but is accompanied by mistakes elsewhere, and its size varies between seeds. The per-class error, which does not depend on the map, shows the same: on MNIST only the digit 9 changes significantly (1.30\% to 0.98\%, $-0.33$ points, $-0.67$ to $-0.04$), one of the digits of the dominant 4--9 confusion; on Fashion-MNIST the error of Shirt falls from 28.7\% to 26.4\% ($-2.3$ points, $-3.5$ to $-1.0$), whereas those of T-shirt/top (13.4\% to 14.8\%), Dress (7.5\% to 8.4\%) and Bag (1.7\% to 2.7\%) rise significantly.
+Table~\ref{tab:endtoend} compares CF1 with CF2 on the same 10,500 test images, and Fig.~\ref{fig:cf} shows the confusion matrices. On MNIST a few confusions become less frequent; on Fashion-MNIST the main change is an exchange of errors between Shirt and T-shirt/top. Per seed, CF2 fixed about 40 of the CF1 mistakes on MNIST and made about 30 new ones, so the net change over all images ranged from $-12$ to $+31$ mistakes; on Fashion-MNIST it fixed about 335 and made about 340 new ones ($-49$ to $+69$). In the hotspot cells the balance was better on MNIST (about 8 fixed and 3 new per seed) than on Fashion-MNIST (about 56 fixed and 47 new). The reduction is concentrated in the hotspot cells, is accompanied by mistakes elsewhere, and varies between seeds. The per-class error, which does not depend on the map, shows the same: on MNIST only the digit 9 changes significantly (1.30\% to 0.98\%, $-0.33$ points, $-0.67$ to $-0.04$), one of the digits of the dominant 4--9 confusion; on Fashion-MNIST the error of Shirt falls from 28.7\% to 26.4\% ($-2.3$ points, $-3.5$ to $-1.0$), whereas those of T-shirt/top (13.4\% to 14.8\%), Dress (7.5\% to 8.4\%) and Bag (1.7\% to 2.7\%) rise significantly.
 
 \begin{table}[htbp]
 \centering
@@ -449,9 +523,8 @@ Net change over all images (fixed minus new; positive = CF2 better), range over 
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\linewidth,height=0.3\textheight,keepaspectratio]{mnist_p4_confusion_standard_vs_augmented_som.pdf}\\{\small (a) MNIST}\\[8pt]
-\includegraphics[width=\linewidth,height=0.3\textheight,keepaspectratio]{fashion_mnist_p4_confusion_standard_vs_augmented_som.pdf}\\{\small (b) Fashion-MNIST}
-\caption{Mean test confusion matrices over 5 seeds for CF1 (normal training; panel title ``standard'') and CF2 (SOM-guided augmentation; panel title ``augmented\_som''), and their difference CF2 minus CF1 (blue: fewer cases, red: more cases). Rows are true classes and columns are predicted classes.}
+\includegraphics[width=\linewidth,height=0.69\textheight,keepaspectratio]{confusion_large.pdf}
+\caption{Mean test confusion matrices over 5 seeds (left: MNIST; right: Fashion-MNIST) for CF1 (normal training), CF2 (SOM-guided augmentation) and their difference CF2 minus CF1 (blue: fewer cases, red: more cases). Rows are true classes and columns are predicted classes. Off-diagonal counts below 0.5 and differences smaller than 0.5 in absolute value are not printed; the color still shows them. Drawn at print size from the saved results by a script written with Claude Sonnet 5.5 (Anthropic) and checked by the authors (Section~\ref{sec:method}).}
 \label{fig:cf}
 \end{figure}
 
@@ -503,12 +576,12 @@ Accuracy and the confusion matrix indicate how many errors occur and between whi
   \item LeNet-5 is the only CNN studied, and only two $28\times28$ grayscale datasets were used. The findings describe how the SOM behaves on the features of this small network; we did not test deeper architectures such as residual networks (ResNet).
   \item The headline Phase 2 and Phase 3 results use one network and one SOM seed; with the SOM seed alone, the Fashion-MNIST SVHN AUROC ranges from 0.766 to 0.884 over 5 SOM seeds. MNIST yields only 92 validation errors, so differences smaller than about 0.1 AUROC cannot be detected.
   \item SVHN is the only out-of-distribution dataset and it differs mainly in embedding length, also after retraining. The near-novelty splits share images and classes, so their $t$-intervals may be too narrow, and the random draw left the classes unbalanced.
-  \item The baseline comparison covers only the $15\times15$ map, and on MNIST it uses three k-means initializations per seed. The headline grid was adopted by project decision, not by the selection rule (Section~\ref{sec:method}).
+  \item The baseline comparison covers only the $15\times15$ map, and on MNIST it uses three k-means initializations per seed. The headline grid was not chosen by the selection rule, which was not stable (Section~\ref{sec:method}).
   \item In Phase 4 the hotspots are defined by the SOM, which favors the SOM-guided arms on hotspot error; the pools come from a single SOM; and five seeds can only resolve relatively large differences. All Fashion-MNIST settings were copied from MNIST by design, so the pool rule and the curriculum schedule were not adapted to a dataset with many more errors.
-  \item The proposal asked for aggressive augmentation of high-error regions. The pre-training check limited the ranges, and on Fashion-MNIST the baseline network classified altered hotspot images almost as well as the originals (58.4\% against 59.1\%; 73.6\% against 80.5\% on MNIST), so the added copies were close to duplicates for the network.
-  \item A curriculum ordered by the network's confidence failed in the same way (MNIST hotspot error 22.6\%, against 21.4\% for the SOM order and 12.2\% for random order; Fashion-MNIST 50.0\%, 51.8\% and 42.1\%; Table~\ref{tab:retraining}), so C2 is largely failed by construction. The proposal's pacing rule can also be read as the share of hard images in the training mix, under which the whole MNIST pool (8.6\% of the training set) would be used from the start.
+  \item The study design called for strong augmentation of high-error regions, but the pre-training check limited the ranges, and on Fashion-MNIST the baseline network classified altered hotspot images almost as well as the originals (58.4\% against 59.1\%; 73.6\% against 80.5\% on MNIST), so the added copies were close to duplicates for the network.
+  \item A curriculum ordered by the network's confidence failed in the same way (MNIST hotspot error 22.6\%, against 21.4\% for the SOM order and 12.2\% for random order; Fashion-MNIST 50.0\%, 51.8\% and 42.1\%; Table~\ref{tab:retraining}), so C2 is largely failed by construction. The pacing rule (10\% more of the pool every 5 epochs) can also be read as the share of hard images in the training mix, under which the whole MNIST pool (8.6\% of the training set) would be used from the start.
   \item Many criteria and secondary comparisons were tested without a correction for multiple testing; only A1 was named primary in advance.
-  \item The validation set was also used to select the network checkpoint. The study followed a technical freeze, so no analysis was added after the test evaluation apart from the labeled exploratory ones.
+  \item The validation set was also used to select the network checkpoint. No analysis was added after the test evaluation apart from the ones labeled exploratory.
 \end{itemize}
 
 \subsection{Recommendations}
@@ -518,26 +591,26 @@ The hard-example rule and the curriculum schedule should be selected for each da
 \FloatBarrier
 \section{Conclusion}\label{sec:conclusion}
 
-In this paper, we used a SOM trained on the embeddings of a fixed LeNet-5 as a post-training analysis tool on MNIST and Fashion-MNIST, and tested every claim against chance and simple baselines. What works: the map shows that classes form distinct regions and that errors concentrate where classes overlap, at 11.1 and 3.9 times their share, and on unseen clothing classes its quantization error scored higher than the network's confidence. What does not: the SOM does not detect errors or far novelty better than k-means, the network's confidence or the energy score, it does not select retraining images better than the least-confident images, and curriculum learning lowered accuracy. What works best depends on the task: the network's confidence for errors, the energy score for far novelty, and the nearest-neighbor distance for unseen classes. The SOM is most valuable as an \emph{explanatory} tool that shows where, and between which classes, a network fails. Future work should adapt the hard-example rule and the curriculum to each dataset, repeat the near-novelty experiment after retraining, and test the findings with deeper networks.
+In this paper, we used a SOM trained on the embeddings of a fixed LeNet-5 as a post-training analysis tool on MNIST and Fashion-MNIST, and tested every claim against chance and simple baselines. What works: the map shows that classes form distinct regions and that errors concentrate where classes overlap, at 11.1 and 3.9 times their share, and on unseen clothing classes its quantization error scored higher than the network's confidence. What does not: the network's confidence detects errors better than the SOM, k-means ranks them about as well, and the energy score and confidence detect far novelty better; the SOM does not select retraining images better than the least-confident images, and curriculum learning lowered accuracy. What works best depends on the task: the network's confidence for errors, the energy score for far novelty, and the nearest-neighbor distance for unseen classes. The SOM is most valuable as an \emph{explanatory} tool that shows where, and between which classes, a network fails. Future work should adapt the hard-example rule and the curriculum to each dataset, repeat the near-novelty experiment after retraining, and test the findings with deeper networks.
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
-During the preparation of this work the authors used two generative AI tools. The first author used Claude (Anthropic; Claude Sonnet 5.5 and Claude Opus 5.5) to write and debug project code, and, for this manuscript, in order to draft and restructure the manuscript text from the authors' project report, improve language and readability, compile tables from the project's experimental results, write the TikZ code of the three explanatory diagrams (Figs.~\ref{fig:pipeline}, \ref{fig:som} and~\ref{fig:e2e}), and write the script that adds labels and keys to the error maps (Figs.~\ref{fig:errormaps} and~\ref{fig:errormaps_f}). The second author used ChatGPT (OpenAI; GPT-6.2) to write and debug project code. No experimental data or result values were generated by these tools. After using these tools, the authors reviewed and edited the content as needed, checked all values against the experiment outputs, and take full responsibility for the content of the published article.
+During the preparation of this work the authors used two generative AI tools. The first author used Claude (Anthropic; Claude Sonnet 5.5 and Claude Opus 5.5) to write and debug project code, and, for this manuscript, in order to draft and restructure the manuscript text from the authors' project report, improve language and readability, compile tables from the project's experimental results, write the TikZ code of the three explanatory diagrams (Figs.~\ref{fig:pipeline}, \ref{fig:som} and~\ref{fig:e2e}), write the script that adds labels and keys to the error maps (Figs.~\ref{fig:errormaps} and~\ref{fig:errormaps_f}), and write the script that redraws Figs.~\ref{fig:svhn} and~\ref{fig:cf} and the appendix figures at print size from the saved results. The second author used ChatGPT (OpenAI; GPT-6.2) to write and debug project code. No experimental data or result values were generated by these tools. After using these tools, the authors reviewed and edited the content as needed, checked all values against the experiment outputs, and take full responsibility for the content of the published article.
 
 \section*{CRediT authorship contribution statement}
 \textbf{Amir Hossein Jafari:} Conceptualization, Methodology, Resources, Supervision, Project administration, Writing -- review and editing. \textbf{Fyrooz Anika Khan:} Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Visualization, Writing -- original draft, Writing -- review and editing. \textbf{Nazish Atta:} Methodology, Software, Validation, Investigation, Writing -- review and editing.
 
 \section*{Declaration of competing interest}
-The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper. Amir Hossein Jafari is a co-author of the NNSOM library used in this study.
+The authors declare the following personal relationship which may be considered as a potential competing interest: A. H. Jafari is a co-author of the NNSOM library used in this study. The authors declare no other competing interests.
 
 \section*{Funding}
 This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors. It was carried out as a Fall 2026 Capstone Project of the Data Science Program at The George Washington University.
 
 \section*{Data and code availability}
-The code of this study is available at \url{https://github.com/nazishatta/fall-2026-group5}. MNIST, Fashion-MNIST and SVHN are public datasets.
+The code of this study, including the scripts that add the labels and keys to the error maps and redraw the paper figures (\path{research_paper/scripts/label_error_maps.py} and \path{research_paper/scripts/paper_figures.py}), is publicly available at \url{https://github.com/nazishatta/fall-2026-group5}. MNIST, Fashion-MNIST and SVHN are public datasets.
 % TODO (authors): consider archiving a release (for example on Zenodo) and adding its DOI here.
 
 \section*{Acknowledgements}
-The authors thank the authors of the NNSOM library (see \url{https://amir-jafari.github.io/SOM/authors.html}) for the software used in this work.
+The authors thank the other authors of the NNSOM library (see \url{https://amir-jafari.github.io/SOM/authors.html}) for the software used in this work.
 
 \FloatBarrier
 \appendix
@@ -545,15 +618,15 @@ The authors thank the authors of the NNSOM library (see \url{https://amir-jafari
 \setcounter{figure}{0}\renewcommand{\thefigure}{A.\arabic{figure}}
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.8\linewidth,height=0.62\textheight,keepaspectratio]{hotspot_examples_mnist.pdf}
-\caption{MNIST: one representative misclassification from each of the 11 hotspot cells (the validation error farthest from its cell), with its true class, predicted class and confidence.}
+\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{hotspot_examples_mnist_large.pdf}
+\caption{MNIST: one representative misclassification from each of the 11 hotspot cells (the validation error farthest from its cell), with its cell number, the network's confidence, and its true class $\rightarrow$ predicted class. The images are the project's own; the labels were set at print size by a script written with Claude Sonnet 5.5 (Anthropic) and checked by the authors (Section~\ref{sec:method}).}
 \label{fig:hotspot_mnist}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.8\linewidth,height=0.62\textheight,keepaspectratio]{hotspot_examples_fashion_mnist.pdf}
-\caption{Fashion-MNIST: one representative misclassification from each of the 11 hotspot cells, as in Fig.~\ref{fig:hotspot_mnist}.}
+\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{hotspot_examples_fashion_mnist_large.pdf}
+\caption{Fashion-MNIST: one representative misclassification from each of the 11 hotspot cells, as in Fig.~\ref{fig:hotspot_mnist} (short class names: T-shirt for T-shirt/top, Boot for Ankle boot).}
 \label{fig:hotspot_fashion}
 \end{figure}
 
