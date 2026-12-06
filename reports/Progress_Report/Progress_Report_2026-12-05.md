@@ -321,7 +321,7 @@
 * [x] Poster draft by 11-29; poster final by 12-01
 * [x] Final presentation deck by 12-01
 * [ ] One-minute video script
-* [ ] Recorded video and one-minute video by 12-08
+* [ ] One-minute video by 12-08
 * [ ] Decide whether one Jupyter notebook per phase (proposal) fits in the time left
 * [x] Progress report: add the final entry
 
@@ -337,7 +337,7 @@
   - Merged everything into `main`. The tests pass on `main`, and only `develop` and `main` are left.
   - Published release `v1.0.0` and archived it on Zenodo (DOI 10.5281/zenodo.24875729). Added the DOI to the paper, and added a `LICENSE` (CC BY 4.0), a `CITATION.cff` and a licence section in the README.
   - Made the web links in the paper clickable, including links that run over two lines.
-  - Plan until December 8: fill in the journal declarations form, submit to *Neurocomputing*, and record the full video and the 1-minute video.
+  - Plan until December 8: fill in the journal declarations form, submit to *Neurocomputing*, and record the 1-minute video.
 
 - Action Items:
 
@@ -348,5 +348,5 @@
 * [x] Repository clean: only `develop` and `main` left
 * [ ] Journal declarations form
 * [ ] Submit to *Neurocomputing*; keep the confirmation e-mail (12-08)
-* [ ] Recorded video and one-minute video (12-08)
+* [ ] One-minute video (12-08)
 * [ ] Practice the talk together

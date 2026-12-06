@@ -13,6 +13,10 @@
   The George Washington University · DATS 6501 Data Science Capstone · Group 5
 </p>
 
+[![demo.gif](demo/fig/demo.gif)](demo/fig/video.mp4)
+
+*The one-minute project video (click the animation to open the MP4).*
+
 ---
 
 A neural network can score high accuracy and still fail in a systematic way. Saliency maps, LIME and SHAP explain
@@ -23,7 +27,7 @@ three tasks: error analysis, novelty detection and guided retraining. The same p
 Fashion-MNIST.
 
 The full write-up is the paper in [`research_paper/`](research_paper/Latex/neurocomputing_paper.pdf); the combined
-report is [`Final_report.pdf`](reports/Latex_report/v1_mnist_fashion_mnist_report/Final_report.pdf).
+report is [`Final_report.pdf`](reports/Latex_report/Final_Report/Final_report.pdf).
 
 ## At a glance
 
@@ -70,14 +74,8 @@ pip install -r requirements.txt
 pip install "dvc[s3]"
 ```
 
-Data, models and large outputs are stored with DVC on S3 (`s3://dats-capstone/shared/group5/dvc-cache`). To download
-them you need AWS access to the `dats-capstone` bucket (run `aws configure`), then:
-
-```bash
-dvc pull
-```
-
-Then, from the project root:
+Download the data and the trained models as described in [Data and model download](#data-and-model-download). Then,
+from the project root:
 
 ```bash
 python -m pytest src -q                                                          # tests, both datasets
@@ -86,8 +84,37 @@ python src/v1_mnist/component/pipeline/run_all.py --skip-training               
 bash src/v1_fashion_mnist/shellscripts/run_pipeline.sh                           # the same pipeline, Fashion-MNIST
 ```
 
-MNIST and Fashion-MNIST download through torchvision on first run. Which runners to use, and the Phase 4 test-split
-stop point, are explained in [`src/v1_mnist/component/pipeline/README.md`](src/v1_mnist/component/pipeline/README.md).
+Which runners to use, and the Phase 4 test-split stop point, are explained in
+[`src/v1_mnist/component/pipeline/README.md`](src/v1_mnist/component/pipeline/README.md). To look at the results
+without running anything, open the notebooks in [`cookbooks/`](cookbooks/README.md), one per phase.
+
+## Data and model download
+
+**Datasets.** MNIST and Fashion-MNIST are downloaded by torchvision the first time the pipeline runs, into the folder
+set by `paths.data_root` in `src/<dataset>/component/configs/base.yaml`. SVHN, the outside dataset for novelty
+detection, is downloaded once by hand (the code checks its SHA-256 before every run):
+
+```bash
+mkdir -p data/ood_svhn
+curl -fL --retry 3 https://ufldl.stanford.edu/housenumbers/test_32x32.mat -o data/ood_svhn/test_32x32.mat
+sha256sum data/ood_svhn/test_32x32.mat   # cdce80dfb2a2c4c6160906d0bd7c68ec5a99d7ca4831afa54f09182025b6a75b
+```
+
+**Trained models and large results.** The trained networks, embeddings, SOM models, predictions, logs and figures
+(about 8 GB for both datasets) are stored with DVC in the cloud, on Amazon S3. Git holds a small `.dvc` file for each
+of them, and the remote `group5-s3` (`s3://dats-capstone/shared/group5/dvc-cache`) is set in `.dvc/config`. Reading it
+needs AWS credentials with access to the `dats-capstone` bucket.
+
+```bash
+aws configure      # AWS access key with read access to the dats-capstone bucket
+dvc pull           # everything, for both datasets
+dvc pull outputs/v1_mnist/p1_model_training_baseline/cnn_baseline_training/checkpoints.dvc   # one item, e.g. the MNIST baseline network
+dvc status -c      # check that the local files match the cloud copy
+```
+
+The small result files (`.json`, `.csv`) that every table in the reports, the paper and the notebooks is built from
+are kept in git, so they need no download. The code of release v1.0.0 is also archived on Zenodo
+([10.5281/zenodo.24875729](https://doi.org/10.5281/zenodo.24875729)).
 
 ## Repository map
 
@@ -102,6 +129,7 @@ Every folder has a README that says what is in it.
 | [`research_paper/`](research_paper/Latex/README.md)            | The journal paper: LaTeX source, figures and submission package                               |
 | [`presentation/`](presentation/README.md)                      | Preliminary and final slides, and the poster                                                  |
 | [`demo/`](demo/README.md)                                      | Pipeline diagram, interactive SOM reports and the one-minute project video                    |
+| [`cookbooks/`](cookbooks/README.md)                            | One Jupyter notebook per phase that shows the saved results                                   |
 | [`proposals/`](proposals/README.md)                            | The project proposal and the group proposal                                                   |
 | [`.github/workflows/`](.github/workflows/README.md)            | The automatic test run on every push and pull request                                         |
 

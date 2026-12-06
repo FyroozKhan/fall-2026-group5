@@ -29,4 +29,4 @@ latexmk -pdf fashion_mnist_final_report.tex
 (or `pdflatex fashion_mnist_final_report`, `biber fashion_mnist_final_report`, then `pdflatex fashion_mnist_final_report` twice). Build files (`.aux`,
 `.bbl`, `.bcf`, …) are ignored by git.
 
-The final report covering both datasets, built from this one, is in [`../v1_mnist_fashion_mnist_report/`](../v1_mnist_fashion_mnist_report/README.md).
+The final report covering both datasets, built from this one, is in [`../Final_Report/`](../Final_Report/README.md).

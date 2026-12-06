@@ -26,4 +26,4 @@ pdflatex mnist_final_report
 
 (or `latexmk -pdf mnist_final_report.tex`, or MiKTeX/TeXworks/Overleaf with biber selected). Build files (`.aux`, `.bbl`, `.bcf`, …) are ignored by git; the compiled PDF is kept.
 
-The earlier stand-alone phase reports are no longer in the working tree; they stay in the git history. The final report covering both datasets, built from this one, is in [`../v1_mnist_fashion_mnist_report/`](../v1_mnist_fashion_mnist_report/README.md).
+The earlier stand-alone phase reports are no longer in the working tree; they stay in the git history. The final report covering both datasets, built from this one, is in [`../Final_Report/`](../Final_Report/README.md).
