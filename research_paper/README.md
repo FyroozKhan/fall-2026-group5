@@ -1,3 +1,11 @@
 # Research paper (`research_paper/`)
 
-The journal paper of the project (target journal: Neurocomputing). `Latex/` is for the LaTeX source, with its figures in `Latex/Fig/`, and `Word/` for a Word version. On this branch both are still empty: the paper draft is being written on the branch `feature/integrated-research-paper` and will be merged here.
+The journal paper of the project, written for *Neurocomputing* (Elsevier).
+
+| Folder | What is inside |
+|---|---|
+| [`Latex/`](Latex/README.md) | The paper (`neurocomputing_paper.tex` and its PDF), `references.bib`, the cover letter, the highlights and the figures in `Fig/` |
+| `scripts/` | `label_error_maps.py` and `paper_figures.py` (the print-size figures), `package_submission.py` (the submission package) and the TikZ sources of the diagrams in `diagrams/` |
+| `submission_package/` | The files to upload to the journal, written by `package_submission.py`; git-ignored except the author biographies |
+
+How to build the paper and the submission package is explained in [`Latex/README.md`](Latex/README.md).

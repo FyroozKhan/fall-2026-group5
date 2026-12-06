@@ -1,6 +1,6 @@
 # SOM convergence plots (`src/v1_mnist/component/p2_som_training_visualization/som_nnsom_training/convergence_plots/`)
 
-Three interactive HTML charts of how a SOM trained: the quantization error (QE) per epoch, the training and validation quality, and the shrinking neighbourhood radius. Copies of the charts for the official SOM are in `demo/interactive_plots/v1_mnist/phase_2_files/convergence_plots/`.
+Three interactive HTML charts of how a SOM trained: the quantization error (QE) per epoch, the training and validation quality, and the shrinking neighbourhood radius. They are written to the run's `convergence_plots/` folder under `outputs/`; they are not copied to `demo/`.
 
 ## Files
 
