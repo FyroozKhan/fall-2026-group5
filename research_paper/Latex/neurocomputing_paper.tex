@@ -14,9 +14,11 @@
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage{etoolbox}
+% real PDF links: a URL that breaks across lines stays one clickable link
+\usepackage[hidelinks]{hyperref}
 % algorithms single-spaced, also under the review option
 \AtBeginEnvironment{algorithmic}{\linespread{1}\selectfont\small}
-% DOIs in the bibliography contain underscores: make \path verbatim-like and \href plain text
+% DOIs in the bibliography contain underscores: make \path verbatim-like (\href comes from hyperref)
 \DeclareUrlCommand\path{\urlstyle{same}}
 \providecommand{\href}[2]{#2}
 \graphicspath{{Fig/}}
@@ -613,8 +615,7 @@ The authors declare the following personal relationship which may be considered 
 This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors. It was carried out as a Fall 2026 Capstone Project of the Data Science Program at The George Washington University.
 
 \section*{Data and code availability}
-The code of this study, including the scripts that add the labels and keys to the error maps and redraw the paper figures (\path{research_paper/scripts/label_error_maps.py} and \path{research_paper/scripts/paper_figures.py}), is publicly available at \url{https://github.com/nazishatta/fall-2026-group5}. MNIST, Fashion-MNIST and SVHN are public datasets.
-% TODO (authors): consider archiving a release (for example on Zenodo) and adding its DOI here.
+The code of this study, including the scripts that add the labels and keys to the error maps and redraw the paper figures (\path{research_paper/scripts/label_error_maps.py} and \path{research_paper/scripts/paper_figures.py}), is publicly available at \url{https://github.com/nazishatta/fall-2026-group5}. The version used in this paper (v1.0.0) is archived on Zenodo at \url{https://doi.org/10.5281/zenodo.24875729}. MNIST, Fashion-MNIST and SVHN are public datasets.
 
 \section*{Acknowledgements}
 The authors thank the other authors of the NNSOM library (see \url{https://amir-jafari.github.io/SOM/authors.html}) for the software used in this work.

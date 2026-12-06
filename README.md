@@ -1,5 +1,5 @@
-<h1 align="center">Where do accurate CNNs fail?</h1>
-<h3 align="center">Post-Training Analysis and Novelty Detection Using Neural Network Self-Organizing Maps (NNSOM)</h3>
+<h1 align="center">Where do accurate Convolutional Neural Networks (CNNs) fail?</h1>
+<h3 align="center">Post-Training Analysis and Novelty Detection Using Neural Network Self-Organizing Maps</h3>
 
 <p align="center">
   <a href="https://github.com/nazishatta/fall-2026-group5/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/nazishatta/fall-2026-group5/actions/workflows/tests.yml/badge.svg"></a>
@@ -100,8 +100,8 @@ Every folder has a README that says what is in it.
 | [`outputs/`](outputs/README.md)                                | Results for each dataset, in the same phase and step folders (large files in DVC)             |
 | [`reports/`](reports/README.md)                                | LaTeX reports and the progress report                                                         |
 | [`research_paper/`](research_paper/Latex/README.md)            | The journal paper: LaTeX source, figures and submission package                               |
-| [`presentation/`](presentation/README.md)                      | Slides, poster and video notes                                                                |
-| [`demo/`](demo/README.md)                                      | Pipeline diagram and interactive HTML plots                                                   |
+| [`presentation/`](presentation/README.md)                      | Preliminary and final slides, and the poster                                                  |
+| [`demo/`](demo/README.md)                                      | Pipeline diagram, interactive SOM reports and the one-minute project video                    |
 | [`proposals/`](proposals/README.md)                            | The project proposal and the group proposal                                                   |
 | [`.github/workflows/`](.github/workflows/README.md)            | The automatic test run on every push and pull request                                         |
 
@@ -124,6 +124,13 @@ Figures are saved as PDF only. Small results (`.json`, `.csv`) are kept in git; 
 - Hotspots are defined by the SOM, which gives the SOM-guided retraining arms a built-in advantage on hotspot error.
 - With five seeds, only large differences can be resolved; the MNIST retraining gain is suggestive, not conclusive.
 - The training loop of NNSOM was modified (the winning cells are recomputed every epoch); this is stated in the paper.
+
+## License and citation
+
+License: [CC BY 4.0](LICENSE). The code and results of release v1.0.0 are archived on Zenodo:
+[10.5281/zenodo.24875729](https://doi.org/10.5281/zenodo.24875729) (all versions:
+[10.5281/zenodo.24875728](https://doi.org/10.5281/zenodo.24875728)). To cite this work, use the DOI above or
+[`CITATION.cff`](CITATION.cff) (GitHub's "Cite this repository" button reads it).
 
 ## Technologies
 
