@@ -1,5 +1,5 @@
-<h1 align="center">Where do accurate CNNs fail?</h1>
-<h3 align="center">Post-Training Analysis and Novelty Detection Using Neural Network Self-Organizing Maps (NNSOM)</h3>
+<h1 align="center">Where do accurate Convolutional Neural Networks (CNNs) fail?</h1>
+<h3 align="center">Post-Training Analysis and Novelty Detection Using Neural Network Self-Organizing Maps</h3>
 
 <p align="center">
   <a href="https://github.com/nazishatta/fall-2026-group5/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/nazishatta/fall-2026-group5/actions/workflows/tests.yml/badge.svg"></a>
@@ -100,8 +100,8 @@ Every folder has a README that says what is in it.
 | [`outputs/`](outputs/README.md)                                | Results for each dataset, in the same phase and step folders (large files in DVC)             |
 | [`reports/`](reports/README.md)                                | LaTeX reports and the progress report                                                         |
 | [`research_paper/`](research_paper/Latex/README.md)            | The journal paper: LaTeX source, figures and submission package                               |
-| [`presentation/`](presentation/README.md)                      | Slides, poster and video notes                                                                |
-| [`demo/`](demo/README.md)                                      | Pipeline diagram and interactive HTML plots                                                   |
+| [`presentation/`](presentation/README.md)                      | Preliminary and final slides, and the poster                                                  |
+| [`demo/`](demo/README.md)                                      | Pipeline diagram, interactive SOM reports and the one-minute project video                    |
 | [`proposals/`](proposals/README.md)                            | The project proposal and the group proposal                                                   |
 | [`.github/workflows/`](.github/workflows/README.md)            | The automatic test run on every push and pull request                                         |
 
