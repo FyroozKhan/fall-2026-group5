@@ -9,11 +9,13 @@
 | **Team**       | Fyrooz Anika Khan, Nazish Atta                                  |
 | **Supervisor** | Dr. Amir Hossein Jafari (supervisor and co-author)              |
 | **Repository** | https://github.com/nazishatta/fall-2026-group5                  |
-| **Version**    | Group proposal, revised 2026-11-29 (final)                      |
+| **Version**    | Group proposal, revised 2026-12-06 (final)                      |
 
 The original topic description is kept in [`Project_proposal.md`](Project_proposal.md). This document is the
 group's own plan: the questions, data, method, success criteria, roles and timeline, and the outcome of each
-question. The full results are in the journal paper (`research_paper/Latex/neurocomputing_paper.pdf`).
+question. The full results are in the journal paper (`research_paper/Latex/neurocomputing_paper.pdf`) and the final
+report (`reports/Latex_report/Final_Report/Final_report.pdf`); one notebook per phase in `cookbooks/` shows the saved
+results, and the code of release v1.0.0 is archived on Zenodo (DOI 10.5281/zenodo.24875729).
 
 ---
 
@@ -44,7 +46,7 @@ MNIST only.
 | **RQ3** | Do SOM scores detect out-of-distribution (SVHN) images?        | **Supported:** QE AUROC 0.981                                               | **Supported:** QE AUROC 0.789                                                              |
 | **RQ4** | Is SOM novelty detection competitive with established methods? | **Not supported:** energy 0.9998, max-softmax 0.9985                        | **Not supported** for SVHN (energy 0.982); on unseen classes QE beats max-softmax (+0.046) |
 | **RQ5** | Do SOM-chosen images improve retraining over a random control? | Hotspot error 11.4% → 7.8%; met at image level, **suggestive** across seeds | **Not supported:** 36.0% → 34.0%, interval includes zero                                   |
-| **RQ6** | Is the map better organized after retraining?                  | **Not supported** beyond seed noise                                         | **Not supported**; the new maps are less pure                                              |
+| **RQ6** | Is the map better organized after retraining?                  | **Not supported:** cells not purer; the hotspots hold fewer mistakes (0.175 vs 0.229) | **Not supported:** no change in purity or order beyond seed noise                          |
 
 Also found: as an error detector a SOM cell is no better than a k-means cell (AUROC 0.685 vs 0.693 on MNIST,
 0.811 vs 0.812 on Fashion-MNIST), and confidence is better (0.981, 0.906). Choosing the least-confident images
@@ -67,7 +69,8 @@ accuracy on both datasets.
   only. Validation chooses checkpoints and settings. The test split is read once for the baseline and once in
   Phase 4, after the protocol was stamped. SVHN is used for evaluation only.
 - **Generated data:** checkpoints, embeddings, SOMs and figures are tracked with DVC (S3); small metrics tables
-  (`.csv`, `.json`) are kept in git.
+  (`.csv`, `.json`) are kept in git. How to download the data and the trained models is in the README, section
+  "Data and model download".
 
 ---
 
@@ -83,7 +86,8 @@ The pipeline diagram is in the README (`demo/project_pipeline/nnsom_project_pipe
    epoch. Per-cell purity and error rates; the 11 hotspots are ranked by the Wilson lower bound of their error rate
    on validation data and checked on held-out halves against a label-shuffled baseline, k-means cells and
    max-softmax confidence. The grid-selection rule was not stable (it chose 20×20, then 10×10 after the maps were
-   retrained), so 15×15 was adopted by project decision; 10×10 and 20×20 reproduce the error clustering. This
+   retrained), so 15×15 was adopted by project decision and checked with an equal-budget comparison (no difference
+   from 20×20 on MNIST; 15×15 better on Fashion-MNIST); 10×10 and 20×20 reproduce the error clustering. This
    deviation is recorded in `src/v1_mnist/docs/DEVIATIONS.md`.
 3. **Phase 3, novelty detection (RQ3, RQ4).** Quantization error (QE) and U-Matrix scores, compared on the same
    embeddings with max-softmax, energy, Mahalanobis, nearest-neighbour distance, Isolation Forest, One-Class SVM
@@ -109,7 +113,7 @@ Runs are never overwritten, and unmeasured values are never guessed.
 | Hard-example mining and curriculum learning                                                          | Retraining schedules                                         | Retraining images chosen from the map, tested against random and least-confident controls       |
 
 ODIN, Deep SVDD and ViM, named in the first version of this proposal, were not run; the paper states this.
-The full literature review is in the paper and the combined report.
+The full literature review is in the paper and the final report.
 
 ---
 
@@ -135,18 +139,18 @@ Fashion-MNIST) and copied here unchanged on 2026-11-15. Any change is logged in 
 Each stage has one lead, and each pull request is reviewed by the other member. Work moves from a feature branch
 to `develop` to `main`. MNIST was done first; Fashion-MNIST reuses the same step code with its own settings.
 
-| Stage                                                                 | Lead              | Contributed       | Reviewer               |
-| --------------------------------------------------------------------- | ----------------- | ----------------- | ---------------------- |
-| Repository maintenance, proposal, DVC/S3 versioning, CI               | Fyrooz Anika Khan | —                 | Nazish Atta            |
-| Phase 1: data pipeline, CNN baseline, embedding extraction            | Fyrooz Anika Khan | Nazish Atta       | Nazish Atta            |
-| Phase 2: SOM training, grid selection, static and interactive figures | Fyrooz Anika Khan | Nazish Atta       | Nazish Atta            |
-| Phase 2: cluster analysis and error-pattern analysis (RQ1, RQ2)       | Fyrooz Anika Khan | Nazish Atta       | Each reviews the other |
-| Phase 3: novelty scoring with SOM and OOD baselines (RQ3, RQ4)        | Nazish Atta       | Fyrooz Anika Khan | Fyrooz Anika Khan      |
-| Phase 4: SOM-guided retraining and before/after comparison (RQ5, RQ6) | Fyrooz Anika Khan | —                 | Nazish Atta            |
-| Fashion-MNIST study (all phases)                                      | Fyrooz Anika Khan | —                 | Nazish Atta            |
-| LaTeX reports, literature review and journal paper                    | Fyrooz Anika Khan | Nazish Atta       | Nazish Atta            |
-| Pipeline diagram, final presentation and poster                       | Nazish Atta       | Fyrooz Anika Khan | Fyrooz Anika Khan      |
-| README and videos                                                     | Fyrooz Anika Khan | —                 | The other person       |
+| Stage                                                                 | Lead                           | Contributed       | Reviewer          |
+| --------------------------------------------------------------------- | ------------------------------ | ----------------- | ----------------- |
+| Repository maintenance, proposal, DVC/S3 versioning, CI               | Fyrooz Anika Khan              | —                 | Nazish Atta       |
+| Phase 1: data pipeline, CNN baseline, embedding extraction            | Fyrooz Anika Khan              | Nazish Atta       | Nazish Atta       |
+| Phase 2: SOM training, grid selection, static and interactive figures | Fyrooz Anika Khan              | Nazish Atta       | Nazish Atta       |
+| Phase 2: cluster analysis and error-pattern analysis (RQ1, RQ2)       | Fyrooz Anika Khan              | Nazish Atta       | Nazish Atta       |
+| Phase 3: novelty scoring with SOM and OOD baselines (RQ3, RQ4)        | Nazish Atta                    | Fyrooz Anika Khan | Fyrooz Anika Khan |
+| Phase 4: SOM-guided retraining and before/after comparison (RQ5, RQ6) | Fyrooz Anika Khan              | —                 | Nazish Atta       |
+| Fashion-MNIST study (all phases)                                      | Fyrooz Anika Khan              | —                 | Nazish Atta       |
+| LaTeX reports, literature review and journal paper                    | Fyrooz Anika Khan              | Nazish Atta       | Nazish Atta       |
+| Pipeline diagram, final presentation and poster                       | Fyrooz Anika Khan, Nazish Atta | Both              | Both              |
+| README and video                                                      | Fyrooz Anika Khan              | —                 | Nazish Atta       |
 
 Revisions after each review were made by the author of that part: Nazish for Phase 3, Fyrooz for the rest.
 
@@ -162,18 +166,19 @@ Revisions after each review were made by the author of that part: Nazish for Pha
 | 2026-11-03     | RQ3 and RQ4: SOM novelty scores and baselines on MNIST                   | Done    |
 | 2026-11-10     | RQ5: guided retraining with controls, five seeds (MNIST)                 | Done    |
 | 2026-11-22     | Fashion-MNIST Phases 1–4; results frozen                                 | Done    |
-| 2026-11-26     | Journal paper (Neurocomputing template) and combined report on `main`    | Done    |
-| 2026-12-01     | Final deck, poster and dry run; all pull requests merged                 | Planned |
-| 2026-12-05     | Zenodo DOI for the code in the paper                                     | Planned |
-| **2026-12-08** | **Final presentation, journal submission, recorded and 1-minute videos** | Planned |
+| 2026-11-26     | Journal paper (Neurocomputing template) and final report on `main`       | Done    |
+| 2026-12-01     | Final deck, poster and dry run; all pull requests merged                 | Done    |
+| 2026-12-05     | Release v1.0.0 on Zenodo; DOI, licence and citation file added           | Done    |
+| 2026-12-06     | One notebook per phase, data and model download guide, repository layout | Done    |
+| **2026-12-08** | **Final presentation, journal submission, 1-minute video**               | Planned |
 
 ---
 
 ## 9. Deliverables and risks
 
 **Deliverables:** a reusable pipeline (data, CNN, embeddings, SOM, analysis, novelty detection, retraining) with
-pinned requirements, tests and CI; results tables and PDF figures for both datasets; the combined report; the
-journal paper; the final presentation, poster and videos.
+pinned requirements, tests and CI; results tables and PDF figures for both datasets; one notebook per phase; the
+final report; the journal paper; the final presentation, poster and one-minute video; the code archived on Zenodo.
 
 | Risk                                      | How it was handled                                                                               |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------ |
