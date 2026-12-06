@@ -237,7 +237,7 @@
   - Same-budget comparison of the error detectors: flagged the same share of validation images as the SOM's hotspot cells and counted how many of the CNN's mistakes each detector holds (exploratory).
   - SOM re-analysis of the least-confident retraining arm (secondary run, protocol addendum written before the run). Added to the final report's retraining table and the Phase 4 report.
   - Feature-layer ablation (asked for in the proposal's paper outline; protocol written before the run): trained SOMs on the earlier layer fc1 and compared them with SOMs on fc2, with 5 SOM seeds each. Added to the final report and the Phase 2 report.
-  - Plan after that: run Phases 2 to 4 on Fashion-MNIST (technical freeze on November 22), merge develop into main through a reviewed pull request, and write the research paper with one results table per dataset.
+  - Plan after that: run Phases 2 to 4 on Fashion-MNIST (technical freeze on November 22), merge develop into main, and write the research paper with one results table per dataset.
 
 - Action Items:
 
@@ -250,7 +250,7 @@
 * [x] README in every folder, matching the real folder tree; full author name in all reports and slides
 * [x] Feature-layer ablation: protocol, code and tests (fc1 against fc2, 5 SOM seeds)
 * [x] Feature-layer ablation results
-* [x] Pull request feature/dataset-mnist-fixes into develop, reviewed by Nazish
+* [x] Merge feature/dataset-mnist-fixes into develop
 * [x] Merge develop into main
 * [x] Fashion-MNIST pipeline and results
 * [ ] Research paper draft
@@ -275,8 +275,8 @@
   - Trained the augmentation and curriculum arms over 5 seeds, stamped the rules, read the test set once, re-analysed the SOM on the retrained models, and measured novelty detection after retraining.
   - **PHASE 5: PAPER WRITING & CODE RELEASE**
   - Wrote the Fashion-MNIST reports for Phases 1 to 4 and a combined MNIST and Fashion-MNIST report, and updated the MNIST reports.
-  - Cleaned the last placeholder mentions in the group proposal (ticket #35).
-  - Read instructor review #10: from the technical freeze on November 22 the work is documents, merging and repo clean-up only.
+  - Cleaned the last placeholder mentions in the group proposal.
+  - Technical freeze on November 22: from then on the work is documents, merging and repo clean-up only.
 
 - Action Items:
 
@@ -287,9 +287,9 @@
 * [x] Fashion-MNIST Phase 4: transform check, training, stamp, single test pass, re-analysis, novelty after retraining
 * [x] Fashion-MNIST reports (Phases 1 to 4) and combined MNIST and Fashion-MNIST report
 * [x] Runner resumes half-finished steps; Phase 3 completion records; full test suite passes on EC2
-* [x] Proposal: no open placeholder left (ticket #35); owners table to be confirmed with Nazish
-* [x] Pull request for Fashion-MNIST Phases 3 and 4 into develop, reviewed by Nazish (written comments)
-* [x] Pull request develop into main (Fashion-MNIST)
+* [x] Proposal: no open placeholder left; owners table to be confirmed
+* [x] Merge Fashion-MNIST Phases 3 and 4 into develop
+* [x] Merge develop into main (Fashion-MNIST)
 
 ---
 
@@ -301,8 +301,8 @@
   - Wrote the journal paper in the *Neurocomputing* template with both datasets, a cover letter, highlights and 50 references; checked the key numbers against the saved results.
   - Made all paper figures PDF, with larger labels and the titles moved into the captions.
   - Built the submission folder (paper, bibliography, figures, highlights) with one script.
-  - Merged the paper and the reports into `main` through pull requests (#52 and #53).
-  - Cleaned up the repo: ticked the finished pull requests and removed the merged branches and the `backup/*` branches and tags.
+  - Merged the paper and the reports into `main`.
+  - Cleaned up the repo: removed the merged branches and the `backup/*` branches and tags.
 
 - Action Items:
 
@@ -311,13 +311,42 @@
 * [x] Submission folder script
 * [x] Fashion-MNIST merged into main
 * [x] Paper merged into main, with both datasets, in the journal template
-* [ ] Author biographies and photos; Zenodo DOI; journal declarations form
+* [x] Author biographies and photos
+* [x] Zenodo DOI
+* [ ] Journal declarations form
 * [ ] Proof-read the paper (both authors, by 11-29)
-* [ ] Journal named in #40; submission confirmation e-mail (12-08)
-* [x] Every pull request merged or closed; merged branches and `backup/*` deleted
+* [ ] Journal named; submission confirmation e-mail (12-08)
+* [x] Every change merged; merged branches and `backup/*` deleted
 * [x] Paper and reports build from a clean clone (with `biber`)
-* [ ] Poster draft by 11-29; poster final by 12-01
-* [ ] Final presentation deck and one-minute video script by 12-01
+* [x] Poster draft by 11-29; poster final by 12-01
+* [x] Final presentation deck by 12-01
+* [ ] One-minute video script
 * [ ] Recorded video and one-minute video by 12-08
 * [ ] Decide whether one Jupyter notebook per phase (proposal) fits in the time left
-* [ ] Progress report: add the final entry
+* [x] Progress report: add the final entry
+
+---
+
+## Date: Week 15 - December 5, 2026 (work done November 27 to December 5; plan to December 8)
+
+- Topics of discussion
+  - **PHASE 5: PAPER WRITING & CODE RELEASE**
+  - Reviewed and merged the final presentation, the 48x36 poster and the pipeline diagram. Updated the deck and the poster after that.
+  - Revised the journal paper: clearer wording, redrawn figures, the algorithm boxes and the competing-interest statement. The confusion matrices are now two full-width figures.
+  - Kept one final report. The MNIST and Fashion-MNIST final reports stay as the detail behind it, and `reports/README.md` says so.
+  - Merged everything into `main`. The tests pass on `main`, and only `develop` and `main` are left.
+  - Published release `v1.0.0` and archived it on Zenodo (DOI 10.5281/zenodo.24875729). Added the DOI to the paper, and added a `LICENSE` (CC BY 4.0), a `CITATION.cff` and a licence section in the README.
+  - Made the web links in the paper clickable, including links that run over two lines.
+  - Plan until December 8: fill in the journal declarations form, submit to *Neurocomputing*, and record the full video and the 1-minute video.
+
+- Action Items:
+
+* [x] Final presentation, poster and pipeline diagram on `main`
+* [x] Paper revised and merged
+* [x] Release `v1.0.0` and Zenodo DOI
+* [x] DOI in the paper; `LICENSE`, `CITATION.cff` and README licence section
+* [x] Repository clean: only `develop` and `main` left
+* [ ] Journal declarations form
+* [ ] Submit to *Neurocomputing*; keep the confirmation e-mail (12-08)
+* [ ] Recorded video and one-minute video (12-08)
+* [ ] Practice the talk together

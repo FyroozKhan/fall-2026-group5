@@ -125,6 +125,13 @@ Figures are saved as PDF only. Small results (`.json`, `.csv`) are kept in git; 
 - With five seeds, only large differences can be resolved; the MNIST retraining gain is suggestive, not conclusive.
 - The training loop of NNSOM was modified (the winning cells are recomputed every epoch); this is stated in the paper.
 
+## License and citation
+
+License: [CC BY 4.0](LICENSE). The code and results of release v1.0.0 are archived on Zenodo:
+[10.5281/zenodo.24875729](https://doi.org/10.5281/zenodo.24875729) (all versions:
+[10.5281/zenodo.24875728](https://doi.org/10.5281/zenodo.24875728)). To cite this work, use the DOI above or
+[`CITATION.cff`](CITATION.cff) (GitHub's "Cite this repository" button reads it).
+
 ## Technologies
 
 PyTorch, [NNSOM](https://amir-jafari.github.io/SOM/), scikit-learn, NumPy, Matplotlib, Plotly, pytest, DVC (S3), LaTeX

@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+title: "Post-Training Analysis and Novelty Detection Using Neural Network Self-Organizing Maps"
+type: software
+authors:
+  - family-names: Khan
+    given-names: Fyrooz Anika
+    orcid: "https://orcid.org/0009-0001-4265-4040"
+    affiliation: "The George Washington University"
+  - family-names: Atta
+    given-names: Nazish
+    affiliation: "The George Washington University"
+  - family-names: Jafari
+    given-names: Amir Hossein
+    affiliation: "The George Washington University"
+version: v1.0.0
+doi: 10.5281/zenodo.24875729
+date-released: 2026-12-05
+repository-code: "https://github.com/nazishatta/fall-2026-group5"
+license: CC-BY-4.0
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24875729
+    description: "Archived release v1.0.0"
+  - type: doi
+    value: 10.5281/zenodo.24875728
+    description: "All versions (concept DOI)"
