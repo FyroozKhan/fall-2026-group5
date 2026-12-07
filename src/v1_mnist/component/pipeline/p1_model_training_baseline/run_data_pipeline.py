@@ -65,6 +65,7 @@ def environment_check() -> None:
 
 
 def main() -> None:
+    """Check the environment and make the dataset's splits, unless they exist (command-line entry point)."""
     parser = base_parser("Data pipeline: environment check and the dataset's splits.", CNN_CONFIG)
     args = parser.parse_args()
 

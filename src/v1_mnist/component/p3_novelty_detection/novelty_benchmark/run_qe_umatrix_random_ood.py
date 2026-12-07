@@ -69,6 +69,7 @@ def run(config_path: Path) -> Path:
         hashes[name] = observed
 
     def get(method: str, split: str) -> np.ndarray:
+        """Return the saved scores of one method on one split."""
         return scores[f"{method}_{split}_scores.npy"]
 
     dataset = in_distribution(config_path)

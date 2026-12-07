@@ -73,6 +73,7 @@ def strip_title(path: Path, first_word: str) -> bool:
 
 
 def write_highlights_docx(txt: Path, docx_path: Path) -> None:
+    """Write the journal's highlights file (.docx) from the text file, checking the count and length rules."""
     lines = [ln.strip() for ln in txt.read_text(encoding="utf-8").splitlines() if ln.strip()]
     for ln in lines:
         if len(ln) > 85:
@@ -149,6 +150,7 @@ def build_package(paper_dir: Path, package_dir: Path) -> None:
 
 
 def main() -> None:
+    """Run the chosen submission step: strip figure titles, write the highlights, or build the package."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("step", choices=["strip-titles", "highlights", "package", "all"])
     parser.add_argument("--paper-dir", type=Path, default=PAPER_DIR)

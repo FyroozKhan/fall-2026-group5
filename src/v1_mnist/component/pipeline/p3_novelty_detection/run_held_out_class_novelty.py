@@ -32,6 +32,7 @@ LOGGER = logging.getLogger("v1_mnist.held_out_class_novelty")
 
 
 def main() -> None:
+    """Run one stage of the held-out-class novelty test (command-line entry point)."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--config", default=DEFAULT_CONFIG)
     parser.add_argument("--stage", choices=("run", "compare"), required=True)

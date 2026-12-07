@@ -54,6 +54,7 @@ logger = get_logger("v1_mnist.analysis.error_patterns.hotspot_samples")
 
 
 def load_rows() -> list[dict]:
+    """Read the misclassified-sample table, with the numeric columns converted."""
     with TABLE_PATH.open(encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle))
 
@@ -78,6 +79,7 @@ def get_image(sample_id: int, images: np.ndarray) -> np.ndarray:
 
 
 def verify_label(row: dict, labels: np.ndarray) -> None:
+    """Check that the stored true class of a sample matches the label in the source dataset."""
     sid = row["sample_id"]
     source_label = int(labels[sid])
     if source_label != row["true_class"]:
@@ -89,10 +91,12 @@ def verify_label(row: dict, labels: np.ndarray) -> None:
 
 
 def name(class_id: int) -> str:
+    """Return the class name for ``class_id`` (the number itself when the dataset has no names)."""
     return INFO.class_name(class_id) if INFO is not None else str(class_id)
 
 
 def plot_hotspot(neuron: int, rows: list[dict], images: np.ndarray, labels: np.ndarray) -> None:
+    """Save a grid of the misclassified images of one hotspot cell, farthest from the cell first."""
     rows = sorted(
         rows,
         key=lambda r: r["bmu_distance"],
@@ -211,6 +215,7 @@ def plot_overall(rows: list[dict], images: np.ndarray, labels: np.ndarray) -> No
 
 
 def main() -> None:
+    """Save representative misclassified images for every error hotspot (command-line entry point)."""
     global TABLE_PATH, OUTPUT_DIR, DATA_ROOT, INFO
 
     parser = argparse.ArgumentParser(description="Representative images for the error hotspots.")

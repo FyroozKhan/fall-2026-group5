@@ -1,3 +1,5 @@
+"""Draw per-neuron values as SOM heatmaps, and read per-neuron tables."""
+
 from __future__ import annotations
 
 import csv

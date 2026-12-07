@@ -20,6 +20,7 @@ from src.v1_mnist.component.p4_guided_retraining.hard_example_mining.pool_select
 
 
 def _write_csv(path: Path, header: list[str], rows: list[list[Any]]) -> None:
+    """Write a header and rows to a CSV file, creating the parent folder."""
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)

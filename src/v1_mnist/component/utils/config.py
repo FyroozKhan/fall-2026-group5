@@ -1,3 +1,5 @@
+"""Load YAML configs (merged on top of base.yaml), set random seeds and choose the device."""
+
 from __future__ import annotations
 
 import os
@@ -121,6 +123,7 @@ def load_config(config_path: str | Path) -> SimpleNamespace:
         )
 
     def dict_to_namespace(d: Any) -> Any:
+        """Turn nested dicts and lists from the YAML file into attribute-style namespaces."""
         if isinstance(d, dict):
             for k, v in d.items():
                 d[k] = dict_to_namespace(v)

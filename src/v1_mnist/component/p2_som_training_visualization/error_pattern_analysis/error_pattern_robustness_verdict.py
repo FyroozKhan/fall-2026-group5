@@ -40,6 +40,7 @@ FINDINGS = ("hotspot_concentration", "overlap_regions")
 
 
 def claims(stats: dict, alpha: float) -> dict:
+    """Return whether each error-pattern finding holds for one SOM (None when it has too few errors to test)."""
     if not stats.get("testable", False):
         return {name: None for name in FINDINGS}
     hot = stats["hotspot_concentration_held_out"]
@@ -51,6 +52,7 @@ def claims(stats: dict, alpha: float) -> dict:
 
 
 def verdict(robust: dict, headline: dict) -> str:
+    """Say whether the headline model's findings also hold on the robustness SOMs."""
     main = [c for c in FINDINGS if headline[c]]
     if not main:
         return "no main claim holds on the headline model; nothing to check"
@@ -65,6 +67,7 @@ def verdict(robust: dict, headline: dict) -> str:
 
 
 def main() -> None:
+    """Write the robustness verdicts for the headline SOM and the robustness SOMs (command-line entry point)."""
     parser = argparse.ArgumentParser(description="Error-pattern robustness verdicts.")
     parser.add_argument("--config", default=DEFAULT_CONFIG,
                         help="Headline SOM config (names the headline and robustness SOMs).")

@@ -77,6 +77,7 @@ def cell_polygons(page: pymupdf.Page) -> dict[int, list[tuple[float, float]]]:
 
 
 def read_rows(path: Path) -> list[dict[str, str]]:
+    """Read a CSV file into a list of rows, one dict per row."""
     with path.open(newline="") as handle:
         return list(csv.DictReader(handle))
 
@@ -106,6 +107,7 @@ def class_colours(page: pymupdf.Page, polys: dict[int, list[tuple[float, float]]
 
 
 def label_one(study: Study, repo: Path, out: Path) -> Path:
+    """Draw one study's validation error map with hotspot outlines, labels and a key, and return the PDF path."""
     base = repo / "outputs" / study.root / "p2_som_training_visualization"
     src_pdf = (base / "error_pattern_analysis/figures" / study.run / "pdf/analysis_maps/validation_complex_error_map.pdf")
     geo = read_rows(base / "error_pattern_analysis" / study.run / "tables/val_error_geography.csv")
@@ -196,6 +198,7 @@ def label_one(study: Study, repo: Path, out: Path) -> Path:
 
 
 def main() -> None:
+    """Label the error maps of both studies (command-line entry point)."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path.cwd())
     parser.add_argument("--out", type=Path, required=True)

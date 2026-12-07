@@ -78,6 +78,7 @@ class StudyStep:
 
 def _staged(label: str, script: Path, config: str, stages: tuple[str, ...],
             done: dict[str, Path | None] | None = None) -> list[Step]:
+    """Return one pipeline step per stage of a runner, each with its own completion marker."""
     return [Step(f"{label}: {stage}", script, ["--config", config, "--stage", stage], done=(done or {}).get(stage))
             for stage in stages]
 
@@ -91,30 +92,36 @@ def _marker(find: Callable[[], Path]) -> Path | None:
 
 
 def _experiment(d: str, section: str) -> Any:
+    """Load the settings of one retraining experiment (augmentation or curriculum)."""
     from src.v1_mnist.component.utils.retraining_settings import load_experiment_settings
     return load_experiment_settings(section, f"{d}/retraining.yaml", REPO_ROOT)
 
 
 def _summary_file(d: str, section: str) -> Path:
+    """Path of the validation summary of one retraining experiment."""
     return _experiment(d, section).tables_dir / "validation_summary.json"
 
 
 def _pools_file(d: str) -> Path:
+    """Path of the hard-example pools' results file."""
     from src.v1_mnist.component.p4_guided_retraining.hard_example_mining.settings import load_pool_settings
     return _first(load_pool_settings(f"{d}/retraining.yaml", REPO_ROOT)).results_path
 
 
 def _check_file(d: str) -> Path:
+    """Path of the augmentation-check results file."""
     from src.v1_mnist.component.p4_guided_retraining.targeted_augmentation.transform_rule import check_path
     return check_path(_experiment(d, "augmentation"))
 
 
 def _reanalysis_file(config: str) -> Path:
+    """Path of the re-analysis statements file."""
     from src.v1_mnist.component.p4_guided_retraining.som_reanalysis.settings import load_reanalysis_settings
     return load_reanalysis_settings(config, REPO_ROOT).output_dir / "tables" / "statements.json"
 
 
 def _novelty_file(config: str) -> Path:
+    """Path of the novelty-after-retraining results file."""
     from src.v1_mnist.component.p4_guided_retraining.novelty_after_retraining.settings import (
         load_novelty_settings,
     )
@@ -122,16 +129,19 @@ def _novelty_file(config: str) -> Path:
 
 
 def _error_pattern_baselines(d: str) -> list[Step]:
+    """Pipeline steps of the error-pattern baselines."""
     return _staged("error_pattern_baselines", P2 / "run_error_pattern_baselines.py",
                    f"{d}/error_pattern_baselines.yaml", ("all",))
 
 
 def _error_detector_budget(d: str) -> list[Step]:
+    """Pipeline step of the same-budget error-detector comparison."""
     return [Step("error_detector_budget", P2 / "run_error_detector_budget.py",
                  ["--config", f"{d}/error_detector_budget.yaml"])]
 
 
 def _grid_comparison(d: str) -> list[Step]:
+    """Pipeline step of the grid comparison."""
     return [Step("grid_comparison", P2 / "run_grid_comparison.py",
                  ["--config", f"{d}/grid_comparison.yaml", "--stage", "all"])]
 
@@ -143,6 +153,7 @@ def optuna_grids(config: str) -> list[str]:
 
 
 def _som_optuna(d: str) -> list[Step]:
+    """Pipeline steps of the Optuna search and its confirmation runs, one pair per grid."""
     config = f"{d}/som_optuna.yaml"
     grids = optuna_grids(config)
     search = [Step(f"som_optuna: search {g}", OPTUNA / "optuna_grid_tuning.py", ["--config", config, "--grid", g])
@@ -154,21 +165,25 @@ def _som_optuna(d: str) -> list[Step]:
 
 
 def _feature_layer_ablation(d: str) -> list[Step]:
+    """Pipeline steps of the feature-layer ablation."""
     return _staged("feature_layer_ablation", P2 / "run_feature_layer_ablation.py",
                    f"{d}/feature_layer_ablation.yaml", ("extract", "som", "compare"))
 
 
 def _novelty_statements(d: str) -> list[Step]:
+    """Pipeline step that judges the novelty statements."""
     return [Step("novelty_statements", COMPONENT / "p3_novelty_detection" / "novelty_benchmark" /
                  "run_novelty_statements.py", ["--config", f"{d}/novelty_statements.yaml"])]
 
 
 def _held_out_class_novelty(d: str) -> list[Step]:
+    """Pipeline steps of the held-out-class novelty test."""
     return _staged("held_out_class_novelty", P3 / "run_held_out_class_novelty.py",
                    f"{d}/held_out_class_novelty.yaml", ("run", "compare"))
 
 
 def _guided_retraining(d: str) -> list[Step]:
+    """Pipeline steps of guided retraining up to the validation results (the test split is not read)."""
     config = f"{d}/retraining.yaml"
     augmented = _marker(lambda: _summary_file(d, "augmentation"))
     curriculum = _marker(lambda: _summary_file(d, "curriculum"))
@@ -184,6 +199,7 @@ def _guided_retraining(d: str) -> list[Step]:
 
 
 def _test_pass_markers(d: str, section: str) -> dict[str, Path | None]:
+    """Completion markers of the test pass and its breakdown for one retraining experiment."""
     folder = _marker(lambda: _experiment(d, section).output_dir)
     return {"final_test": folder and folder / "test_results.json", "breakdown": folder and folder / "test_breakdown.json"}
 
@@ -194,6 +210,7 @@ def _all_stages(stages: tuple[str, ...], done: Path | None) -> dict[str, Path | 
 
 
 def _guided_retraining_test(d: str) -> list[Step]:
+    """Pipeline steps that read the test split once and re-analyse the retrained networks."""
     config = f"{d}/retraining.yaml"
     reanalysis = ("embeddings", "train_som", "analyze")
     steps = [
@@ -218,10 +235,12 @@ def _guided_retraining_test(d: str) -> list[Step]:
 
 
 def _first(settings: object) -> object:
+    """Return the first item when the settings loader returns a tuple, else the settings unchanged."""
     return settings[0] if isinstance(settings, tuple) else settings
 
 
 def _baseline_results(d: str) -> list[Path]:
+    """Result files of the error-pattern baselines."""
     from src.v1_mnist.component.p2_som_training_visualization.error_pattern_analysis.baselines.settings import (
         load_baseline_settings,
     )
@@ -229,6 +248,7 @@ def _baseline_results(d: str) -> list[Path]:
 
 
 def _budget_results(d: str) -> list[Path]:
+    """Result files of the same-budget comparison."""
     from src.v1_mnist.component.p2_som_training_visualization.error_pattern_analysis.baselines.budget_stage import (
         load_budget_settings,
     )
@@ -236,6 +256,7 @@ def _budget_results(d: str) -> list[Path]:
 
 
 def _grid_results(d: str) -> list[Path]:
+    """Result files of the grid comparison."""
     from src.v1_mnist.component.p2_som_training_visualization.som_nnsom_training.grid_comparison.settings import (
         load_grid_settings,
     )
@@ -243,11 +264,13 @@ def _grid_results(d: str) -> list[Path]:
 
 
 def _optuna_results(d: str) -> list[Path]:
+    """Result files of the Optuna tuning."""
     raw = yaml.safe_load(resolve(f"{d}/som_optuna.yaml").read_text(encoding="utf-8")) or {}
     return [resolve(raw["paths"]["summary_table"])]
 
 
 def _ablation_results(d: str) -> list[Path]:
+    """Result files of the feature-layer ablation."""
     from src.v1_mnist.component.p2_som_training_visualization.som_nnsom_training.layer_ablation.settings import (
         load_ablation_settings,
     )
@@ -255,11 +278,13 @@ def _ablation_results(d: str) -> list[Path]:
 
 
 def _statements_results(d: str) -> list[Path]:
+    """Result files of the novelty statements."""
     raw = yaml.safe_load(resolve(f"{d}/novelty_statements.yaml").read_text(encoding="utf-8")) or {}
     return [resolve(raw["output_root"]) / str(raw["run_id"]) / "novelty_statements.json"]
 
 
 def _held_out_results(d: str) -> list[Path]:
+    """Result files of the held-out-class test."""
     from src.v1_mnist.component.p3_novelty_detection.held_out_class_novelty.settings import (
         load_held_out_settings,
     )
@@ -267,6 +292,7 @@ def _held_out_results(d: str) -> list[Path]:
 
 
 def _experiments(d: str) -> list[object]:
+    """Settings of the augmentation and curriculum experiments."""
     from src.v1_mnist.component.utils.retraining_settings import (
         load_experiment_settings,
     )
@@ -275,10 +301,12 @@ def _experiments(d: str) -> list[object]:
 
 
 def _retraining_results(d: str) -> list[Path]:
+    """Result files of guided retraining before the test pass."""
     return [_pools_file(d), _summary_file(d, "augmentation"), _summary_file(d, "curriculum")]
 
 
 def _test_results(d: str) -> list[Path]:
+    """Result files of the test pass, the re-analysis and novelty after retraining."""
     from src.v1_mnist.component.p4_guided_retraining.novelty_after_retraining.settings import (
         load_novelty_settings,
     )

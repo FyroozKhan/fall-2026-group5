@@ -73,6 +73,7 @@ def style() -> None:
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
+    """Read a CSV file into a list of rows, one dict per row."""
     with path.open(newline="", encoding="utf-8") as handle:
         return list(csv.DictReader(handle))
 
@@ -217,6 +218,7 @@ def short_label(text: list[str], study: Study) -> list[str]:
 
 
 def save(fig: plt.Figure, target: Path) -> Path:
+    """Save a figure to ``target``, close it and return the path."""
     fig.savefig(target, bbox_inches="tight")
     plt.close(fig)
     logger.info("wrote %s", target)
@@ -224,6 +226,7 @@ def save(fig: plt.Figure, target: Path) -> Path:
 
 
 def main() -> None:
+    """Redraw the paper's wide figures at print size from the saved results (command-line entry point)."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--repo", type=Path, default=Path.cwd())
     parser.add_argument("--out", type=Path, required=True)

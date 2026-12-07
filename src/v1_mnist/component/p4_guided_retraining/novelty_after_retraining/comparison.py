@@ -54,6 +54,7 @@ def detection_verdict(intervals: dict[str, list[float]]) -> tuple[str, list[str]
 
 def _per_seed(metrics: dict[str, dict[str, Any]], arm: str, seeds: tuple[int, ...],
               value: Callable[[dict[str, Any]], float]) -> np.ndarray:
+    """Return one value of an arm for each seed, in seed order."""
     return np.array([value(metrics[cell_name(arm, s)]) for s in seeds], dtype=float)
 
 
@@ -127,6 +128,7 @@ def run_compare(settings: NoveltySettings) -> dict[str, Any]:
 
 
 def _write_tables(settings: NoveltySettings, metrics: dict[str, dict[str, Any]]) -> None:
+    """Write the novelty scores of every cell and the QE-minus-detector differences to CSV files."""
     tables = settings.folder("tables")
     tables.mkdir(parents=True, exist_ok=True)
     with (tables / "cell_scores.csv").open("w", newline="", encoding="utf-8") as h:

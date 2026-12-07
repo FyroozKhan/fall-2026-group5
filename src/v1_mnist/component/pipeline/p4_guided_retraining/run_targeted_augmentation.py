@@ -50,6 +50,7 @@ def check_config(argv: list[str]) -> str | None:
 
 
 def main() -> None:
+    """Run one stage of the targeted-augmentation experiment (command-line entry point)."""
     if "--stage" in sys.argv and sys.argv[sys.argv.index("--stage") + 1] == "check":
         settings = load_experiment_settings("augmentation", check_config(sys.argv[1:]), REPO_ROOT)
         setup_logger("v1_mnist", settings.output_dir / "logs" / "check.log")

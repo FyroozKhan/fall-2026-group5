@@ -1,10 +1,10 @@
-from __future__ import annotations
-
 """Memory-safe initialization wrapper for NNSOM.
 
 Applies reduced/economy SVD to NumPy and, when installed, CuPy.
 This wrapper does not select the SOM backend.
 """
+
+from __future__ import annotations
 
 from contextlib import contextmanager
 from typing import Any, Iterator
@@ -26,6 +26,7 @@ def economy_svd_for_nnsom_init() -> Iterator[None]:
         *args: Any,
         **kwargs: Any,
     ) -> Any:
+        """NumPy SVD that always uses the economy size, so NNSOM's initialisation fits in memory."""
         if kwargs.get("full_matrices") is True:
             raise RuntimeError(
                 "Unexpected explicit full_matrices=True during NNSOM initialization."
@@ -45,6 +46,7 @@ def economy_svd_for_nnsom_init() -> Iterator[None]:
             *args: Any,
             **kwargs: Any,
         ) -> Any:
+            """CuPy SVD that always uses the economy size, so NNSOM's initialisation fits in GPU memory."""
             if kwargs.get("full_matrices") is True:
                 raise RuntimeError(
                     "Unexpected explicit full_matrices=True during NNSOM initialization."

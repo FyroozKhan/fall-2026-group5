@@ -34,6 +34,7 @@ from src.v1_mnist.component.pipeline.common import (  # noqa: E402
 
 
 def main() -> None:
+    """Run the error-pattern analysis and its robustness check (command-line entry point)."""
     parser = base_parser("Error pattern analysis and robustness check.", SOM_CONFIG)
     parser.add_argument("--robustness-configs", nargs="*", default=None,
                         help="Configs of the robustness SOMs (default: robustness_check.configs in --config).")

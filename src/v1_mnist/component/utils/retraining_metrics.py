@@ -20,6 +20,7 @@ def confusion(y_true: np.ndarray, y_pred: np.ndarray, num_classes: int) -> np.nd
 
 
 def _rate(errors: np.ndarray) -> dict[str, Any]:
+    """Return the number of images and errors with the error rate and its 95% Wilson interval."""
     n = int(errors.size)
     k = int(errors.sum())
     low, high = wilson_interval(n - k, n) if n else (float("nan"), float("nan"))

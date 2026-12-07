@@ -181,6 +181,7 @@ def draw_overlay(
 
 
 def write_counts(path: Path, rows: list[dict[str, int]]) -> None:
+    """Write the confusion-overlay counts (one row per confusion pair and neuron) to a CSV file."""
     fields = ["true_class", "predicted_class", "pair_errors", "neuron_id", "count"]
     with path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
@@ -200,6 +201,7 @@ def overlay_settings(config: Any) -> tuple[int, int]:
 
 
 def main() -> None:
+    """Count where the most frequent confusions fall on the SOM map (command-line entry point)."""
     parser = argparse.ArgumentParser(description="Confusion overlay on the SOM map (validation).")
     parser.add_argument("--config", default=DEFAULT_CONFIG, help="SOM config naming the selected model.")
     args = parser.parse_args()

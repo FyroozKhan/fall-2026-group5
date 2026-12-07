@@ -55,6 +55,7 @@ TRIAL_FIELDS = ["number", "nb_fraction", "init_neighborhood", "epochs", "val_qe"
 
 
 def parse_args() -> argparse.Namespace:
+    """Parse the command-line arguments of the Optuna grid tuning."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--config", default=DEFAULT_CONFIG)
     group = parser.add_mutually_exclusive_group(required=True)
@@ -71,6 +72,7 @@ def make_objective(inputs: FrozenInputs, grid: tuple[int, int], space: dict[str,
     done: dict[tuple[int, int], dict[str, float]] = {}
 
     def objective(trial: optuna.Trial) -> tuple[float, float]:
+        """Train and score a map for one Optuna trial (reusing a setting already trained) and return its QE and TE1."""
         fraction = trial.suggest_float("nb_fraction", space["nb_fraction_min"], space["nb_fraction_max"])
         epochs = trial.suggest_int("epochs", space["epochs_min"], space["epochs_max"], step=space["epochs_step"])
         nb = neighbourhood_from_fraction(fraction, side)
@@ -103,6 +105,7 @@ def trial_rows(study: optuna.Study) -> list[dict[str, Any]]:
 
 
 def run_grid(cfg: dict[str, Any], grid_name: str, smoke: bool) -> None:
+    """Run the Optuna search for one grid and save its trials and the selected setting."""
     opt, st = cfg["optuna"], cfg["smoke_test"]
     if not smoke and grid_name not in opt["grids"]:
         raise ValueError(f"Grid {grid_name} is not in the config ({opt['grids']}).")
@@ -165,6 +168,7 @@ def summarize(cfg: dict[str, Any]) -> None:
 
 
 def main() -> None:
+    """Run the Optuna search for one grid, or combine the finished grids into one table (command-line entry point)."""
     args = parse_args()
     cfg = load_tuning_config(args.config)
     if args.summarize:

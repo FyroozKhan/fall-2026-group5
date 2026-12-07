@@ -41,6 +41,7 @@ logger = get_logger("v1_mnist.analysis.error_patterns.error_heatmaps")
 
 
 def main() -> None:
+    """Draw the error-pattern heatmaps for the selected SOM (command-line entry point)."""
     parser = argparse.ArgumentParser(description="SOM heatmaps (error pattern analysis).")
     parser.add_argument("--config", default=DEFAULT_CONFIG,
                         help="SOM config naming the selected model.")

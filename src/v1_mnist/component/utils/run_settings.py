@@ -43,10 +43,12 @@ class AnalysisSettings:
 
     @property
     def num_neurons(self) -> int:
+        """Number of cells on the grid."""
         return self.grid_height * self.grid_width
 
 
 def _resolve(repo_root: Path, path: str | Path) -> Path:
+    """Resolve ``path`` against the repository root unless it is already absolute."""
     p = Path(path)
     return p if p.is_absolute() else (repo_root / p).resolve()
 
@@ -166,10 +168,12 @@ class SomRunFolders:
 
     @property
     def metrics_path(self) -> Path:
+        """Path of the run's metrics file."""
         return self.logs_dir / f"{self.run_id}_metrics.json"
 
     @property
     def qe_history_path(self) -> Path:
+        """Path of the run's QE-per-epoch table."""
         return self.tables_dir / f"{self.run_id}_qe_history.csv"
 
 

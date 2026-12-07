@@ -79,31 +79,39 @@ class ExperimentSettings:
 
     @property
     def metrics_dir(self) -> Path:
+        """Folder holding the per-seed metrics."""
         return self.output_dir / "metrics"
 
     @property
     def checkpoints_dir(self) -> Path:
+        """Folder holding the retrained checkpoints."""
         return self.output_dir / "checkpoints"
 
     @property
     def predictions_dir(self) -> Path:
+        """Folder holding the saved predictions."""
         return self.output_dir / "predictions"
 
     @property
     def tables_dir(self) -> Path:
+        """Folder holding the result tables."""
         return self.output_dir / "tables"
 
     def metrics_path(self, arm: str, seed: int) -> Path:
+        """Path of the metrics file of one arm and seed."""
         return self.metrics_dir / f"{arm}_seed{seed}.json"
 
     def checkpoint_path(self, arm: str, seed: int) -> Path:
+        """Path of the checkpoint of one arm and seed."""
         return self.checkpoints_dir / f"{arm}_seed{seed}.pth"
 
     def prediction_path(self, arm: str, seed: int, split: str) -> Path:
+        """Path of the saved predictions of one arm, seed and split."""
         return self.predictions_dir / f"{arm}_seed{seed}_{split}.npz"
 
 
 def _arm(entry: dict[str, Any]) -> ArmSpec:
+    """Read one arm from the config, checking its kind, pool and schedule."""
     arm = ArmSpec(
         name=str(entry["name"]),
         kind=str(entry["kind"]),

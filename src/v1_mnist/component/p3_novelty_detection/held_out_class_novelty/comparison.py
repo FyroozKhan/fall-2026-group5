@@ -38,6 +38,7 @@ def superiority_verdict(interval: list[float]) -> str:
 
 
 def _auroc(metrics: list[dict[str, Any]], name: str) -> np.ndarray:
+    """Return the AUROC of one score in every class split."""
     return np.array([m["scores"][name]["auroc"] for m in metrics], dtype=float)
 
 
@@ -91,6 +92,7 @@ def run_compare(settings: HeldOutSettings) -> dict[str, Any]:
 
 
 def _write_tables(settings: HeldOutSettings, metrics: list[dict[str, Any]]) -> None:
+    """Write the per-split scores and the QE-minus-score differences of the held-out-class test to CSV files."""
     tables = settings.output_dir / "tables"
     tables.mkdir(parents=True, exist_ok=True)
     with (tables / "split_scores.csv").open("w", newline="", encoding="utf-8") as h:

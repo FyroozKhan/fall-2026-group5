@@ -54,11 +54,13 @@ SOM_WORK_FILE = "hotspot_som.json"
 
 
 def _write_json(path: Path, payload: dict[str, Any]) -> None:
+    """Write ``payload`` as indented JSON, creating the parent folder."""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
 
 
 def _read_json(path: Path) -> dict[str, Any]:
+    """Read a JSON file into a dict."""
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -107,6 +109,7 @@ def stage_kmeans(
 def _detection_results(
     settings: BaselineSettings, analysis: AnalysisSettings, data: ValidationInputs, kmeans_cells: dict[int, np.ndarray]
 ) -> dict[str, Any]:
+    """Score every error detector on the validation images with repeated half splits and return the results."""
     train_scaled, val_scaled = scale_features(data.train_features, data.val_features, settings.feature_range)
     fixed = {
         "knn_impurity": knn_impurity(train_scaled, data.train_labels, val_scaled, settings.knn_neighbors, analysis.num_classes),

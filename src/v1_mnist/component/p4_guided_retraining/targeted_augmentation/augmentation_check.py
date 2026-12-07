@@ -102,6 +102,7 @@ def run_check(settings: ExperimentSettings, data: RetrainingData) -> dict[str, A
     altered_ok: dict[int, np.ndarray] = {}
 
     def drop_of(transforms: dict[str, float]) -> float:
+        """Return the drop in validation accuracy caused by the given augmentation ranges."""
         ranges = ranges_from_options({"transforms": transforms})
         altered_pred, _ = predict(model, make_copies(data.val.images, 1, settings.seeds[0], ranges), device)
         altered_ok[len(altered_ok)] = altered_pred == data.val.labels

@@ -86,6 +86,7 @@ def robustness_settings(analysis: SimpleNamespace) -> RobustnessSettings:
 
 
 def stratified_halves(err: np.ndarray, rep: int, split_seed_base: int) -> tuple[np.ndarray, np.ndarray]:
+    """Split the images into two halves with the same share of mistakes, seeded by ``split_seed_base + rep``."""
     rng = np.random.default_rng(split_seed_base + rep)
     a, b = [], []
     for value in (True, False):
@@ -97,6 +98,7 @@ def stratified_halves(err: np.ndarray, rep: int, split_seed_base: int) -> tuple[
 
 def held_out_ratios(bmu: np.ndarray, err: np.ndarray, num_neurons: int, k: int,
                     cfg: RobustnessSettings) -> np.ndarray:
+    """Return the held-out concentration ratio of every half split, used in both directions."""
     ratios = []
     for rep in range(cfg.n_splits):
         a, b = stratified_halves(err, rep, cfg.split_seed_base)
@@ -113,20 +115,24 @@ def held_out_ratios(bmu: np.ndarray, err: np.ndarray, num_neurons: int, k: int,
 def overlap_correlations(bmu: np.ndarray, err: np.ndarray, purity: np.ndarray,
                          entropy: np.ndarray, occ: np.ndarray, support: np.ndarray,
                          num_neurons: int) -> tuple[float, float]:
+    """Return the Spearman correlations of the cell error rate with cell purity and with class entropy."""
     rate = np.bincount(bmu, weights=err, minlength=num_neurons)[occ] / support[occ]
     return (float(spearmanr(rate, purity).statistic), float(spearmanr(rate, entropy).statistic))
 
 
 def p_upper(observed: float, null: np.ndarray) -> float:
+    """One-sided permutation p-value that the observed value is unusually large (with the +1 correction)."""
     return float((1 + np.sum(null >= observed)) / (len(null) + 1))
 
 
 def p_lower(observed: float, null: np.ndarray) -> float:
+    """One-sided permutation p-value that the observed value is unusually small (with the +1 correction)."""
     return float((1 + np.sum(null <= observed)) / (len(null) + 1))
 
 
 def analyse(bmu: np.ndarray, err_bool: np.ndarray, labels: np.ndarray, num_neurons: int, num_classes: int,
             cfg: RobustnessSettings) -> dict:
+    """Compute the held-out hotspot concentration and the overlap-region correlations, each against its shuffled-label null."""
     err = err_bool.astype(float)
     k = n_hotspots(num_neurons, cfg.hotspot_fraction, cfg.min_hotspots)
     support = np.bincount(bmu, minlength=num_neurons)
@@ -175,6 +181,7 @@ def analyse(bmu: np.ndarray, err_bool: np.ndarray, labels: np.ndarray, num_neuro
 
 
 def run(config_path: str | None) -> dict:
+    """Run the error-pattern robustness statistics for one SOM and save them; never overwrites an existing result."""
     settings = load_analysis_settings(config_path, REPO_ROOT)
     model_hash = verify_selected_model(settings)
     cfg = robustness_settings(analysis_config(settings.config_path, REPO_ROOT))
@@ -220,6 +227,7 @@ def run(config_path: str | None) -> dict:
 
 
 def main() -> None:
+    """Compute the error-pattern robustness statistics for the SOM in the config (command-line entry point)."""
     parser = argparse.ArgumentParser(description="Error-pattern (error-geography) statistics for one SOM.")
     parser.add_argument("--config", default=DEFAULT_CONFIG)
     args = parser.parse_args()
