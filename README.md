@@ -1,8 +1,6 @@
 <h1 align="center">Where Do Accurate CNNs Fail?</h1>
 
-<p align="center">
-  <b>Post-Training Analysis and Novelty Detection Using Neural Network Self-Organizing Maps (NNSOM)</b>
-</p>
+<h2 align="center">Post-Training Analysis and Novelty Detection<br>Using Neural Network Self-Organizing Maps</h2>
 
 <p align="center">
   <a href="https://github.com/nazishatta/fall-2026-group5/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/nazishatta/fall-2026-group5/actions/workflows/tests.yml/badge.svg"></a>
@@ -15,7 +13,7 @@
 
 <p align="center">
   Fyrooz Anika Khan · Nazish Atta · Dr. Amir Hossein Jafari<br>
-  <sub>The George Washington University · DATS 6501 Data Science Capstone · Group 5</sub>
+  <sub>The George Washington University · DATS 6501 · Fall 2026 · Data Science Capstone Project · Group 5</sub>
 </p>
 
 <p align="center">
@@ -29,8 +27,6 @@
 <div align="center">
 
 [![demo.gif](demo/fig/demo.gif)](demo/fig/video.mp4)
-
-<sub>The one-minute project video (click the animation to open the MP4).</sub>
 
 </div>
 
@@ -46,7 +42,7 @@ We train a LeNet-5 CNN, take its 84-dimensional features, and fit a self-organiz
 [NNSOM](https://amir-jafari.github.io/SOM/) library. The map turns the feature space into a picture that can be read
 at a glance, and we use it for three tasks:
 
-1. **Error analysis:** find the regions of the map where mistakes gather (*hotspots*).
+1. **Error analysis:** find the regions of the map where mistakes gather (_hotspots_).
 2. **Novelty detection:** flag inputs that do not look like the training data.
 3. **Guided retraining:** retrain the network on the images that fall in the hotspots.
 
@@ -83,14 +79,14 @@ The same pipeline runs unchanged on **MNIST** and **Fashion-MNIST**.
 LeNet-5 reaches **99.18%** test accuracy on MNIST and **90.90%** on Fashion-MNIST. Values below are
 MNIST / Fashion-MNIST, and each SOM result is compared with the strongest standard method we tested.
 
-| Task                                    | SOM result                                                     | Strongest baseline                                  |
-| --------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------- |
-| **Class structure and error location**  | Purity 98.2% / 89.3%; errors 11.1× / 3.9× their share in 11 hotspot cells | Unique to the map                   |
-| **Near novelty**, unseen classes (AUROC) | +0.046 over max-softmax on Fashion-MNIST; inconclusive on MNIST | Nearest-neighbor distance (0.966 / 0.842)           |
-| **Far novelty**, SVHN (AUROC)            | Quantization error 0.981 / 0.789                               | Energy score (0.9998 / 0.982)                       |
-| **Guided retraining** (hotspot error)    | MNIST 11.4% → 7.8%; Fashion-MNIST 36.0% → 34.0% (not significant) | Least-confident selection (similar)                 |
-| **Error detection** (AUROC)              | 0.685 / 0.811 (k-means 0.693 / 0.812)                          | Network confidence (0.981 / 0.906)                  |
-| **Curriculum learning**                  | Lowers accuracy on both datasets                               | Plain training                                      |
+| Task                                     | SOM result                                                                | Strongest baseline                        |
+| ---------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------- |
+| **Class structure and error location**   | Purity 98.2% / 89.3%; errors 11.1× / 3.9× their share in 11 hotspot cells | Unique to the map                         |
+| **Near novelty**, unseen classes (AUROC) | +0.046 over max-softmax on Fashion-MNIST; inconclusive on MNIST           | Nearest-neighbor distance (0.966 / 0.842) |
+| **Far novelty**, SVHN (AUROC)            | Quantization error 0.981 / 0.789                                          | Energy score (0.9998 / 0.982)             |
+| **Guided retraining** (hotspot error)    | MNIST 11.4% → 7.8%; Fashion-MNIST 36.0% → 34.0% (not significant)         | Least-confident selection (similar)       |
+| **Error detection** (AUROC)              | 0.685 / 0.811 (k-means 0.693 / 0.812)                                     | Network confidence (0.981 / 0.906)        |
+| **Curriculum learning**                  | Lowers accuracy on both datasets                                          | Plain training                            |
 
 All results use five retraining seeds. Intervals, controls and the full discussion are in the
 [paper](research_paper/Latex/neurocomputing_paper.pdf) and the [final report](reports/Latex_report/Final_Report/Final_report.pdf).
