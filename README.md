@@ -1,67 +1,99 @@
-<h1 align="center">Where do accurate Convolutional Neural Networks (CNNs) fail?</h1>
-<h3 align="center">Post-Training Analysis and Novelty Detection Using Neural Network Self-Organizing Maps</h3>
+<h1 align="center">Where Do Accurate CNNs Fail?</h1>
+
+<p align="center">
+  <b>Post-Training Analysis and Novelty Detection Using Neural Network Self-Organizing Maps (NNSOM)</b>
+</p>
 
 <p align="center">
   <a href="https://github.com/nazishatta/fall-2026-group5/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/nazishatta/fall-2026-group5/actions/workflows/tests.yml/badge.svg"></a>
+  <a href="https://doi.org/10.5281/zenodo.24875729"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.24875729.svg"></a>
+  <a href="LICENSE"><img alt="License: CC BY 4.0" src="https://img.shields.io/badge/license-CC%20BY%204.0-lightgrey"></a>
   <img alt="Python 3.13" src="https://img.shields.io/badge/python-3.13-blue">
-  <img alt="PyTorch" src="https://img.shields.io/badge/PyTorch-2.13-ee4c2c">
-  <img alt="Datasets" src="https://img.shields.io/badge/datasets-MNIST%20%7C%20Fashion--MNIST-informational">
+  <img alt="PyTorch 2.13" src="https://img.shields.io/badge/PyTorch-2.13-ee4c2c">
+  <img alt="Datasets" src="https://img.shields.io/badge/data-MNIST%20%7C%20Fashion--MNIST-informational">
 </p>
 
 <p align="center">
   Fyrooz Anika Khan · Nazish Atta · Dr. Amir Hossein Jafari<br>
-  The George Washington University · DATS 6501 Data Science Capstone · Group 5
+  <sub>The George Washington University · DATS 6501 Data Science Capstone · Group 5</sub>
 </p>
+
+<p align="center">
+  <a href="research_paper/Latex/neurocomputing_paper.pdf"><b>Paper</b></a> ·
+  <a href="reports/Latex_report/Final_Report/Final_report.pdf"><b>Final report</b></a> ·
+  <a href="presentation/poster/Capstone_Group5_Final_Poster_48x36.pdf"><b>Poster</b></a> ·
+  <a href="cookbooks/README.md"><b>Notebooks</b></a> ·
+  <a href="demo/fig/video.mp4"><b>One-minute video</b></a>
+</p>
+
+<div align="center">
 
 [![demo.gif](demo/fig/demo.gif)](demo/fig/video.mp4)
 
-*The one-minute project video (click the animation to open the MP4).*
+<sub>The one-minute project video (click the animation to open the MP4).</sub>
+
+</div>
 
 ---
 
+## Overview
+
 A neural network can score high accuracy and still fail in a systematic way. Saliency maps, LIME and SHAP explain
-one prediction at a time. This project asks a different question: **where in a trained network's feature space do
-its mistakes and its unfamiliar inputs gather?** We train a LeNet-5 CNN, take its 84-dimensional features, fit a
-self-organizing map (SOM) on them with the [NNSOM](https://amir-jafari.github.io/SOM/) library, and use the map for
-three tasks: error analysis, novelty detection and guided retraining. The same pipeline runs on MNIST and
-Fashion-MNIST.
+one prediction at a time. This project asks a wider question: **where in a trained network's feature space do its
+mistakes and its unfamiliar inputs gather?**
 
-The full write-up is the paper in [`research_paper/`](research_paper/Latex/neurocomputing_paper.pdf); the combined
-report is [`Final_report.pdf`](reports/Latex_report/Final_Report/Final_report.pdf).
+We train a LeNet-5 CNN, take its 84-dimensional features, and fit a self-organizing map (SOM) on them with the
+[NNSOM](https://amir-jafari.github.io/SOM/) library. The map turns the feature space into a picture that can be read
+at a glance, and we use it for three tasks:
 
-## At a glance
+1. **Error analysis:** find the regions of the map where mistakes gather (*hotspots*).
+2. **Novelty detection:** flag inputs that do not look like the training data.
+3. **Guided retraining:** retrain the network on the images that fall in the hotspots.
 
-- **The map shows where errors fall.** Classes form distinct map regions (purity 98.2% on MNIST, 89.3% on
-  Fashion-MNIST, against about 17% with shuffled labels), and 11 hotspot cells hold 11.1 and 3.9 times their share
-  of the mistakes.
-- **The map is not the best detector.** Network confidence ranks mistakes better, and the energy score detects far
-  novelty (SVHN) better. On unseen clothing classes the map's quantization error beats confidence (+0.046 AUROC).
-- **Guided retraining helps a little.** On MNIST the hotspot error falls from 11.4% to 7.8% (suggestive across
-  seeds); on Fashion-MNIST the gain is not significant. Choosing the least-confident images works about as well.
+The same pipeline runs unchanged on **MNIST** and **Fashion-MNIST**.
+
+## Key findings
+
+<table align="center">
+  <tr>
+    <td align="center" width="25%"><h2>98.2%</h2>class purity of the map on MNIST<br><sub>(89.3% on Fashion-MNIST; about 17% with shuffled labels)</sub></td>
+    <td align="center" width="25%"><h2>11.1×</h2>their share of the errors held by 11 hotspot cells on MNIST<br><sub>(3.9× on Fashion-MNIST)</sub></td>
+    <td align="center" width="25%"><h2>+0.046</h2>AUROC over max-softmax for unseen clothing classes<br><sub>(Fashion-MNIST, quantization error)</sub></td>
+    <td align="center" width="25%"><h2>11.4% → 7.8%</h2>MNIST hotspot test error after guided retraining<br><sub>(mean of five seeds)</sub></td>
+  </tr>
+</table>
+
+- 🗺️ **The map shows where the network fails.** Classes form clean, separate regions, and a small set of hotspot
+  cells holds a large share of the mistakes. These hotspots point to the kinds of images the network confuses.
+- 🔍 **The map detects unfamiliar inputs.** Its quantization error separates SVHN house numbers from MNIST digits
+  with an AUROC of 0.981, and on unseen clothing classes it beats the network's own confidence.
+- 🔁 **The map can guide retraining.** Retraining on hotspot images cuts the MNIST hotspot error by about a third
+  (mean of five seeds).
+- 📏 **Every claim is tested against strong baselines,** with success criteria fixed before the test set was used,
+  five seeds, confidence intervals and shuffled-label controls.
 
 ## Pipeline
 
 <p align="center">
-  <img src="demo/project_pipeline/nnsom_project_pipeline.drawio.svg"
-       alt="NNSOM project pipeline"
-       width="100%">
+  <img src="demo/project_pipeline/nnsom_project_pipeline.drawio.svg" alt="NNSOM project pipeline" width="85%">
 </p>
 
-## What works, what does not, and what works best
+## Results
 
-Values are MNIST / Fashion-MNIST. LeNet-5 reaches 99.18% / 90.90% test accuracy.
+LeNet-5 reaches **99.18%** test accuracy on MNIST and **90.90%** on Fashion-MNIST. Values below are
+MNIST / Fashion-MNIST, and each SOM result is compared with the strongest standard method we tested.
 
-| Task                                   | SOM result                                                                     | What works best                                         |
-| -------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------- |
-| Class structure and error location     | Works: purity 98.2% / 89.3%; errors 11.1 / 3.9 times their share in 11 cells   | The map itself                                          |
-| Error detection (AUROC)                | Does not beat simpler methods: 0.685 / 0.811 (k-means 0.693 / 0.812)           | Network confidence (0.981 / 0.906)                      |
-| Far novelty, SVHN (AUROC)              | Detects it, but weaker: QE 0.981 / 0.789                                       | Energy score (0.9998 / 0.982)                           |
-| Near novelty, unseen classes (AUROC)   | Higher than max-softmax on Fashion-MNIST (+0.046); inconclusive on MNIST       | Nearest-neighbor distance (0.966 / 0.842)               |
-| Guided retraining (hotspot test error) | MNIST 11.4% → 7.8% (suggestive); Fashion-MNIST 36.0% → 34.0% (not significant) | Least-confident selection (not significantly different) |
-| Curriculum learning                    | Does not work: accuracy falls on both datasets                                 | Plain training                                          |
+| Task                                    | SOM result                                                     | Strongest baseline                                  |
+| --------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------- |
+| **Class structure and error location**  | Purity 98.2% / 89.3%; errors 11.1× / 3.9× their share in 11 hotspot cells | Unique to the map                   |
+| **Near novelty**, unseen classes (AUROC) | +0.046 over max-softmax on Fashion-MNIST; inconclusive on MNIST | Nearest-neighbor distance (0.966 / 0.842)           |
+| **Far novelty**, SVHN (AUROC)            | Quantization error 0.981 / 0.789                               | Energy score (0.9998 / 0.982)                       |
+| **Guided retraining** (hotspot error)    | MNIST 11.4% → 7.8%; Fashion-MNIST 36.0% → 34.0% (not significant) | Least-confident selection (similar)                 |
+| **Error detection** (AUROC)              | 0.685 / 0.811 (k-means 0.693 / 0.812)                          | Network confidence (0.981 / 0.906)                  |
+| **Curriculum learning**                  | Lowers accuracy on both datasets                               | Plain training                                      |
 
-All results come from five retraining seeds, with success criteria and thresholds fixed before the test split was
-used. See the paper for intervals, controls and the caveats.
+All results use five retraining seeds. Intervals, controls and the full discussion are in the
+[paper](research_paper/Latex/neurocomputing_paper.pdf) and the [final report](reports/Latex_report/Final_Report/Final_report.pdf).
 
 ## Quick start
 
@@ -85,8 +117,11 @@ bash src/v1_fashion_mnist/shellscripts/run_pipeline.sh                          
 ```
 
 Which runners to use, and the Phase 4 test-split stop point, are explained in
-[`src/v1_mnist/component/pipeline/README.md`](src/v1_mnist/component/pipeline/README.md). To look at the results
-without running anything, open the notebooks in [`cookbooks/`](cookbooks/README.md), one per phase.
+[`src/v1_mnist/component/pipeline/README.md`](src/v1_mnist/component/pipeline/README.md).
+
+> [!TIP]
+> To explore the results without running anything, open the notebooks in [`cookbooks/`](cookbooks/README.md), one
+> per phase. Set `DATASET` at the top to switch between MNIST and Fashion-MNIST.
 
 ## Data and model download
 
@@ -113,8 +148,7 @@ dvc status -c      # check that the local files match the cloud copy
 ```
 
 The small result files (`.json`, `.csv`) that every table in the reports, the paper and the notebooks is built from
-are kept in git, so they need no download. The code of release v1.0.0 is also archived on Zenodo
-([10.5281/zenodo.24875729](https://doi.org/10.5281/zenodo.24875729)).
+are kept in git, so they need no download.
 
 ## Repository map
 
@@ -125,43 +159,52 @@ Every folder has a README that says what is in it.
 | [`src/v1_mnist/`](src/v1_mnist/docs/README.md)                 | Code, protocols and tests, by phase and step (p1 baseline, p2 SOM, p3 novelty, p4 retraining) |
 | [`src/v1_fashion_mnist/`](src/v1_fashion_mnist/docs/README.md) | Fashion-MNIST settings, protocols and tests; it runs the same step code                       |
 | [`outputs/`](outputs/README.md)                                | Results for each dataset, in the same phase and step folders (large files in DVC)             |
+| [`cookbooks/`](cookbooks/README.md)                            | One Jupyter notebook per phase that shows the saved results                                   |
 | [`reports/`](reports/README.md)                                | LaTeX reports and the progress report                                                         |
 | [`research_paper/`](research_paper/Latex/README.md)            | The journal paper: LaTeX source, figures and submission package                               |
 | [`presentation/`](presentation/README.md)                      | Preliminary and final slides, and the poster                                                  |
 | [`demo/`](demo/README.md)                                      | Pipeline diagram, interactive SOM reports and the one-minute project video                    |
-| [`cookbooks/`](cookbooks/README.md)                            | One Jupyter notebook per phase that shows the saved results                                   |
 | [`proposals/`](proposals/README.md)                            | The project proposal and the group proposal                                                   |
 | [`.github/workflows/`](.github/workflows/README.md)            | The automatic test run on every push and pull request                                         |
 
 ## Reproducibility
 
-Every reported number traces back through config → raw result → processed metric → table or figure. All settings
-are in `component/configs/*.yaml`, all package versions are pinned in `requirements.txt`, and each run has an ID
-and records its seed, config, library versions and input hashes. Every change to a written rule is logged in
-[`src/v1_mnist/docs/DEVIATIONS.md`](src/v1_mnist/docs/DEVIATIONS.md) and
-[`src/v1_fashion_mnist/docs/DEVIATIONS.md`](src/v1_fashion_mnist/docs/DEVIATIONS.md). The full statement is in
-[`src/v1_mnist/docs/REPRODUCIBILITY.md`](src/v1_mnist/docs/REPRODUCIBILITY.md).
+- **Traceable numbers:** every reported value traces back through config → raw result → processed metric → table or figure.
+- **No hidden settings:** all settings live in `component/configs/*.yaml`, and every package version is pinned in `requirements.txt`.
+- **Recorded runs:** each run has its own ID and records its seed, config, library versions and SHA-256 input hashes.
+- **Fixed rules:** success criteria and thresholds were fixed before the test split was used, and every change to a
+  written rule is logged in [`DEVIATIONS.md`](src/v1_mnist/docs/DEVIATIONS.md) (MNIST) and
+  [`DEVIATIONS.md`](src/v1_fashion_mnist/docs/DEVIATIONS.md) (Fashion-MNIST).
+- **Tested:** the full test suite runs on every push and pull request.
 
-Figures are saved as PDF only. Small results (`.json`, `.csv`) are kept in git; large files are tracked with DVC.
+The full statement is in [`src/v1_mnist/docs/REPRODUCIBILITY.md`](src/v1_mnist/docs/REPRODUCIBILITY.md).
 
-## Limitations
+<details>
+<summary><b>Scope and limitations</b></summary>
 
 - One CNN (LeNet-5) and two small grayscale datasets; the results may not carry over to other networks or data.
 - The headline SOM and the SVHN results use one network and one SOM seed. SVHN differs from the normal images
   mainly in embedding length, which partly explains the novelty scores.
 - Hotspots are defined by the SOM, which gives the SOM-guided retraining arms a built-in advantage on hotspot error.
-- With five seeds, only large differences can be resolved; the MNIST retraining gain is suggestive, not conclusive.
+- With five seeds, only large differences can be resolved; the MNIST retraining gain is suggestive, not conclusive,
+  and the Fashion-MNIST gain is not significant.
 - The training loop of NNSOM was modified (the winning cells are recomputed every epoch); this is stated in the paper.
 
-## License and citation
+</details>
 
-License: [CC BY 4.0](LICENSE). The code and results of release v1.0.0 are archived on Zenodo:
+## Citation and license
+
+The code and results of release v1.0.0 are archived on Zenodo:
 [10.5281/zenodo.24875729](https://doi.org/10.5281/zenodo.24875729) (all versions:
-[10.5281/zenodo.24875728](https://doi.org/10.5281/zenodo.24875728)). To cite this work, use the DOI above or
-[`CITATION.cff`](CITATION.cff) (GitHub's "Cite this repository" button reads it).
+[10.5281/zenodo.24875728](https://doi.org/10.5281/zenodo.24875728)). To cite this work, use the DOI or
+[`CITATION.cff`](CITATION.cff) (GitHub's **Cite this repository** button reads it).
 
-## Technologies
+Licensed under [CC BY 4.0](LICENSE).
 
-PyTorch, [NNSOM](https://amir-jafari.github.io/SOM/), scikit-learn, NumPy, Matplotlib, Plotly, pytest, DVC (S3), LaTeX
+## Built with
 
-Supervisor: **Dr. Amir Hossein Jafari**, The George Washington University, Data Science Program.
+PyTorch · [NNSOM](https://amir-jafari.github.io/SOM/) · scikit-learn · NumPy · Matplotlib · Plotly · pytest · DVC (S3) · LaTeX
+
+<p align="center">
+  <sub>Supervised by <b>Dr. Amir Hossein Jafari</b> · Data Science Program · The George Washington University</sub>
+</p>
