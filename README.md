@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/nazishatta/fall-2026-group5/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/nazishatta/fall-2026-group5/actions/workflows/tests.yml/badge.svg"></a>
-  <a href="https://doi.org/10.5281/zenodo.24875729"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.24875729.svg"></a>
+  <a href="https://doi.org/10.5281/zenodo.24875729"><img alt="DOI" src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24875729-1682D4?logo=doi&logoColor=white"></a>
   <a href="LICENSE"><img alt="License: CC BY 4.0" src="https://img.shields.io/badge/license-CC%20BY%204.0-lightgrey"></a>
   <img alt="Python 3.13" src="https://img.shields.io/badge/python-3.13-blue">
   <img alt="PyTorch 2.13" src="https://img.shields.io/badge/PyTorch-2.13-ee4c2c">
