@@ -70,14 +70,9 @@ The same pipeline runs unchanged on **MNIST** and **Fashion-MNIST**.
 
 ## Pipeline
 
-```mermaid
-flowchart TB
-    A["01 Model training baseline<br/>MNIST and Fashion-MNIST → split → LeNet-5 → 84-D features → evaluation"]
-    B["02 SOM training and visualization<br/>15×15 NNSOM → map visualization → cluster analysis → error geography"]
-    C["03 Novelty detection<br/>SVHN and held-out classes → benchmark and evaluate"]
-    D["04 Guided retraining and re-analysis<br/>Hard examples and control pools → retrain → new SOMs → final evaluation"]
-    A --> B --> C --> D
-```
+<p align="center">
+  <img src="demo/project_pipeline/nnsom_project_pipeline.drawio.svg" alt="NNSOM project pipeline" width="85%">
+</p>
 
 ## Results
 
