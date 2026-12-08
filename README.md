@@ -89,7 +89,7 @@ flowchart LR
 
     classDef lavender fill:#F4F1FA,stroke:#AB9BCF,color:#252A36;
     classDef map fill:#F4F1FA,stroke:#AB9BCF,color:#252A36;
-    class D,C,F,E,R,V,N,NC lavender;
+    class D,C,F,E,R,T,V,VC,N,NC,NR lavender;
     class S map;
 ```
 
