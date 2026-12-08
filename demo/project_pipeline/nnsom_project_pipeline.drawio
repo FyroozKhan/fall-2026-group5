@@ -24,12 +24,12 @@
           <mxGeometry x="40" y="105" width="200" height="82" as="geometry" />
         </mxCell>
         <mxCell id="cnn" value="&lt;b&gt;LeNet-5&lt;/b&gt;&lt;br&gt;Train and evaluate" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fillColor=#F4F1FA;strokeColor=#AB9BCF;strokeWidth=1.6;fontFamily=Arial;fontColor=#252A36;fontSize=16;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
-          <mxGeometry x="270" y="105" width="165" height="82" as="geometry" />
+          <mxGeometry x="260" y="105" width="185" height="82" as="geometry" />
         </mxCell>
         <mxCell id="features" value="&lt;b&gt;84-D CNN&lt;/b&gt;&lt;br&gt;features" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fillColor=#F4F1FA;strokeColor=#AB9BCF;strokeWidth=1.6;fontFamily=Arial;fontColor=#252A36;fontSize=16;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="465" y="105" width="150" height="82" as="geometry" />
         </mxCell>
-        <mxCell id="som" value="&lt;b&gt;15×15 NNSOM&lt;/b&gt;&lt;br&gt;trained map" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fillColor=#EAE4F5;strokeColor=#8E7DB7;strokeWidth=1.6;fontFamily=Arial;fontColor=#252A36;fontSize=16;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+        <mxCell id="som" value="&lt;b&gt;15×15 NNSOM&lt;/b&gt;&lt;br&gt;trained map" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fillColor=#F4F1FA;strokeColor=#AB9BCF;strokeWidth=1.6;fontFamily=Arial;fontColor=#252A36;fontSize=16;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="645" y="105" width="175" height="82" as="geometry" />
         </mxCell>
         <mxCell id="errors" value="&lt;b&gt;Error analysis&lt;/b&gt;&lt;br&gt;Clusters + hotspots" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fillColor=#F4F1FA;strokeColor=#AB9BCF;strokeWidth=1.6;fontFamily=Arial;fontColor=#252A36;fontSize=16;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
@@ -38,7 +38,7 @@
         <mxCell id="retrain" value="&lt;b&gt;Guided retraining&lt;/b&gt;&lt;br&gt;Hard pool + controls&lt;br&gt;Retrain new CNNs" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fillColor=#F4F1FA;strokeColor=#AB9BCF;strokeWidth=1.6;fontFamily=Arial;fontColor=#252A36;fontSize=15;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="1060" y="105" width="205" height="82" as="geometry" />
         </mxCell>
-        <mxCell id="reanalyze" value="&lt;b&gt;New SOMs&lt;/b&gt;&lt;br&gt;Evaluate + re-analyze" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#AB9BCF;strokeWidth=1.6;fontFamily=Arial;fontColor=#252A36;fontSize=16;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+        <mxCell id="reanalyze" value="&lt;b&gt;New SOMs&lt;/b&gt;&lt;br&gt;Evaluate + re-analyze" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fillColor=#F4F1FA;strokeColor=#AB9BCF;strokeWidth=1.6;fontFamily=Arial;fontColor=#252A36;fontSize=16;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="1295" y="105" width="230" height="82" as="geometry" />
         </mxCell>
         <mxCell id="split" value="&lt;b&gt;Five held-out&lt;/b&gt;&lt;br&gt;class splits" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fillColor=#F4F1FA;strokeColor=#AB9BCF;strokeWidth=1.6;fontFamily=Arial;fontColor=#252A36;fontSize=16;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
@@ -47,13 +47,13 @@
         <mxCell id="near" value="&lt;b&gt;Near novelty&lt;/b&gt;&lt;br&gt;New CNN + SOM per split" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fillColor=#F4F1FA;strokeColor=#AB9BCF;strokeWidth=1.6;fontFamily=Arial;fontColor=#252A36;fontSize=16;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="450" y="274" width="235" height="82" as="geometry" />
         </mxCell>
-        <mxCell id="nearresult" value="&lt;b&gt;Score unseen classes&lt;/b&gt;&lt;br&gt;Compare with baselines" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#AB9BCF;strokeWidth=1.6;fontFamily=Arial;fontColor=#252A36;fontSize=16;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+        <mxCell id="nearresult" value="&lt;b&gt;Score unseen classes&lt;/b&gt;&lt;br&gt;Compare with baselines" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fillColor=#F4F1FA;strokeColor=#AB9BCF;strokeWidth=1.6;fontFamily=Arial;fontColor=#252A36;fontSize=16;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="715" y="274" width="220" height="82" as="geometry" />
         </mxCell>
         <mxCell id="far" value="&lt;b&gt;Far novelty&lt;/b&gt;&lt;br&gt;SVHN on frozen&lt;br&gt;CNN + SOM" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fillColor=#F4F1FA;strokeColor=#AB9BCF;strokeWidth=1.6;fontFamily=Arial;fontColor=#252A36;fontSize=15;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="1045" y="274" width="210" height="82" as="geometry" />
         </mxCell>
-        <mxCell id="farresult" value="&lt;b&gt;QE / U-matrix&lt;/b&gt;&lt;br&gt;Compare with baselines" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#AB9BCF;strokeWidth=1.6;fontFamily=Arial;fontColor=#252A36;fontSize=16;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
+        <mxCell id="farresult" value="&lt;b&gt;QE / U-matrix&lt;/b&gt;&lt;br&gt;Compare with baselines" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fillColor=#F4F1FA;strokeColor=#AB9BCF;strokeWidth=1.6;fontFamily=Arial;fontColor=#252A36;fontSize=16;align=center;verticalAlign=middle;spacing=8;" vertex="1" parent="1">
           <mxGeometry x="1285" y="274" width="240" height="82" as="geometry" />
         </mxCell>
         <mxCell id="edge0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#535A69;strokeWidth=2;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="data" target="cnn">

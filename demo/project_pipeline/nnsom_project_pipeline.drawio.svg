@@ -7,8 +7,8 @@
 <text x="40" y="72" font-family="Arial,Helvetica,sans-serif" font-size="16" fill="#667085">Shared CNN and SOM foundation  ·  separate novelty studies  ·  guided retraining</text>
 <text x="40" y="247" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#6B5D91">SEPARATE HELD-OUT EXPERIMENT</text>
 <text x="1045" y="247" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#6B5D91">FROZEN-MODEL EVALUATION</text>
-<path d="M240 146 L270 146" fill="none" stroke="#535A69" stroke-width="2" stroke-linejoin="round"  marker-end="url(#arrow)"/>
-<path d="M435 146 L465 146" fill="none" stroke="#535A69" stroke-width="2" stroke-linejoin="round"  marker-end="url(#arrow)"/>
+<path d="M240 146 L260 146" fill="none" stroke="#535A69" stroke-width="2" stroke-linejoin="round"  marker-end="url(#arrow)"/>
+<path d="M445 146 L465 146" fill="none" stroke="#535A69" stroke-width="2" stroke-linejoin="round"  marker-end="url(#arrow)"/>
 <path d="M615 146 L645 146" fill="none" stroke="#535A69" stroke-width="2" stroke-linejoin="round"  marker-end="url(#arrow)"/>
 <path d="M820 146 L850 146" fill="none" stroke="#535A69" stroke-width="2" stroke-linejoin="round"  marker-end="url(#arrow)"/>
 <path d="M1030 146 L1060 146" fill="none" stroke="#535A69" stroke-width="2" stroke-linejoin="round"  marker-end="url(#arrow)"/>
@@ -21,13 +21,13 @@
 <rect x="40" y="105" width="200" height="82" rx="14" fill="#F4F1FA" stroke="#AB9BCF" stroke-width="1.6"/>
 <text x="140.0" y="140.0" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#252A36">MNIST / Fashion-MNIST</text>
 <text x="140.0" y="162.0" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="500" fill="#252A36">Stratified split</text>
-<rect x="270" y="105" width="165" height="82" rx="14" fill="#F4F1FA" stroke="#AB9BCF" stroke-width="1.6"/>
+<rect x="260" y="105" width="185" height="82" rx="14" fill="#F4F1FA" stroke="#AB9BCF" stroke-width="1.6"/>
 <text x="352.5" y="140.0" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" fill="#252A36">LeNet-5</text>
 <text x="352.5" y="162.0" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="500" fill="#252A36">Train and evaluate</text>
 <rect x="465" y="105" width="150" height="82" rx="14" fill="#F4F1FA" stroke="#AB9BCF" stroke-width="1.6"/>
 <text x="540.0" y="140.0" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" fill="#252A36">84-D CNN</text>
 <text x="540.0" y="162.0" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="500" fill="#252A36">features</text>
-<rect x="645" y="105" width="175" height="82" rx="14" fill="#EAE4F5" stroke="#8E7DB7" stroke-width="1.6"/>
+<rect x="645" y="105" width="175" height="82" rx="14" fill="#F4F1FA" stroke="#AB9BCF" stroke-width="1.6"/>
 <text x="732.5" y="140.0" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" fill="#252A36">15×15 NNSOM</text>
 <text x="732.5" y="162.0" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="500" fill="#252A36">trained map</text>
 <rect x="850" y="105" width="180" height="82" rx="14" fill="#F4F1FA" stroke="#AB9BCF" stroke-width="1.6"/>
@@ -37,7 +37,7 @@
 <text x="1162.5" y="131.0" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" fill="#252A36">Guided retraining</text>
 <text x="1162.5" y="151.0" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="500" fill="#252A36">Hard pool + controls</text>
 <text x="1162.5" y="171.0" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="500" fill="#252A36">Retrain new CNNs</text>
-<rect x="1295" y="105" width="230" height="82" rx="14" fill="#FFFFFF" stroke="#AB9BCF" stroke-width="1.6"/>
+<rect x="1295" y="105" width="230" height="82" rx="14" fill="#F4F1FA" stroke="#AB9BCF" stroke-width="1.6"/>
 <text x="1410.0" y="140.0" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" fill="#252A36">New SOMs</text>
 <text x="1410.0" y="162.0" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="500" fill="#252A36">Evaluate + re-analyze</text>
 <rect x="250" y="274" width="170" height="82" rx="14" fill="#F4F1FA" stroke="#AB9BCF" stroke-width="1.6"/>
@@ -46,14 +46,14 @@
 <rect x="450" y="274" width="235" height="82" rx="14" fill="#F4F1FA" stroke="#AB9BCF" stroke-width="1.6"/>
 <text x="567.5" y="309.0" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" fill="#252A36">Near novelty</text>
 <text x="567.5" y="331.0" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="500" fill="#252A36">New CNN + SOM per split</text>
-<rect x="715" y="274" width="220" height="82" rx="14" fill="#FFFFFF" stroke="#AB9BCF" stroke-width="1.6"/>
+<rect x="715" y="274" width="220" height="82" rx="14" fill="#F4F1FA" stroke="#AB9BCF" stroke-width="1.6"/>
 <text x="825.0" y="309.0" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" fill="#252A36">Score unseen classes</text>
 <text x="825.0" y="331.0" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="500" fill="#252A36">Compare with baselines</text>
 <rect x="1045" y="274" width="210" height="82" rx="14" fill="#F4F1FA" stroke="#AB9BCF" stroke-width="1.6"/>
 <text x="1150.0" y="300.0" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" fill="#252A36">Far novelty</text>
 <text x="1150.0" y="320.0" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="500" fill="#252A36">SVHN on frozen</text>
 <text x="1150.0" y="340.0" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="500" fill="#252A36">CNN + SOM</text>
-<rect x="1285" y="274" width="240" height="82" rx="14" fill="#FFFFFF" stroke="#AB9BCF" stroke-width="1.6"/>
+<rect x="1285" y="274" width="240" height="82" rx="14" fill="#F4F1FA" stroke="#AB9BCF" stroke-width="1.6"/>
 <text x="1405.0" y="309.0" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" fill="#252A36">QE / U-matrix</text>
 <text x="1405.0" y="331.0" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="500" fill="#252A36">Compare with baselines</text>
 <text x="40" y="397" font-family="Arial,Helvetica,sans-serif" font-size="14" fill="#667085">Each dataset follows the same workflow. Near novelty trains a new CNN and SOM for every held-out-class split.</text>
