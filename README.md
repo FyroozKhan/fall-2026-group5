@@ -72,7 +72,7 @@ The same pipeline runs unchanged on **MNIST** and **Fashion-MNIST**.
 
 ```mermaid
 flowchart LR
-    D["MNIST / Fashion-MNIST split"] --> C["Train and evaluate LeNet-5"]
+    D["MNIST / Fashion-MNIST split"] --> C["LeNet-5<br/>Train and evaluate"]
     C --> F["Extract 84-D features"]
     F --> S["Train 15×15 NNSOM"]
 
@@ -88,7 +88,7 @@ flowchart LR
     NC --> NR["Score unseen classes and compare baselines"]
 
     classDef lavender fill:#F4F1FA,stroke:#AB9BCF,color:#252A36;
-    classDef map fill:#EAE4F5,stroke:#8E7DB7,color:#252A36;
+    classDef map fill:#F4F1FA,stroke:#AB9BCF,color:#252A36;
     class D,C,F,E,R,V,N,NC lavender;
     class S map;
 ```
