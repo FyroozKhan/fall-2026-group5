@@ -15,6 +15,7 @@ from src.v1_mnist.component.p3_novelty_detection.qe_novelty_detection.run_qe_ood
 
 
 def _config() -> dict[str, object]:
+    """Build a small config for the test."""
     return {
         "id_dataset": "mnist",
         "id_split": "val",
@@ -41,6 +42,7 @@ def _config() -> dict[str, object]:
 
 
 def test_dev_config_accepts_svhn_pair(tmp_path: Path) -> None:
+    """Check that dev config accepts SVHN pair."""
     config_path = tmp_path / "config.yaml"
     config_path.write_text(yaml.safe_dump(_config()), encoding="utf-8")
     assert [entry["name"] for entry in read_settings(config_path)["ood_datasets"]] == ["svhn"]
@@ -58,6 +60,7 @@ def test_dev_config_accepts_svhn_pair(tmp_path: Path) -> None:
 def test_rejects_unsafe_or_invalid_config(
     tmp_path: Path, change: dict[str, object]
 ) -> None:
+    """Check that it rejects unsafe or invalid config."""
     config = _config()
     config.update(change)
     path = tmp_path / "config.yaml"
@@ -67,6 +70,7 @@ def test_rejects_unsafe_or_invalid_config(
 
 
 def test_rejects_multiple_ood_datasets(tmp_path: Path) -> None:
+    """Check that it rejects multiple OOD datasets."""
     config = _config()
     config["ood_datasets"].append(
         {"name": "other_dataset", "split": "test", "run_id": "other_new"}
@@ -78,11 +82,13 @@ def test_rejects_multiple_ood_datasets(tmp_path: Path) -> None:
 
 
 def test_rejects_path_escape() -> None:
+    """Check that it rejects path escape."""
     with pytest.raises(ValueError, match="escapes repository"):
         resolved("../outside")
 
 
 def test_numeric_score_validation_without_model() -> None:
+    """Check numeric score validation without model."""
     from src.v1_mnist.component.p3_novelty_detection.qe_novelty_detection.ood_scoring import (
         score_embeddings,
     )

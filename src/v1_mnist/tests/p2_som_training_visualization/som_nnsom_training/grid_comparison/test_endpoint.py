@@ -18,6 +18,7 @@ from src.v1_mnist.component.p2_som_training_visualization.som_nnsom_training.gri
 
 
 def test_split_halves_are_disjoint_stratified_and_bootstrapped() -> None:
+    """Check that split halves are disjoint stratified and bootstrapped."""
     err = np.zeros(200, dtype=bool)
     err[:20] = True
     a, b = split_indices(err, rep=3, seed_base=5000)
@@ -29,6 +30,7 @@ def test_split_halves_are_disjoint_stratified_and_bootstrapped() -> None:
 
 
 def test_split_puts_half_the_errors_in_each_half() -> None:
+    """Check split puts half the errors in each half."""
     err = np.zeros(60, dtype=bool)
     err[::6] = True                                 # 10 errors
     a, b = split_indices(err, rep=0, seed_base=1)
@@ -38,12 +40,14 @@ def test_split_puts_half_the_errors_in_each_half() -> None:
 
 
 def test_empty_cells_get_the_fit_halfs_overall_rate() -> None:
+    """Check that empty cells get the fit halfs overall rate."""
     cells_fit, y_fit = np.array([0, 0, 1]), np.array([1, 0, 1])
     scores = cell_rate_scores(cells_fit, y_fit, np.array([0, 1, 2]), num_neurons=3)
     np.testing.assert_allclose(scores, [0.5, 1.0, 2 / 3])
 
 
 def test_crossfit_scores_a_perfectly_separating_map_as_one() -> None:
+    """Check that crossfit scores a perfectly separating map as one."""
     cells = np.array([0] * 10 + [1] * 10)
     y = np.array([0] * 10 + [1] * 10)
     a = np.array([0, 1, 2, 3, 4, 10, 11, 12, 13, 14])
@@ -59,10 +63,12 @@ def test_crossfit_scores_a_perfectly_separating_map_as_one() -> None:
     (0.005, 0.03, "20x20 better"),                  # above zero but not inside the margin
 ])
 def test_decision_rule_in_its_preregistered_order(low: float, high: float, expected: str) -> None:
+    """Check decision rule in its preregistered order."""
     assert verdict(low, high, 0.02, 20, 15) == expected
 
 
 def test_summarise_uses_big_minus_small() -> None:
+    """Check that summarise uses big minus small."""
     rows = [{"auroc_err_20": 0.7 + 0.001 * i, "auroc_err_15": 0.6} for i in range(200)]
     out = summarise(rows, Contrast(20, 15, "auroc_err"), margin=0.02)
     assert out["mean_delta"] == pytest.approx(0.1995)

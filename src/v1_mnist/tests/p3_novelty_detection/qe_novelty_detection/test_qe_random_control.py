@@ -20,6 +20,7 @@ def sample_data() -> tuple[np.ndarray, np.ndarray]:
 
 
 def test_control_recomputes_counts() -> None:
+    """Check that control recomputes counts."""
     distances, correct = sample_data()
 
     result = compute_control(distances, correct, 0.5, SEEDS)
@@ -34,6 +35,7 @@ def test_control_recomputes_counts() -> None:
 
 
 def test_control_reproducible_for_same_seeds() -> None:
+    """Check control reproducible for same seeds."""
     distances, correct = sample_data()
 
     first = compute_control(distances, correct, 0.5, SEEDS)
@@ -44,6 +46,7 @@ def test_control_reproducible_for_same_seeds() -> None:
 
 
 def test_control_rejects_misaligned_correctness() -> None:
+    """Check that control rejects misaligned correctness."""
     distances, _ = sample_data()
 
     with pytest.raises(ValueError, match="aligned boolean"):
@@ -56,6 +59,7 @@ def test_control_rejects_misaligned_correctness() -> None:
 
 
 def test_control_requires_five_unique_seeds() -> None:
+    """Check that control requires five unique seeds."""
     distances, correct = sample_data()
 
     with pytest.raises(ValueError, match="five unique"):

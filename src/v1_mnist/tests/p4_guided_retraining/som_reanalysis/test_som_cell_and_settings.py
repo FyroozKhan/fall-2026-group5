@@ -27,6 +27,7 @@ REPO_ROOT = Path(__file__).resolve().parents[5]
 
 
 def test_tiny_som_is_stored_and_measured(tmp_path: Path) -> None:
+    """Check that tiny SOM is stored and measured."""
     rng = np.random.default_rng(0)
     centers = rng.normal(scale=5.0, size=(3, 6))
     labels = np.repeat(np.arange(3), 40)
@@ -47,6 +48,7 @@ def test_tiny_som_is_stored_and_measured(tmp_path: Path) -> None:
 
 
 def test_real_settings_match_the_protocol() -> None:
+    """Check real settings match the protocol."""
     try:
         settings = load_reanalysis_settings(None, REPO_ROOT)
     except FileNotFoundError:

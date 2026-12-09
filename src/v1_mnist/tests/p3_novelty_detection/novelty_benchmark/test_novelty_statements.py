@@ -29,6 +29,7 @@ FAST = StatementSettings(bootstrap_iterations=50, paired_iterations=50, shuffle_
     ([0.40, 0.50], NOT_MET), ([0.30, 0.45], NOT_MET),
 ])
 def test_detection_verdict(interval: list[float], verdict: str) -> None:
+    """Check detection verdict."""
     assert detection_verdict(interval) == verdict
 
 
@@ -37,6 +38,7 @@ def test_detection_verdict(interval: list[float], verdict: str) -> None:
     ([-0.03, -0.005], INCONCLUSIVE), ([-0.03, -0.011], NOT_MET),
 ])
 def test_competitive_verdict_with_the_protocol_margin(interval: list[float], verdict: str) -> None:
+    """Check competitive verdict with the protocol margin."""
     assert competitive_verdict(interval, 0.01) == verdict
 
 
@@ -51,6 +53,7 @@ def _scores(rng: np.random.Generator, n_id: int = 200, n_ood: int = 300) -> dict
 
 
 def test_judge_gives_every_measure_and_statement() -> None:
+    """Check that judge gives every measure and statement."""
     result = judge(_scores(np.random.default_rng(0)), FAST)
     assert set(result["scores"]) == set(SCORES)
     assert set(result["paired_against_qe"]) == set(SCORES[1:])
@@ -65,11 +68,13 @@ def test_judge_gives_every_measure_and_statement() -> None:
 
 
 def test_judge_is_reproducible_with_the_same_seeds() -> None:
+    """Check that judge is reproducible with the same seeds."""
     scores = _scores(np.random.default_rng(1))
     assert judge(scores, FAST) == judge(scores, FAST)
 
 
 def test_scores_must_be_aligned_and_complete() -> None:
+    """Check that scores must be aligned and complete."""
     scores = _scores(np.random.default_rng(2))
     with pytest.raises(ValueError, match="not aligned"):
         judge({**scores, "knn": (scores["knn"][0][:-1], scores["knn"][1])}, FAST)
@@ -78,6 +83,7 @@ def test_scores_must_be_aligned_and_complete() -> None:
 
 
 def test_settings_from_the_config_keep_their_types() -> None:
+    """Check that settings from the config keep their types."""
     settings = statement_settings({"bootstrap_iterations": 2000, "competitive_margin": 0.01,
                                    "energy_temperature": 1.0, "knn_neighbors": 5})
     assert settings.bootstrap_iterations == 2000 and isinstance(settings.bootstrap_iterations, int)
@@ -85,6 +91,7 @@ def test_settings_from_the_config_keep_their_types() -> None:
 
 
 def test_proposal_criteria_use_the_best_baseline() -> None:
+    """Check proposal criteria use the best baseline."""
     result = judge(_scores(np.random.default_rng(3)), FAST)
     rq4 = result["proposal_criteria"]["RQ4"]
     aurocs = {name: result["scores"][name]["auroc"] for name in ("max_softmax", "energy", "mahalanobis", "knn")}
@@ -94,6 +101,7 @@ def test_proposal_criteria_use_the_best_baseline() -> None:
 
 
 def test_protocol_statements_only_when_asked_for() -> None:
+    """Check protocol statements only when asked for."""
     scores = _scores(np.random.default_rng(4))
     without = judge(scores, StatementSettings(bootstrap_iterations=20, paired_iterations=20,
                                               shuffle_iterations=20, protocol_statements=False))

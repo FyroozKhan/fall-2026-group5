@@ -13,6 +13,7 @@ CONFIG = Path(__file__).resolve().parents[3] / "component" / "configs" / "retrai
 
 
 def test_finished_run_is_never_overwritten(tmp_path: Path) -> None:
+    """Check that finished run is never overwritten."""
     results = tmp_path / "results.json"
     ensure_not_done(results)  # nothing there yet: fine
     write_json(results, {"run_id": "x"})

@@ -56,10 +56,12 @@ LEFT_OUT_ON_PURPOSE = {
 }
 
 def _load(name: str) -> dict[str, Any]:
+    """Read one YAML config file."""
     return yaml.safe_load((CONFIG_DIR / name).read_text(encoding="utf-8"))
 
 
 def _values(value: Any) -> list[Any]:
+    """Return every leaf value of a nested config, as a flat list."""
     if isinstance(value, dict):
         return [x for v in value.values() for x in _values(v)]
     if isinstance(value, list):
@@ -68,6 +70,7 @@ def _values(value: Any) -> list[Any]:
 
 
 def test_the_configs_are_exactly_the_protocols_phase3_steps() -> None:
+    """Check that the configs are exactly the protocols phase3 steps."""
     present = {step.name for step in RUNNER_STEPS if (CONFIG_DIR / step.config).is_file()}
     assert present == {step.name for step in RUNNER_STEPS} - NOT_REPEATED
     for extra in ("novelty_statements.yaml", "held_out_class_novelty.yaml", "feature_layer_ablation.yaml",
@@ -76,6 +79,7 @@ def test_the_configs_are_exactly_the_protocols_phase3_steps() -> None:
 
 
 def test_every_config_uses_the_frozen_fashion_mnist_inputs() -> None:
+    """Check that every config uses the frozen Fashion-MNIST inputs."""
     manifest = _load("phase3_shared_provenance.yaml")
     frozen = manifest["expected_sha256"]
     names = {"checkpoint": "checkpoint", "train_features": "train_features", "train": "train_features",
@@ -96,6 +100,7 @@ def test_every_config_uses_the_frozen_fashion_mnist_inputs() -> None:
 
 
 def test_run_ids_are_unique_and_new() -> None:
+    """Check that run IDs are unique and new."""
     run_ids = []
     for path in sorted(CONFIG_DIR.glob("*.yaml")):
         raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
@@ -106,6 +111,7 @@ def test_run_ids_are_unique_and_new() -> None:
 
 
 def test_tbd_values_appear_only_where_an_earlier_step_gives_them() -> None:
+    """Check that tbd values appear only where an earlier step gives them."""
     for path in sorted(CONFIG_DIR.glob("*.yaml")):
         waiting = [v for v in _values(yaml.safe_load(path.read_text(encoding="utf-8")))
                    if isinstance(v, str) and v.startswith("[TBD")]
@@ -114,6 +120,7 @@ def test_tbd_values_appear_only_where_an_earlier_step_gives_them() -> None:
 
 
 def test_statements_use_the_protocols_numbers() -> None:
+    """Check statements use the protocols numbers."""
     evaluation = _load("novelty_statements.yaml")["evaluation"]
     assert evaluation == {
         "energy_temperature": 1.0, "knn_neighbors": 5, "target_tpr": 0.95,
@@ -125,12 +132,14 @@ def test_statements_use_the_protocols_numbers() -> None:
 
 
 def test_held_out_splits_are_the_protocols() -> None:
+    """Check that held-out splits are the protocols."""
     splits = _load("held_out_class_novelty.yaml")["splits"]
     assert splits["generation_seed"] == 2026 and splits["unknown_per_split"] == 4
     assert splits["unknown_digits"] == [[0, 1, 5, 6], [2, 3, 5, 8], [1, 5, 6, 7], [2, 5, 6, 8], [0, 4, 5, 8]]
 
 
 def test_the_outside_set_is_svhn_test_only() -> None:
+    """Check that the outside set is SVHN test only."""
     ood = _load("qe_ood_evaluation.yaml")["ood_datasets"]
     assert [(entry["name"], entry["split"]) for entry in ood] == [("svhn", "test")]
     assert _load("dataset/fashion_mnist.yaml")["dataset"]["ood_dataset"] == "svhn"

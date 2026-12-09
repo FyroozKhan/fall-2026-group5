@@ -21,12 +21,14 @@ STAMPS = {
 
 
 def _stamp(folder: Path) -> dict[str, str]:
+    """Read the protocol stamp file into a dictionary."""
     lines = (folder / "retraining_protocol_stamp.txt").read_text(encoding="utf-8").splitlines()
     return dict(line.split(": ", 1) for line in lines if ": " in line)
 
 
 @pytest.mark.parametrize("dataset", sorted(STAMPS))
 def test_the_stamped_protocol_and_config_are_unchanged(dataset: str) -> None:
+    """Check that the stamped protocol and config are unchanged."""
     folder, config = STAMPS[dataset]
     stamp = _stamp(folder)
     protocol = folder / stamp["protocol"]

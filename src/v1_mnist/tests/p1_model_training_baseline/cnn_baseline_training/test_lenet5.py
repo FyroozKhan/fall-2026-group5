@@ -1,3 +1,5 @@
+"""Tests for the LeNet-5 network: output shapes, the feature layer and input-size checks."""
+
 import pytest
 import torch
 
@@ -5,6 +7,7 @@ from src.v1_mnist.component.p1_model_training_baseline.cnn_baseline_training.len
 
 
 def test_forward_shape() -> None:
+    """Check forward shape."""
     model = LeNet5(num_classes=10).eval()
     with torch.no_grad():
         output = model(torch.randn(4, 1, 28, 28))
@@ -12,6 +15,7 @@ def test_forward_shape() -> None:
 
 
 def test_feature_layer() -> None:
+    """Check feature layer."""
     model = LeNet5(num_classes=10)
     assert model.feature_layer_name == "fc2"
     assert model.feature_dim == 84
@@ -19,6 +23,7 @@ def test_feature_layer() -> None:
 
 
 def test_output_is_finite() -> None:
+    """Check that output is finite."""
     model = LeNet5(num_classes=10).eval()
     with torch.no_grad():
         output = model(torch.randn(4, 1, 28, 28))
@@ -33,11 +38,13 @@ def test_default_input_keeps_the_original_layer_sizes() -> None:
 
 
 def test_input_channels_and_size_come_from_the_arguments() -> None:
+    """Check that input channels and size come from the arguments."""
     model = LeNet5(num_classes=10, in_channels=3, image_size=32).eval()
     assert model.fc1.in_features == 16 * 6 * 6
     assert model(torch.zeros(2, 3, 32, 32)).shape == (2, 10)
 
 
 def test_too_small_images_are_refused() -> None:
+    """Check that too small images are refused."""
     with pytest.raises(ValueError, match="too small"):
         LeNet5(image_size=8)

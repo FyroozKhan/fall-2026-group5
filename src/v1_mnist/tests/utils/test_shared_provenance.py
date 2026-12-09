@@ -35,6 +35,7 @@ def test_phase3_configs_match_shared_provenance() -> None:
 
 
 def test_manifest_for_mnist_configs_is_the_mnist_manifest() -> None:
+    """Check that manifest for MNIST configs is the MNIST manifest."""
     from src.v1_mnist.component.utils.shared_provenance import MANIFEST, manifest_path
 
     assert manifest_path() == MANIFEST
@@ -42,12 +43,14 @@ def test_manifest_for_mnist_configs_is_the_mnist_manifest() -> None:
 
 
 def test_manifest_for_a_folder_without_base_yaml_is_the_mnist_manifest(tmp_path) -> None:
+    """Check that manifest for a folder without base YAML is the MNIST manifest."""
     from src.v1_mnist.component.utils.shared_provenance import MANIFEST, manifest_path
 
     assert manifest_path(tmp_path / "step.yaml") == MANIFEST
 
 
 def test_manifest_is_read_from_the_dataset_folder(tmp_path) -> None:
+    """Check that manifest is read from the dataset folder."""
     from src.v1_mnist.component.utils.shared_provenance import (
         MANIFEST_NAME,
         load_manifest,
@@ -59,6 +62,7 @@ def test_manifest_is_read_from_the_dataset_folder(tmp_path) -> None:
 
 
 def test_dataset_folder_without_its_own_manifest_stops(tmp_path) -> None:
+    """Check that dataset folder without its own manifest stops."""
     import pytest
 
     from src.v1_mnist.component.utils.shared_provenance import manifest_path

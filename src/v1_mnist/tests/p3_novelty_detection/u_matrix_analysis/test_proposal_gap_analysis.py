@@ -13,6 +13,7 @@ from src.v1_mnist.component.p3_novelty_detection.u_matrix_analysis.novelty_overl
 
 
 def test_aggregate_preserves_empty_neurons() -> None:
+    """Check aggregate preserves empty neurons."""
     means, counts = aggregate_bmu_scores(np.array([0, 0, 2]), np.array([1.0, 3.0, 7.0]), 4)
     assert np.allclose(means[[0, 2]], [2.0, 7.0])
     assert np.isnan(means[[1, 3]]).all()
@@ -20,11 +21,13 @@ def test_aggregate_preserves_empty_neurons() -> None:
 
 
 def test_aggregate_rejects_bad_indices() -> None:
+    """Check that aggregate rejects bad indices."""
     with pytest.raises(ValueError):
         aggregate_bmu_scores(np.array([-1]), np.array([1.0]), 4)
 
 
 def test_misses_use_strict_cutoff() -> None:
+    """Check misses use strict cutoff."""
     result = summarize_qe_misses(np.array([0.5, 1.0, 1.5]), 1.0)
     assert result["missed"] == 2
     assert result["detected"] == 1
@@ -32,6 +35,7 @@ def test_misses_use_strict_cutoff() -> None:
 
 
 def test_pdf_and_no_overwrite(tmp_path: Path) -> None:
+    """Check PDF and no overwrite."""
     destination = tmp_path / "pdf" / "overlay.pdf"
     result = save_novelty_overlay(np.array([0, 1]), np.array([0.5, 1.5]), 2, 2, destination)
     assert result["empty_neurons"] == 2

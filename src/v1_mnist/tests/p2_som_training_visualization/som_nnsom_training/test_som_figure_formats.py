@@ -21,12 +21,15 @@ from src.v1_mnist.component.utils.som_plotting import save_figure
 
 
 class DummyQEHistory:
+    """A stand-in for the SOM training history (epochs, QE and radius)."""
     def __init__(self) -> None:
+        """Fill in a short three-epoch history."""
         self.epoch = [1, 2, 3]
         self.quantization_error = [1.5, 1.2, 0.9]
         self.neighborhood_radius = [3.0, 2.0, 1.0]
 
     def to_dict(self) -> dict:
+        """Return the history as a dictionary."""
         return {
             "epoch": self.epoch,
             "quantization_error": self.quantization_error,
@@ -35,6 +38,7 @@ class DummyQEHistory:
 
 
 def dense_scatter_figure() -> plt.Figure:
+    """Build a scatter plot with many points, to test rasterized PDF output."""
     rng = np.random.default_rng(0)
     fig, ax = plt.subplots()
     ax.scatter(rng.normal(size=20000), rng.normal(size=20000), s=2)
@@ -45,14 +49,18 @@ def dense_scatter_figure() -> plt.Figure:
 
 class TestSOMFigureFormats(unittest.TestCase):
 
+    """Tests for SOM figure formats."""
     def setUp(self) -> None:
+        """Create a temporary folder for the test."""
         self.temp_dir = tempfile.TemporaryDirectory()
         self.root = Path(self.temp_dir.name)
 
     def tearDown(self) -> None:
+        """Delete the temporary folder."""
         self.temp_dir.cleanup()
 
     def test_pdf_figure_path_categories(self) -> None:
+        """Check PDF figure path categories."""
         for cat in ["core", "class_maps", "feature_maps", "component_planes", "analysis_maps", "extended"]:
             self.assertEqual(pdf_figure_path(self.root / cat / "test_fig"), self.root / "pdf" / cat / "test_fig.pdf")
         # Older callers that still name an svg/ path or an extension get the PDF location.
@@ -60,6 +68,7 @@ class TestSOMFigureFormats(unittest.TestCase):
         self.assertEqual(pdf_figure_path(self.root / "plot.png"), self.root / "pdf" / "plot.pdf")
 
     def test_save_figure_creates_one_pdf_with_truetype_fonts(self) -> None:
+        """Check save figure creates one PDF with truetype fonts."""
         fig, ax = plt.subplots()
         ax.plot([0, 1], [0, 1])
         ax.set_title("Topology")
@@ -75,6 +84,7 @@ class TestSOMFigureFormats(unittest.TestCase):
         self.assertFalse((self.root / "core").exists(), "Bare 'core' folder should not be created.")
 
     def test_dense_layer_is_rasterized_but_text_stays_vector(self) -> None:
+        """Check that dense layer is rasterized but text stays vector."""
         vector = save_pdf(dense_scatter_figure(), self.root / "vector")
         raster = save_pdf(dense_scatter_figure(), self.root / "raster", rasterize_dense=True)
         raster_data = raster.read_bytes()
@@ -83,6 +93,7 @@ class TestSOMFigureFormats(unittest.TestCase):
         self.assertLess(raster.stat().st_size, vector.stat().st_size / 3)
 
     def test_train_som_save_qe_history_creates_pdf_only(self) -> None:
+        """Check train SOM save QE history creates PDF only."""
         artifacts = save_qe_history(
             history=DummyQEHistory(),
             run_id="test_run",

@@ -24,6 +24,7 @@ CONFIG = (
 
 
 def test_historical_inspection_requires_config() -> None:
+    """Check that historical inspection requires config."""
     result = subprocess.run(
         [sys.executable, "-m",
          "src.v1_mnist.component.p3_novelty_detection.novelty_benchmark.inspect_svhn_scores"],
@@ -38,6 +39,7 @@ def test_historical_inspection_requires_config() -> None:
 
 
 def test_historical_inspection_reads_configured_folder(tmp_path: Path) -> None:
+    """Check that historical inspection reads configured folder."""
     config = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
     assert "historical_run_directory" in config
 

@@ -21,21 +21,25 @@ CONFIG = CODE_ROOT / "src/v1_mnist/component/configs/novelty_after_retraining.ya
 
 
 def test_margin_verdict_has_three_outcomes() -> None:
+    """Check that margin verdict has three outcomes."""
     assert margin_verdict([-0.005, 0.02], 0.01) == SHOWN
     assert margin_verdict([-0.08, -0.02], 0.01) == OPPOSITE
     assert margin_verdict([-0.03, 0.01], 0.01) == INCONCLUSIVE
 
 
 def test_detection_verdict_lists_failing_cells() -> None:
+    """Check detection verdict lists failing cells."""
     assert detection_verdict({"a": [0.9, 0.95], "b": [0.7, 0.8]}) == (SHOWN, [])
     assert detection_verdict({"a": [0.9, 0.95], "b": [0.45, 0.6]}) == (OPPOSITE, ["b"])
 
 
 def _cell(qe: float, msp: float) -> dict:
+    """Build the saved result of one cell of the comparison."""
     return {"scores": {"qe": {"auroc": qe, "auroc_interval": [qe - 0.01, qe + 0.01]}, "msp": {"auroc": msp}}}
 
 
 def test_statements_on_synthetic_cells() -> None:
+    """Check statements on synthetic cells."""
     seeds = (1, 2, 3, 4, 5)
     metrics = {}
     for s in seeds:
@@ -51,6 +55,7 @@ def test_statements_on_synthetic_cells() -> None:
 
 
 def test_config_matches_the_protocol() -> None:
+    """Check that config matches the protocol."""
     cfg = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
     assert cfg["cells"]["arms"] == ["standard", "augmented_som", "augmented_random"]
     assert cfg["cells"]["seeds"] == [1, 2, 3, 4, 5]

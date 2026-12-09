@@ -30,6 +30,7 @@ HALVINGS = {"r2": 1, "r3": 2}
 
 
 def _load(folder: Path, name: str) -> dict[str, Any]:
+    """Read one YAML config file."""
     return yaml.safe_load((folder / name).read_text(encoding="utf-8"))
 
 
@@ -55,6 +56,7 @@ def _as_mnist(value: Any) -> Any:
 
 
 def _drop(config: dict[str, Any], keys: set[tuple[str, ...]]) -> dict[str, Any]:
+    """Remove the given nested keys from a config and return it."""
     for key in keys:
         parent = config
         for part in key[:-1]:
@@ -65,6 +67,7 @@ def _drop(config: dict[str, Any], keys: set[tuple[str, ...]]) -> dict[str, Any]:
 
 @pytest.mark.parametrize("name", PHASE4)
 def test_only_the_dataset_and_the_protocols_own_values_differ_from_mnist(name: str) -> None:
+    """Check that only the dataset and the protocols own values differ from MNIST."""
     own = OWN_VALUES if name == "retraining.yaml" else set()
     fashion = _drop(_as_mnist(_load(CONFIGS, name)), own)
     mnist = _drop(_load(MNIST_CONFIGS, name), own)
@@ -73,7 +76,9 @@ def test_only_the_dataset_and_the_protocols_own_values_differ_from_mnist(name: s
 
 @pytest.mark.parametrize("name", PHASE4)
 def test_no_path_points_at_mnist_results_or_configs(name: str) -> None:
+    """Check no path points at MNIST results or configs."""
     def strings(value: Any) -> list[str]:
+        """Return every string in a nested config, as a flat list."""
         if isinstance(value, dict):
             return [s for v in value.values() for s in strings(v)]
         if isinstance(value, list):
@@ -85,12 +90,14 @@ def test_no_path_points_at_mnist_results_or_configs(name: str) -> None:
 
 
 def test_the_protocol_and_its_stamp_are_fashion_mnist_files() -> None:
+    """Check that the protocol and its stamp are Fashion-MNIST files."""
     protocol = _load(CONFIGS, "retraining.yaml")["protocol"]
     assert REPO_ROOT / protocol["document"] == PROTOCOL
     assert protocol["stamp"].startswith("src/v1_fashion_mnist/docs/p4_guided_retraining/")
 
 
 def test_the_ranges_are_mnists_halved_by_the_recorded_rule_and_the_check_limit_is_the_protocols() -> None:
+    """Check that the ranges are mnists halved by the recorded rule and the check limit is the protocols."""
     fashion = _load(CONFIGS, "retraining.yaml")["augmentation"]
     mnist = _load(MNIST_CONFIGS, "retraining.yaml")["augmentation"]["transforms"]
     factor = 0.5 ** HALVINGS[fashion["run"]["revision"]]
@@ -106,6 +113,7 @@ def test_the_ranges_are_mnists_halved_by_the_recorded_rule_and_the_check_limit_i
 
 
 def test_the_macro_f1_guard_is_empty_or_follows_its_rule() -> None:
+    """Check that the macro F1 guard is empty or follows its rule."""
     guard = _load(CONFIGS, "retraining.yaml")["evaluation"]["macro_f1_guard"]
     protocol = PROTOCOL.read_text(encoding="utf-8")
     if guard is None:

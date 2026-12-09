@@ -44,6 +44,7 @@ ALLOWED_OUTPUT_SUFFIXES = {".json", ".csv", ".dvc", ".md", ".gitkeep", ".gitigno
 
 
 def tracked_files() -> list[str]:
+    """Return the files tracked by git (skip the test outside a git checkout)."""
     if shutil.which("git") is None or not (REPO_ROOT / ".git").exists():
         pytest.skip("not inside a git checkout")
     result = subprocess.run(["git", "ls-files", "-z"], cwd=REPO_ROOT,
@@ -52,11 +53,13 @@ def tracked_files() -> list[str]:
 
 
 def suffix(path: str) -> str:
+    """Return the file extension (or the name, for .gitkeep and .gitignore)."""
     name = Path(path).name
     return name if name in (".gitkeep", ".gitignore") else Path(path).suffix.lower()
 
 
 def test_outputs_keep_only_small_metrics_and_pointers() -> None:
+    """Check that outputs keep only small metrics and pointers."""
     wrong_type, too_big = [], []
     for path in tracked_files():
         if not path.startswith("outputs/"):
@@ -70,6 +73,7 @@ def test_outputs_keep_only_small_metrics_and_pointers() -> None:
 
 
 def test_no_raster_or_svg_figures_in_git() -> None:
+    """Check no raster or SVG figures in git."""
     found = [p for p in tracked_files()
              if Path(p).suffix.lower() in {".svg", ".png", ".jpg", ".jpeg"}
              and not p.lower().endswith(".drawio.svg")]
@@ -77,12 +81,14 @@ def test_no_raster_or_svg_figures_in_git() -> None:
 
 
 def test_drawio_exports_have_their_source() -> None:
+    """Check that draw.io exports have their source."""
     files = set(tracked_files())
     missing = [p for p in files if p.lower().endswith(".drawio.svg") and p[: -len(".svg")] not in files]
     assert not missing, f".drawio.svg without its .drawio source: {missing}"
 
 
 def test_no_option_to_overwrite_results() -> None:
+    """Check no option to overwrite results."""
     component = REPO_ROOT / "src" / "v1_mnist" / "component"
     offenders = [
         str(path.relative_to(REPO_ROOT))
@@ -101,6 +107,7 @@ SEED_IN_CODE = re.compile(
 
 
 def test_no_seeds_written_in_code() -> None:
+    """Check that no seeds written in code."""
     component = REPO_ROOT / "src" / "v1_mnist" / "component"
     offenders = [
         f"{path.relative_to(REPO_ROOT)}:{number}"
@@ -112,6 +119,7 @@ def test_no_seeds_written_in_code() -> None:
 
 
 def test_no_order_numbers_in_file_names() -> None:
+    """Check no order numbers in file names."""
     code = REPO_ROOT / "src" / "v1_mnist"
     offenders = [
         str(path.relative_to(REPO_ROOT))
@@ -139,6 +147,7 @@ class Phase3Outputs:
 
     @property
     def manifest(self) -> Path:
+        """Return the path of the run manifest."""
         return self.outputs / "run_manifest.csv"
 
 
@@ -257,6 +266,7 @@ COMMIT_CELL = re.compile(r"[0-9a-f]{7,40}|same commit as |– \(no commit: ")
 
 @pytest.mark.parametrize("path", DEVIATIONS_FILES, ids=lambda p: p.parent.parent.name)
 def test_every_deviation_names_its_commit(path: Path) -> None:
+    """Check every deviation names its commit."""
     rows, column = [], None
     for line in path.read_text(encoding="utf-8").splitlines():
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]

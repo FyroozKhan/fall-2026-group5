@@ -46,16 +46,19 @@ RUNNERS: dict[str, list[P3Step]] = {
 
 
 def run_all(*args: str) -> subprocess.CompletedProcess[str]:
+    """Run run_all.py as a dry run with the given arguments."""
     return subprocess.run([sys.executable, str(RUN_ALL), *args, "--dry-run"],
                           cwd=REPO_ROOT, capture_output=True, text=True, timeout=300)
 
 
 def run_runner(runner: str, *args: str) -> subprocess.CompletedProcess[str]:
+    """Run one pipeline runner with the given arguments."""
     return subprocess.run([sys.executable, str(PIPELINE / runner), *args],
                           cwd=REPO_ROOT, capture_output=True, text=True, timeout=300, check=False)
 
 
 def flat(include_reproductions: bool) -> list[str]:
+    """Return the step names in run order, as one list."""
     return [name for _, names in groups(include_reproductions) for name in names]
 
 
@@ -63,6 +66,7 @@ def flat(include_reproductions: bool) -> list[str]:
 
 
 def test_dry_run_lists_every_step_in_order() -> None:
+    """Check dry run lists every step in order."""
     result = run_all("--from", "data_pipeline")
     assert result.returncode == 0, result.stdout + result.stderr
     starts = [result.stdout.index(f"$ python {path.relative_to(REPO_ROOT).as_posix()}")
@@ -72,6 +76,7 @@ def test_dry_run_lists_every_step_in_order() -> None:
 
 
 def test_from_and_to_limit_the_steps() -> None:
+    """Check from and to limit the steps."""
     result = run_all("--from", "cluster_analysis", "--to", "cluster_analysis")
     assert result.returncode == 0, result.stdout + result.stderr
     assert "run_cluster_analysis.py" in result.stdout
@@ -80,6 +85,7 @@ def test_from_and_to_limit_the_steps() -> None:
 
 
 def test_from_after_to_is_refused() -> None:
+    """Check that from after to is refused."""
     result = run_all("--from", "error_pattern_analysis", "--to", "cluster_analysis")
     assert result.returncode != 0
     assert "--from must not come after --to" in result.stderr
@@ -89,6 +95,7 @@ def test_from_after_to_is_refused() -> None:
 
 
 def test_every_phase3_step_is_planned_exactly_once() -> None:
+    """Check that every phase3 step is planned exactly once."""
     planned = flat(include_reproductions=True)
     every_step = [step.name for steps in RUNNER_STEPS.values() for step in steps]
     assert sorted(planned) == sorted(every_step)
@@ -96,11 +103,13 @@ def test_every_phase3_step_is_planned_exactly_once() -> None:
 
 
 def test_reproduction_steps_are_left_out_by_default() -> None:
+    """Check that reproduction steps are left out by default."""
     assert not REPRODUCTION_STEPS & set(flat(include_reproductions=False))
     assert REPRODUCTION_STEPS <= set(flat(include_reproductions=True))
 
 
 def test_steps_come_after_the_steps_whose_results_they_read() -> None:
+    """Check that steps come after the steps whose results they read."""
     names = flat(include_reproductions=False)
     first = names.index("qe_novelty")
     benchmark = names.index("svhn_benchmark")
@@ -123,18 +132,21 @@ def test_planned_steps_keep_each_runners_own_order() -> None:
 
 
 def test_plan_builds_one_step_per_group_with_the_steps_option() -> None:
+    """Check plan builds one step per group with the steps option."""
     plan = phase3_steps(dry_run=True)
     assert len(plan) == len(groups(include_reproductions=False))
     assert all("--steps" in step.args and "--dry-run" in step.args for step in plan)
 
 
 def test_default_run_all_leaves_phase3_out() -> None:
+    """Check default run all leaves phase3 out."""
     result = run_all()
     assert result.returncode == 0, result.stdout + result.stderr
     assert "p3_novelty_detection" not in result.stdout
 
 
 def test_from_novelty_detection_runs_only_phase3_in_order() -> None:
+    """Check from novelty detection runs only phase3 in order."""
     result = run_all("--from", "novelty_detection")
     assert result.returncode == 0, result.stdout + result.stderr
     assert "run_som_nnsom_training.py" not in result.stdout
@@ -147,6 +159,7 @@ def test_from_novelty_detection_runs_only_phase3_in_order() -> None:
 
 
 def test_with_reproductions_adds_the_three_historical_steps() -> None:
+    """Check that with reproductions adds the three historical steps."""
     result = run_all("--from", "novelty_detection", "--with-reproductions")
     assert result.returncode == 0, result.stdout + result.stderr
     for name in REPRODUCTION_STEPS:
@@ -154,12 +167,14 @@ def test_with_reproductions_adds_the_three_historical_steps() -> None:
 
 
 def test_to_novelty_detection_builds_the_report_before_phase3() -> None:
+    """Check to novelty detection builds the report before phase3."""
     result = run_all("--from", "error_pattern_analysis", "--to", "novelty_detection")
     assert result.returncode == 0, result.stdout + result.stderr
     assert result.stdout.index("run_interactive_report.py") < result.stdout.index("p3_novelty_detection")
 
 
 def test_runner_refuses_only_and_steps_together() -> None:
+    """Check that runner refuses only and steps together."""
     result = subprocess.run(
         [sys.executable, str(PIPELINE / "run_qe_novelty_detection.py"), "--only", "qe_novelty", "--steps", "qe_ood"],
         cwd=REPO_ROOT, capture_output=True, text=True, timeout=300, check=False)
@@ -172,6 +187,7 @@ def test_runner_refuses_only_and_steps_together() -> None:
 
 @pytest.mark.parametrize("runner", RUNNERS)
 def test_every_step_has_a_script_and_a_config(runner: str) -> None:
+    """Check that every step has a script and a config."""
     for step in RUNNERS[runner]:
         assert (P3 / step.script).is_file(), step.script
         assert (REPO_ROOT / CONFIG_DIR / step.config).is_file(), step.config
@@ -179,12 +195,14 @@ def test_every_step_has_a_script_and_a_config(runner: str) -> None:
 
 @pytest.mark.parametrize("runner", RUNNERS)
 def test_step_names_are_unique(runner: str) -> None:
+    """Check that step names are unique."""
     names = [step.name for step in RUNNERS[runner]]
     assert len(names) == len(set(names))
 
 
 @pytest.mark.parametrize("runner", RUNNERS)
 def test_runner_dry_run_lists_every_step_in_order(runner: str) -> None:
+    """Check runner dry run lists every step in order."""
     result = run_runner(runner, "--dry-run")
     assert result.returncode == 0, result.stdout + result.stderr
     starts = [result.stdout.index(f"] {step.label}") for step in RUNNERS[runner]]
@@ -194,6 +212,7 @@ def test_runner_dry_run_lists_every_step_in_order(runner: str) -> None:
 
 @pytest.mark.parametrize("runner", RUNNERS)
 def test_only_runs_one_step(runner: str) -> None:
+    """Check only runs one step."""
     steps = RUNNERS[runner]
     result = run_runner(runner, "--only", steps[0].name, "--dry-run")
     assert result.returncode == 0, result.stdout + result.stderr
@@ -203,18 +222,21 @@ def test_only_runs_one_step(runner: str) -> None:
 
 @pytest.mark.parametrize("runner", RUNNERS)
 def test_unknown_step_is_refused(runner: str) -> None:
+    """Check that unknown step is refused."""
     result = run_runner(runner, "--only", "not_a_step")
     assert result.returncode != 0
     assert "invalid choice" in result.stderr
 
 
 def test_config_needs_only() -> None:
+    """Check that config needs only."""
     result = run_runner("run_u_matrix_analysis.py", "--config", "other.yaml")
     assert result.returncode != 0
     assert "--config needs --only" in result.stderr
 
 
 def test_results_folder_is_output_folder_plus_run_id(tmp_path: Path) -> None:
+    """Check that results folder is output folder plus run ID."""
     plain = tmp_path / "plain.yaml"
     plain.write_text(yaml.safe_dump({"run_id": "run_a", "output_root": str(tmp_path / "out")}))
     nested = tmp_path / "nested.yaml"
@@ -240,6 +262,7 @@ def _phase3_run(tmp_path: Path, recorded: bool) -> tuple[P3Step, Path]:
 
 
 def test_existing_results_are_never_overwritten(tmp_path: Path) -> None:
+    """Check that existing results are never overwritten."""
     step, configs = _phase3_run(tmp_path, recorded=True)
     result = run_runner("run_qe_novelty_detection.py", "--only", step.name, "--config", str(configs / step.config))
     assert result.returncode != 0
@@ -247,6 +270,7 @@ def test_existing_results_are_never_overwritten(tmp_path: Path) -> None:
 
 
 def test_a_recorded_phase3_run_is_skipped(tmp_path: Path) -> None:
+    """Check that a recorded phase3 run is skipped."""
     step, configs = _phase3_run(tmp_path, recorded=True)
     result = run_runner("run_qe_novelty_detection.py", "--steps", step.name, "--config-dir", str(configs))
     assert result.returncode == 0
@@ -297,6 +321,7 @@ def test_a_step_never_comes_before_the_step_whose_results_it_reads() -> None:
 
 
 def test_phase3_steps_pass_the_config_folder_on() -> None:
+    """Check that phase3 steps pass the config folder on."""
     plan = phase3_steps(dry_run=True, config_dir="src/other/configs")
     for step in plan:
         position = step.args.index("--config-dir")
@@ -329,6 +354,7 @@ FASHION_DIR = "src/v1_fashion_mnist/component/configs"
 
 
 def test_steps_follow_the_proposal_order() -> None:
+    """Check that steps follow the proposal order."""
     assert STEP_NAMES == [
         "data_pipeline", "cnn_baseline_training",                       # Phase 1
         "som_nnsom_training", "cluster_analysis", "error_pattern_analysis",
@@ -340,6 +366,7 @@ def test_steps_follow_the_proposal_order() -> None:
 
 
 def test_the_test_step_runs_only_when_asked_for() -> None:
+    """Check the test step runs only when asked for."""
     default = run_all()
     assert default.returncode == 0
     assert "guided_retraining" not in default.stdout + default.stderr
@@ -348,11 +375,13 @@ def test_the_test_step_runs_only_when_asked_for() -> None:
 
 
 def test_a_step_without_its_config_is_skipped_with_a_message(tmp_path: Path) -> None:
+    """Check that a step without its config is skipped with a message."""
     (tmp_path / "base.yaml").write_text("dataset:\n  name: fashion_mnist\n", encoding="utf-8")
     assert study_plan(STUDY_STEPS["held_out_class_novelty"], str(tmp_path), dry_run=True) == []
 
 
 def test_study_commands_are_listed_not_run_in_a_dry_run() -> None:
+    """Check that study commands are listed not run in a dry run."""
     step = STUDY_STEPS["som_optuna"]
     folder = FASHION_DIR
     commands = step.commands(folder)
@@ -364,10 +393,12 @@ def test_study_commands_are_listed_not_run_in_a_dry_run() -> None:
 
 
 def test_optuna_grids_come_from_the_config() -> None:
+    """Check that Optuna grids come from the config."""
     assert optuna_grids("src/v1_mnist/component/configs/som_optuna.yaml") == ["10x10", "15x15", "20x20"]
 
 
 def test_every_study_step_passes_its_own_config() -> None:
+    """Check that every study step passes its own config."""
     mnist = "src/v1_mnist/component/configs"
     assert [name for name, step in STUDY_STEPS.items() if step.missing(mnist)] == []
     for name, step in STUDY_STEPS.items():
@@ -401,11 +432,13 @@ def test_phase3_step_labels_name_the_configs_dataset() -> None:
     assert "on MNIST validation" in mnist.stdout
 
 def test_reproductions_are_optional_only_for_mnist() -> None:
+    """Check that reproductions are optional only for MNIST."""
     assert optional_steps() == REPRODUCTION_STEPS
     assert optional_steps(FASHION_DIR) == frozenset()
 
 
 def test_phase3_runner_skips_steps_whose_config_is_not_in_the_folder(tmp_path: Path) -> None:
+    """Check that phase3 runner skips steps whose config is not in the folder."""
     (tmp_path / "base.yaml").write_text("dataset:\n  name: fashion_mnist\n", encoding="utf-8")
     result = run_runner("run_qe_novelty_detection.py", "--config-dir", str(tmp_path), "--dry-run")
     assert result.returncode == 0, result.stderr
@@ -413,6 +446,7 @@ def test_phase3_runner_skips_steps_whose_config_is_not_in_the_folder(tmp_path: P
 
 
 def test_missing_robustness_maps_are_trained_before_the_headline_map() -> None:
+    """Check that missing robustness maps are trained before the headline map."""
     from src.v1_mnist.component.pipeline.run_all import robustness_maps
     for config_dir in (CONFIG_DIR, FASHION_DIR):
         todo = robustness_maps(str(config_dir), exists=lambda path: False)
@@ -428,10 +462,12 @@ from src.v1_mnist.component.pipeline.study_steps import StudyStep  # noqa: E402
 
 
 def _three_part_step(tmp_path: Path) -> StudyStep:
+    """Build a study step with three marked parts and one unmarked part."""
     marks = {part: tmp_path / f"{part}.json" for part in ("pools", "check", "summary")}
     script = Path(__file__)
 
     def commands(_d: str) -> list[Step]:
+        """Return the parts of the toy step."""
         return [Step("pools", script, done=marks["pools"]), Step("check", script, done=marks["check"]),
                 Step("no marker", script), Step("summary", script, done=marks["summary"])]
 
@@ -439,6 +475,7 @@ def _three_part_step(tmp_path: Path) -> StudyStep:
 
 
 def test_a_half_finished_step_continues_at_its_first_missing_part(tmp_path: Path) -> None:
+    """Check a half finished step continues at its first missing part."""
     step = _three_part_step(tmp_path)
     (tmp_path / "pools.json").write_text("{}")
     (tmp_path / "check.json").write_text("{}")
@@ -448,6 +485,7 @@ def test_a_half_finished_step_continues_at_its_first_missing_part(tmp_path: Path
 
 
 def test_a_step_with_no_part_finished_is_planned_in_full(tmp_path: Path) -> None:
+    """Check that a step with no part finished is planned in full."""
     planned = study_plan(_three_part_step(tmp_path), str(tmp_path), dry_run=False)
     assert [c.label for c in planned] == ["pools", "check", "no marker", "summary"]
     assert not any(c.listed_only for c in planned)
@@ -487,6 +525,7 @@ def test_a_run_folder_without_its_final_file_is_not_finished(tmp_path: Path) -> 
 
 @pytest.mark.parametrize("config_dir", ["src/v1_mnist/component/configs", FASHION_DIR])
 def test_every_study_step_is_finished_by_a_result_file_not_a_folder(config_dir: str) -> None:
+    """Check that every study step is finished by a result file not a folder."""
     checked = 0
     for name, step in STUDY_STEPS.items():
         if step.missing(config_dir):

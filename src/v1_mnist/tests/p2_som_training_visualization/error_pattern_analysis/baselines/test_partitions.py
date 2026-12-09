@@ -1,3 +1,5 @@
+"""Tests for the baseline partitions: scaling, k-means cells, kNN impurity and max-softmax score."""
+
 from __future__ import annotations
 
 import numpy as np
@@ -10,6 +12,7 @@ from src.v1_mnist.component.p2_som_training_visualization.error_pattern_analysis
 
 
 def test_scaler_is_fitted_on_training_only() -> None:
+    """Check that scaler is fitted on training only."""
     train = np.array([[0.0], [10.0]])
     val = np.array([[20.0]])
     train_scaled, val_scaled = scale_features(train, val, (-1.0, 1.0))
@@ -18,6 +21,7 @@ def test_scaler_is_fitted_on_training_only() -> None:
 
 
 def test_knn_impurity_is_zero_for_pure_neighbours_and_positive_for_mixed() -> None:
+    """Check that kNN impurity is zero for pure neighbours and positive for mixed."""
     train = np.array([[0.0], [0.1], [0.2], [4.9], [5.1], [10.0]])
     labels = np.array([0, 0, 0, 0, 1, 1])
     val = np.array([[0.05], [5.0]])
@@ -29,10 +33,12 @@ from src.v1_mnist.component.utils.scores import max_softmax_score
 
 
 def test_max_softmax_score_is_one_minus_confidence() -> None:
+    """Check that max-softmax score is one minus confidence."""
     assert np.allclose(max_softmax_score(np.array([1.0, 0.25])), [0.0, 0.75])
 
 
 def test_kmeans_cells_are_in_range_and_repeatable() -> None:
+    """Check that k-means cells are in range and repeatable."""
     rng = np.random.default_rng(0)
     train = rng.normal(size=(200, 4))
     val = rng.normal(size=(50, 4))

@@ -27,14 +27,17 @@ CONFIG = CODE_ROOT / "src/v1_mnist/component/configs/som_optuna.yaml"
 
 
 def _t(number: int, nb: int, epochs: int, qe: float, te1: float, te12: float) -> TrialResult:
+    """Build one Optuna trial result."""
     return TrialResult(number, nb, epochs, qe, te1, te12)
 
 
 def _cfg() -> dict:
+    """Read the Optuna config."""
     return yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
 
 
 def test_dominated_trial_is_dropped() -> None:
+    """Check that dominated trial is dropped."""
     good = _t(0, 5, 200, 1.0, 5.0, 3.0)
     worse = _t(1, 6, 200, 1.1, 6.0, 2.0)  # worse on QE and TE1
     other = _t(2, 3, 100, 0.9, 7.0, 4.0)  # better QE, worse TE1: not dominated
@@ -42,6 +45,7 @@ def test_dominated_trial_is_dropped() -> None:
 
 
 def test_rank_sum_picks_the_balanced_trial() -> None:
+    """Check that rank sum picks the balanced trial."""
     low_qe = _t(0, 2, 100, 0.90, 9.0, 6.0)
     balanced = _t(1, 7, 250, 0.95, 5.0, 3.0)
     low_te = _t(2, 12, 400, 1.20, 4.0, 7.0)
@@ -49,6 +53,7 @@ def test_rank_sum_picks_the_balanced_trial() -> None:
 
 
 def test_ties_go_to_smaller_neighbourhood_then_fewer_epochs() -> None:
+    """Check that ties go to smaller neighbourhood then fewer epochs."""
     a = _t(0, 9, 300, 1.0, 5.0, 3.0)
     b = _t(1, 7, 300, 1.0, 5.0, 3.0)
     c = _t(2, 7, 200, 1.0, 5.0, 3.0)
@@ -56,16 +61,19 @@ def test_ties_go_to_smaller_neighbourhood_then_fewer_epochs() -> None:
 
 
 def test_tied_values_share_their_average_rank() -> None:
+    """Check that tied values share their average rank."""
     assert average_ranks([3.0, 1.0, 3.0]) == [2.5, 1.0, 2.5]
 
 
 def test_no_trials_is_an_error() -> None:
+    """Check that no trials is an error."""
     with pytest.raises(ValueError):
         select_trial([])
 
 
 def test_fraction_gives_the_three_point_settings() -> None:
     # The 3-point search used 0.20 / 0.47 / 0.73 of the side length.
+    """Check that fraction gives the three point settings."""
     assert [neighbourhood_from_fraction(f, 15) for f in (0.20, 0.47, 0.73)] == [3, 7, 11]
     assert [neighbourhood_from_fraction(f, 20) for f in (0.20, 0.47, 0.73)] == [4, 9, 15]
     assert neighbourhood_from_fraction(0.01, 10) == 1
@@ -74,6 +82,7 @@ def test_fraction_gives_the_three_point_settings() -> None:
 
 
 def test_paired_difference_interval() -> None:
+    """Check paired difference interval."""
     res = paired_difference([-1.0, -1.0, -1.0])
     assert res["mean"] == -1.0 and res["ci_low"] == res["ci_high"] == -1.0
     wide = paired_difference([-2.0, 1.0, 0.5, -0.5])
@@ -83,6 +92,7 @@ def test_paired_difference_interval() -> None:
 
 
 def test_verdicts() -> None:
+    """Check verdicts."""
     assert metric_verdict(-0.3, -0.1) == "optuna better"
     assert metric_verdict(0.1, 0.3) == "optuna worse"
     assert metric_verdict(-0.1, 0.1) == "no clear difference"
@@ -92,6 +102,7 @@ def test_verdicts() -> None:
 
 
 def test_grid_and_run_id() -> None:
+    """Check grid and run ID."""
     assert parse_grid("15x15") == (15, 15)
     with pytest.raises(ValueError):
         parse_grid("15-15")
@@ -102,6 +113,7 @@ def test_grid_and_run_id() -> None:
 
 
 def test_config_is_fair_and_matches_the_three_point_study() -> None:
+    """Check that config is fair and matches the three point study."""
     cfg = _cfg()
     opt = cfg["optuna"]
     assert opt["grids"] == ["10x10", "15x15", "20x20"]

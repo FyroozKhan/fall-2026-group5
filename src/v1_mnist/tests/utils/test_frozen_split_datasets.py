@@ -16,6 +16,7 @@ from src.v1_mnist.component.utils.image_datasets import DatasetSpec
 
 
 def _write_idx(path: Path, magic: int, array: np.ndarray) -> None:
+    """Write an array in the IDX format of the MNIST files."""
     header = magic.to_bytes(4, "big") + len(array).to_bytes(4, "big")
     if magic == IMAGE_MAGIC:
         header += array.shape[1].to_bytes(4, "big") + array.shape[2].to_bytes(4, "big")
@@ -23,6 +24,7 @@ def _write_idx(path: Path, magic: int, array: np.ndarray) -> None:
 
 
 def _dataset(root: Path, folder: str, seed: int) -> tuple[np.ndarray, np.ndarray]:
+    """Write a toy MNIST-format dataset and return its images and labels."""
     raw = root / folder / "raw"
     raw.mkdir(parents=True)
     images = np.random.default_rng(seed).integers(0, 256, size=(10, 28, 28))
@@ -36,6 +38,7 @@ def _dataset(root: Path, folder: str, seed: int) -> tuple[np.ndarray, np.ndarray
 
 @pytest.fixture()
 def two_datasets(tmp_path: Path) -> tuple[Path, Path, np.ndarray, np.ndarray]:
+    """Write toy MNIST and Fashion-MNIST datasets with shared embedding sample IDs."""
     data = tmp_path / "data"
     mnist, labels = _dataset(data, "MNIST", seed=0)
     fashion, _ = _dataset(data, "FashionMNIST", seed=1)
@@ -48,12 +51,14 @@ def two_datasets(tmp_path: Path) -> tuple[Path, Path, np.ndarray, np.ndarray]:
 
 
 def test_default_reads_mnist(two_datasets: tuple[Path, Path, np.ndarray, np.ndarray]) -> None:
+    """Check that default reads MNIST."""
     data, emb, mnist, _ = two_datasets
     train, _ = load_train_val_images(data, emb)
     assert np.allclose(train.images, mnist[[7, 0, 3, 9]] / 255.0)
 
 
 def test_fashion_mnist_is_read_from_its_own_folder(two_datasets: tuple[Path, Path, np.ndarray, np.ndarray]) -> None:
+    """Check that Fashion-MNIST is read from its own folder."""
     data, emb, _, fashion = two_datasets
     train, val = load_train_val_images(data, emb, DatasetSpec("fashion_mnist", 1, 28))
     assert np.allclose(train.images, fashion[[7, 0, 3, 9]] / 255.0)
@@ -61,6 +66,7 @@ def test_fashion_mnist_is_read_from_its_own_folder(two_datasets: tuple[Path, Pat
 
 
 def test_a_missing_dataset_folder_says_which_file(tmp_path: Path) -> None:
+    """Check a missing dataset folder says which file."""
     emb = tmp_path / "emb"
     emb.mkdir()
     with pytest.raises(FileNotFoundError, match="KMNIST"):

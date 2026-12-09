@@ -18,12 +18,14 @@ FASHION_CONFIGS = ROOT / "src/v1_fashion_mnist/component/configs"
 
 
 def test_mnist_config_folder_gives_mnist() -> None:
+    """Check that MNIST config folder gives MNIST."""
     dataset = in_distribution(MNIST_CONFIGS / "qe_ood_evaluation.yaml")
     assert dataset == InDistribution()
     assert dataset.is_mnist
 
 
 def test_mnist_names_are_the_historical_ones() -> None:
+    """Check that MNIST names are the historical ones."""
     dataset = InDistribution()
     assert dataset.val_tag == "mnist_val"
     assert dataset.validation_key == "mnist_validation"
@@ -33,6 +35,7 @@ def test_mnist_names_are_the_historical_ones() -> None:
 
 
 def test_fashion_config_folder_gives_fashion_names() -> None:
+    """Check that fashion config folder gives fashion names."""
     dataset = in_distribution(FASHION_CONFIGS / "som.yaml")
     assert dataset.name == "fashion_mnist"
     assert dataset.display_name == "Fashion-MNIST"
@@ -43,12 +46,14 @@ def test_fashion_config_folder_gives_fashion_names() -> None:
 
 
 def test_folder_without_base_yaml_is_mnist(tmp_path: Path) -> None:
+    """Check that folder without base YAML is MNIST."""
     config = tmp_path / "some_step.yaml"
     config.write_text("run_id: x\n", encoding="utf-8")
     assert in_distribution(config) == InDistribution()
 
 
 def test_other_dataset_read_from_base_yaml(tmp_path: Path) -> None:
+    """Check other dataset read from base YAML."""
     (tmp_path / "base.yaml").write_text(
         "dataset:\n  name: cifar10\n  display_name: CIFAR-10\n  class_label: class\n", encoding="utf-8"
     )
@@ -57,6 +62,7 @@ def test_other_dataset_read_from_base_yaml(tmp_path: Path) -> None:
 
 
 def test_expected_count_names_the_missing_key() -> None:
+    """Check expected count names the missing key."""
     with pytest.raises(KeyError, match="fashion_mnist_train_count"):
         in_distribution(FASHION_CONFIGS / "som.yaml").expected_count({"mnist_train_count": 1}, "train")
 
@@ -68,10 +74,12 @@ def test_expected_count_names_the_missing_key() -> None:
     "src/v1_mnist/component",
 ])
 def test_mnist_wording_is_unchanged(text: str) -> None:
+    """Check that MNIST wording is unchanged."""
     assert InDistribution().wording(text) == text
 
 
 def test_wording_for_another_dataset() -> None:
+    """Check wording for another dataset."""
     fashion = InDistribution("fashion_mnist", "Fashion-MNIST", "class")
     assert fashion.wording("MNIST validation and SVHN test") == "Fashion-MNIST validation and SVHN test"
     assert fashion.wording("a typical MNIST digit") == "a typical Fashion-MNIST class"

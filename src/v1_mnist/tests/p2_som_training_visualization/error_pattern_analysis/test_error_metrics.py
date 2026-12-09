@@ -11,7 +11,9 @@ from src.v1_mnist.component.utils.stats import wilson_lower_bound
 
 class TestErrorRateBounds(unittest.TestCase):
 
+    """Tests for the Wilson bounds of the cell error rates."""
     def test_wilson_bound_is_valid(self) -> None:
+        """Check that Wilson bound is valid."""
         lower = wilson_lower_bound(
             errors=3,
             total=20,

@@ -8,6 +8,7 @@ from src.v1_mnist.component.p3_novelty_detection.novelty_benchmark.run_standardi
 
 
 def test_training_only_statistics() -> None:
+    """Check training only statistics."""
     train = np.array([[0., 10.], [2., 12.], [4., 14.]], dtype=np.float32)
     val = np.array([[100., 200.]], dtype=np.float32)
     ood = np.array([[-100., -200.]], dtype=np.float32)
@@ -18,10 +19,12 @@ def test_training_only_statistics() -> None:
 
 
 def test_incompatible_dimensions_refused() -> None:
+    """Check that incompatible dimensions refused."""
     with pytest.raises(ValueError, match="dimension"):
         scaled_embeddings(np.ones((3, 2)), np.ones((2, 3)), np.ones((4, 2)))
 
 
 def test_nonfinite_refused() -> None:
+    """Check that nonfinite refused."""
     with pytest.raises(ValueError, match="Nonfinite"):
         scaled_embeddings(np.array([[np.nan, 0.]]), np.ones((2, 2)), np.ones((4, 2)))

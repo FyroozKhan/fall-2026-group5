@@ -24,6 +24,7 @@ PIPELINE = ROOT / "src/v1_mnist/component/pipeline/p4_guided_retraining"
 
 
 def test_network_input_adds_a_channel_to_grey_images_only() -> None:
+    """Check that network input adds a channel to grey images only."""
     grey = np.zeros((5, 28, 28), dtype=np.float32)
     colour = np.zeros((5, 3, 32, 32), dtype=np.float32)
     assert tuple(network_input(grey).shape) == (5, 1, 28, 28)
@@ -33,6 +34,7 @@ def test_network_input_adds_a_channel_to_grey_images_only() -> None:
 
 
 def test_load_model_defaults_to_grey_28_and_accepts_other_shapes() -> None:
+    """Check that load model defaults to grey 28 and accepts other shapes."""
     from src.v1_mnist.component.p1_model_training_baseline.cnn_baseline_training.lenet5 import (
         LeNet5,
     )
@@ -46,12 +48,14 @@ def test_load_model_defaults_to_grey_28_and_accepts_other_shapes() -> None:
 
 
 def test_train_settings_default_to_the_mnist_input() -> None:
+    """Check train settings default to the MNIST input."""
     settings = TrainSettings(epochs=1, lr=0.001, weight_decay=0.0, step_size=1, gamma=0.1,
                              batch_size=8, num_classes=10)
     assert (settings.in_channels, settings.image_size) == (1, 28)
 
 
 def test_mnist_retraining_config_gives_grey_28_and_the_digit_word() -> None:
+    """Check that MNIST retraining config gives grey 28 and the digit word."""
     embeddings = ROOT / "outputs/v1_mnist/p1_model_training_baseline/cnn_baseline_training/embeddings"
     if not (embeddings / "train_features.npy").is_file():
         pytest.skip("needs the MNIST embeddings (dvc pull)")
@@ -62,6 +66,7 @@ def test_mnist_retraining_config_gives_grey_28_and_the_digit_word() -> None:
 
 
 def _import(name: str) -> object:
+    """Import a pipeline module by name."""
     sys.path.insert(0, str(PIPELINE))
     try:
         return __import__(name)
@@ -70,6 +75,7 @@ def _import(name: str) -> object:
 
 
 def test_protocol_stamp_uses_the_config_it_is_given(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Check that protocol stamp uses the config it is given."""
     stamp = _import("run_protocol_stamp")
     seen: list[object] = []
     monkeypatch.setattr(stamp, "load_experiment_settings", lambda section, config, root: seen.append(config) or "s")
@@ -80,6 +86,7 @@ def test_protocol_stamp_uses_the_config_it_is_given(monkeypatch: pytest.MonkeyPa
 
 
 def test_augmentation_check_reads_the_config_option() -> None:
+    """Check that augmentation check reads the config option."""
     augmentation = _import("run_targeted_augmentation")
     assert augmentation.check_config(["--stage", "check"]) is None
     assert augmentation.check_config(["--stage", "check", "--config", "x/retraining.yaml"]) == "x/retraining.yaml"

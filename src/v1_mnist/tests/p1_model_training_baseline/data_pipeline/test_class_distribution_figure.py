@@ -17,14 +17,18 @@ from src.v1_mnist.component.p1_model_training_baseline.data_pipeline.data_plots 
 
 class TestClassDistributionFigure(unittest.TestCase):
 
+    """Tests for class distribution figure."""
     def setUp(self) -> None:
+        """Create a temporary folder for the test."""
         self.temp_dir = tempfile.TemporaryDirectory()
         self.root = Path(self.temp_dir.name)
 
     def tearDown(self) -> None:
+        """Delete the temporary folder."""
         self.temp_dir.cleanup()
 
     def test_plots_helper_creates_pdf_only(self) -> None:
+        """Check plots helper creates PDF only."""
         counts = {0: {"count": 10}, 1: {"count": 15}}
         target = self.root / "train_dist"
         plot_class_distribution(counts, "Train Dist", target)

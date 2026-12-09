@@ -17,6 +17,7 @@ from src.v1_mnist.component.utils.image_datasets import (
 
 
 def _config(**dataset: object) -> SimpleNamespace:
+    """Build a small config for the test."""
     return SimpleNamespace(dataset=SimpleNamespace(**dataset))
 
 
@@ -31,6 +32,7 @@ def test_grey_28x28_is_only_scaled_exactly_as_before() -> None:
 
 
 def test_colour_images_are_made_grey_and_resized() -> None:
+    """Check that colour images are made grey and resized."""
     raw = np.full((3, 32, 32, 3), 255, dtype=np.uint8)          # N x H x W x C, as CIFAR-10 stores it
     out = to_model_input(raw, channels=1, image_size=28)
     assert out.shape == (3, 28, 28)
@@ -38,34 +40,41 @@ def test_colour_images_are_made_grey_and_resized() -> None:
 
 
 def test_grey_images_can_be_given_three_channels() -> None:
+    """Check that grey images can be given three channels."""
     raw = np.zeros((2, 28, 28), dtype=np.uint8)
     out = to_model_input(raw, channels=3, image_size=32)
     assert out.shape == (2, 3, 32, 32)
 
 
 def test_channels_other_than_one_or_three_are_refused() -> None:
+    """Check that channels other than one or three are refused."""
     with pytest.raises(ValueError, match="channels"):
         to_model_input(np.zeros((1, 28, 28), dtype=np.uint8), channels=2, image_size=28)
 
 
 def test_spec_comes_from_the_config() -> None:
+    """Check that spec comes from the config."""
     spec = dataset_spec(_config(name="fashion_mnist", channels=1, image_size=28))
     assert spec == DatasetSpec("fashion_mnist", 1, 28)
 
 
 def test_spec_falls_back_to_the_stored_format() -> None:
+    """Check that spec falls back to the stored format."""
     assert dataset_spec(_config(name="cifar10")) == DatasetSpec("cifar10", 3, 32)
 
 
 def test_default_spec_is_mnist() -> None:
+    """Check that default spec is MNIST."""
     assert DatasetSpec() == DatasetSpec("mnist", 1, 28)
 
 
 def test_unknown_dataset_names_the_known_ones() -> None:
+    """Check unknown dataset names the known ones."""
     with pytest.raises(ValueError, match="fashion_mnist"):
         dataset_source("no_such_set")
 
 
 def test_fashion_mnist_uses_the_torchvision_folder_and_idx_files() -> None:
+    """Check that Fashion-MNIST uses the torchvision folder and IDX files."""
     source = SOURCES["fashion_mnist"]
     assert (source.torchvision_class, source.folder, source.idx_files) == ("FashionMNIST", "FashionMNIST", True)
