@@ -5,7 +5,9 @@ Journal paper for Neurocomputing (Elsevier), written with the `elsarticle` templ
 - `neurocomputing_paper.tex`: the paper (front matter, highlights, abstract of at most 250 words, body, declarations).
 - `references.bib`: the bibliography (copied from the report folder; the paper uses `elsarticle-num`).
 - `Fig/`: the figures (PDF) and the two TikZ diagrams (`fig_pipeline.tex`, `fig_som.tex`); see `Fig/README.md`.
-- `../scripts/label_error_maps.py`: adds hotspot labels and a key to the project's error maps (reads `outputs/`).
+- `../scripts/`: the scripts that label the error maps, redraw figures at print size and build the submission package; see [`../scripts/README.md`](../scripts/README.md).
+- `declarationStatement.docx`: the declarations form submitted with the paper.
+- `Group_5_confirmation_email_Neurocomputing.pdf`: the journal's confirmation that the paper was submitted (7 December 2026).
 
 ## Submission package
 
