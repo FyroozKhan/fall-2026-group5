@@ -103,10 +103,12 @@ def reference_cell(settings: ReanalysisSettings) -> None:
 
 
 def run_train_som(settings: ReanalysisSettings) -> None:
+    """Train the new SOM of every retrained network, after loading the reference map."""
     reference_cell(settings)
     for cell in settings.cells:
         train_cell(settings, cell)
 
 
 def model_path(settings: ReanalysisSettings, cell: str) -> Path:
+    """Path of the saved SOM of one cell."""
     return settings.folder("som_models") / cell

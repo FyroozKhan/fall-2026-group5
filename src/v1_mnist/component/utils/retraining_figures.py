@@ -13,6 +13,7 @@ from src.v1_mnist.component.utils.figures import save_pdf
 def _heat(
     ax: plt.Axes, matrix: np.ndarray, title: str, cmap: str, centre_zero: bool, class_label: str = "digit"
 ) -> None:
+    """Draw one confusion-matrix heatmap on ``ax`` (centred on zero for difference matrices)."""
     limit = float(np.abs(matrix).max()) or 1.0
     image = ax.imshow(matrix, cmap=cmap, vmin=-limit if centre_zero else 0.0, vmax=limit)
     ax.set_title(title, fontsize=10)

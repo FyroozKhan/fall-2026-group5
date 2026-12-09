@@ -47,6 +47,7 @@ class BaselineSettings:
 
     @property
     def results_path(self) -> Path:
+        """Path of the run's results file."""
         return self.output_dir / "results.json"
 
 

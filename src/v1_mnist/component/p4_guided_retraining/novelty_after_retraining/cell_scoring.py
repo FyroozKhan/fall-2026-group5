@@ -83,6 +83,7 @@ def _inputs_for(settings: NoveltySettings, cell: str) -> dict[str, Any]:
 
 
 def _svhn_features(model: torch.nn.Module, settings: NoveltySettings, device: torch.device) -> tuple[np.ndarray, np.ndarray]:
+    """Return the SVHN embeddings and predictions of a retrained network."""
     loader = svhn_test_loader(settings.svhn_file, settings.image_size, settings.batch_size)
     features, _labels, predictions = FeatureExtractor(model, settings.reanalysis.layer).extract(loader, device)
     return features.astype(np.float32), predictions

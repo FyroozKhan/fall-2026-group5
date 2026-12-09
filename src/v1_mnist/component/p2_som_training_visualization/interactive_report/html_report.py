@@ -24,6 +24,7 @@ TEMPLATE_DIR = Path(__file__).resolve().parent / "templates"
 
 
 def _read(path: Path) -> str:
+    """Read a text file as UTF-8."""
     return path.read_text(encoding="utf-8")
 
 

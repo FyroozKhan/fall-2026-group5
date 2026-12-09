@@ -85,6 +85,7 @@ class Step:
                                  # refuses to overwrite); run_all skips the part when it exists
 
     def describe(self) -> str:
+        """Return the step as a readable command line."""
         if self.func is not None:
             return f"(built-in) {self.func.__name__}()"
         rel = self.script.relative_to(REPO_ROOT).as_posix()
@@ -104,6 +105,7 @@ def load(config_path: str | Path) -> SimpleNamespace:
 
 
 def base_parser(description: str, default_config: str) -> argparse.ArgumentParser:
+    """Return an argument parser with the --config and --dry-run options every runner uses."""
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--config", default=default_config,
                         help=f"Config file (default: {default_config}).")

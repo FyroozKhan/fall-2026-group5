@@ -1,3 +1,5 @@
+"""Logger setup used by every step (console and log file)."""
+
 from __future__ import annotations
 
 import logging

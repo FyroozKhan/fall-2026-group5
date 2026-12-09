@@ -20,6 +20,7 @@ CNN_CONFIG = REPO_ROOT / "src/v1_mnist/component/configs/cnn_baseline.yaml"
 
 
 def make_config(tmp_path: Path, run_id: str | None = "lenet5_test") -> SimpleNamespace:
+    """Build a small config for the test."""
     out = tmp_path / "cnn_baseline_training"
     paths = SimpleNamespace(
         output_dir=str(out),
@@ -42,6 +43,7 @@ def test_config_run_id_keeps_existing_checkpoint_name() -> None:
 
 
 def test_file_names_carry_run_id(tmp_path: Path) -> None:
+    """Check that file names carry run ID."""
     paths = cnn_run_paths(make_config(tmp_path, "lenet5_s7_v2"))
     assert paths.checkpoint.name == "lenet5_s7_v2.pth"
     assert paths.test_metrics.name == "lenet5_s7_v2_test_evaluation.json"
@@ -52,17 +54,20 @@ def test_file_names_carry_run_id(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("bad", [None, "", "7lenet", "lenet 5", "lenet5.v2", "../x"])
 def test_missing_or_bad_run_id_is_refused(tmp_path: Path, bad: str | None) -> None:
+    """Check that missing or bad run ID is refused."""
     config = make_config(tmp_path, bad)
     with pytest.raises(ValueError):
         cnn_run_id(config)
 
 
 def test_new_run_id_passes(tmp_path: Path) -> None:
+    """Check that new run ID passes."""
     check_new_training_run(cnn_run_paths(make_config(tmp_path)))
 
 
 @pytest.mark.parametrize("which", ["checkpoint", "test_metrics", "run_record", "train_log"])
 def test_existing_run_output_is_refused(tmp_path: Path, which: str) -> None:
+    """Check that existing run output is refused."""
     paths = cnn_run_paths(make_config(tmp_path))
     target = getattr(paths, which)
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -73,6 +78,7 @@ def test_existing_run_output_is_refused(tmp_path: Path, which: str) -> None:
 
 
 def test_existing_run_figure_is_refused(tmp_path: Path) -> None:
+    """Check that existing run figure is refused."""
     paths = cnn_run_paths(make_config(tmp_path))
     pdf = paths.training_curves.parent / "pdf" / f"{paths.training_curves.name}.pdf"
     pdf.parent.mkdir(parents=True)
@@ -82,6 +88,7 @@ def test_existing_run_figure_is_refused(tmp_path: Path) -> None:
 
 
 def test_embeddings_folder_with_embeddings_is_refused(tmp_path: Path) -> None:
+    """Check that embeddings folder with embeddings is refused."""
     folder = tmp_path / "embeddings"
     check_new_embeddings_dir(folder)            # missing folder: fine
     folder.mkdir()

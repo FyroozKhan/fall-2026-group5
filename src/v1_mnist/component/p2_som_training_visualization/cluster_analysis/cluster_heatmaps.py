@@ -42,6 +42,7 @@ logger = get_logger("v1_mnist.analysis.cluster_analysis.cluster_heatmaps")
 
 
 def main() -> None:
+    """Draw the cluster-analysis heatmaps for the selected SOM (command-line entry point)."""
     parser = argparse.ArgumentParser(description="SOM heatmaps (cluster analysis).")
     parser.add_argument("--config", default=DEFAULT_CONFIG,
                         help="SOM config naming the selected model.")

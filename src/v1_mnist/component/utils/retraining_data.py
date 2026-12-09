@@ -39,6 +39,7 @@ class RetrainingData:
 
 
 def _csv_columns(path: Path, columns: list[str]) -> dict[str, np.ndarray]:
+    """Read the given numeric columns of a CSV file as arrays."""
     with path.open(newline="", encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle))
     return {c: np.array([float(r[c]) for r in rows]) for c in columns}

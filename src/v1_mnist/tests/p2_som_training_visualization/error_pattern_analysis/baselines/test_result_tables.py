@@ -1,3 +1,5 @@
+"""Tests for the result tables and report files of the error-detection baselines."""
+
 from __future__ import annotations
 
 import csv
@@ -11,10 +13,12 @@ from src.v1_mnist.component.p2_som_training_visualization.error_pattern_analysis
 
 
 def _interval(mean: float) -> dict:
+    """Build an interval of +/- 0.01 around the given mean."""
     return {"mean": mean, "lower": mean - 0.01, "upper": mean + 0.01}
 
 
 def _results() -> dict:
+    """Build a saved result file with the structure the table code reads."""
     conc = {"median_ratio": 11.1, "ratio_p2_5": 6.1, "ratio_p97_5": 17.6, "p_value_vs_chance": 0.005, "n_hotspots": 11}
     return {
         "run_id": "error_pattern_baselines_demo_r1", "validation_samples": 10500, "validation_errors": 92,
@@ -33,6 +37,7 @@ def _results() -> dict:
 
 
 def test_table_has_one_row_per_method_and_derives_labels_from_settings() -> None:
+    """Check that table has one row per method and derives labels from settings."""
     table = latex_table(_results())
     assert "SOM 15$\\times$15" in table and "225 clusters" in table and "$k=15$" in table
     assert table.count("\\hline") == 6
@@ -41,6 +46,7 @@ def test_table_has_one_row_per_method_and_derives_labels_from_settings() -> None
 
 
 def test_summary_csv_is_written(tmp_path: Path) -> None:
+    """Check that summary CSV is written."""
     path = tmp_path / "summary.csv"
     write_summary_csv(path, _results())
     rows = list(csv.DictReader(path.open(encoding="utf-8")))
@@ -48,6 +54,7 @@ def test_summary_csv_is_written(tmp_path: Path) -> None:
 
 
 def test_report_outputs_are_written_next_to_the_results(tmp_path: Path) -> None:
+    """Check that report outputs are written next to the results."""
     (tmp_path / "run").mkdir()
     write_report_outputs(_results(), tmp_path / "run")
     table = tmp_path / "run" / "error_pattern_baselines.tex"

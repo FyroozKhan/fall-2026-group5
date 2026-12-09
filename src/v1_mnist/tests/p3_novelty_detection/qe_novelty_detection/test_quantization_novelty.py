@@ -15,6 +15,7 @@ from src.v1_mnist.component.p3_novelty_detection.qe_novelty_detection.quantizati
 
 
 def test_train_only_calibration() -> None:
+    """Check train only calibration."""
     train = np.array([0.0, 1.0, 2.0, 3.0, 4.0])
     val = np.array([0.5, 2.5, 3.8, 3.9, 5.0])
     assert calculate_threshold(train, 95) == pytest.approx(3.8)
@@ -34,11 +35,13 @@ def test_train_only_calibration() -> None:
     ],
 )
 def test_bad_training_values(values: np.ndarray) -> None:
+    """Check bad training values."""
     with pytest.raises(ValueError):
         calculate_threshold(values, 95)
 
 
 def test_error_association() -> None:
+    """Check error association."""
     distances = np.array([1.0, 2.0, 3.0, 4.0])
     correct = np.array([True, False, True, False])
     result = error_association(distances, correct, 2.5)
@@ -48,11 +51,13 @@ def test_error_association() -> None:
 
 
 def test_nonboolean_correctness_rejected() -> None:
+    """Check that nonboolean correctness rejected."""
     with pytest.raises(ValueError):
         error_association(np.array([1.0]), np.array([1]), 0.5)
 
 
 def test_pdf_only_figure(tmp_path: Path) -> None:
+    """Check PDF only figure."""
     from src.v1_mnist.component.p3_novelty_detection.qe_novelty_detection.novelty_figures import (
         save_qe_distribution,
     )

@@ -51,6 +51,7 @@ def _evaluate_arm(
     settings: ExperimentSettings, arm: str, test_x: np.ndarray, test_y: np.ndarray,
     in_hotspot: np.ndarray, device: torch.device,
 ) -> dict[str, Any]:
+    """Evaluate every seed of one arm on the test split and return its mistakes, metrics and confusion matrices."""
     wrong, metrics, matrices = [], [], []
     for seed in settings.seeds:
         record = load_run_record(settings, arm, seed)
@@ -68,6 +69,7 @@ def _evaluate_arm(
 
 
 def _summarize(evaluated: dict[str, Any]) -> dict[str, Any]:
+    """Summarise an arm over its seeds: error rates (overall, hotspot, other) and macro-F1."""
     out: dict[str, Any] = {}
     for key in MASKS:
         rates = np.array([m[key]["error_rate"] for m in evaluated["metrics"]])
@@ -83,6 +85,7 @@ def _summarize(evaluated: dict[str, Any]) -> dict[str, Any]:
 def _compare(
     settings: ExperimentSettings, guided: dict[str, Any], control: dict[str, Any], in_hotspot: np.ndarray
 ) -> dict[str, Any]:
+    """Compare two arms with paired bootstrap intervals overall, on the hotspot images and on the other images."""
     a, b = seed_average_error(guided["wrong"]), seed_average_error(control["wrong"])
     masks = {"overall": np.ones_like(in_hotspot), "hotspot": in_hotspot, "non_hotspot": ~in_hotspot}
     result = {
@@ -151,6 +154,7 @@ def run_final_test(settings: ExperimentSettings, repo_root: Path) -> dict[str, A
 
 
 def _write_tables(settings: ExperimentSettings, results: dict[str, Any]) -> None:
+    """Write the test summary and the paired comparisons to CSV files."""
     settings.tables_dir.mkdir(parents=True, exist_ok=True)
     with (settings.tables_dir / "test_summary.csv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)

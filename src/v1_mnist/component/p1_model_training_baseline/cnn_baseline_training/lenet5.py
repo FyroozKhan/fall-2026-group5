@@ -1,3 +1,5 @@
+"""LeNet-5, the baseline classifier; its fc2 layer gives the 84-dimensional embedding."""
+
 from __future__ import annotations
 
 import torch
@@ -13,6 +15,7 @@ class LeNet5(nn.Module):
     """
 
     def __init__(self, num_classes: int = 10, in_channels: int = 1, image_size: int = 28) -> None:
+        """Build the LeNet-5 layers for the given number of classes, input channels and image size."""
         super(LeNet5, self).__init__()
         side = ((image_size // 2) - 4) // 2   # after conv1 (same size), pool, conv2 (5x5), pool
         if side < 1:
@@ -30,6 +33,7 @@ class LeNet5(nn.Module):
         self.fc3 = nn.Linear(84, num_classes)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """Return the class logits for a batch of images."""
         x = self.pool(F.relu(self.conv1(x)))
         x = self.pool(F.relu(self.conv2(x)))
         x = torch.flatten(x, 1)
@@ -39,4 +43,5 @@ class LeNet5(nn.Module):
         return x
 
     def get_feature_layer_name(self) -> str:
+        """Return the name of the penultimate layer used as the embedding (fc2)."""
         return self.feature_layer_name

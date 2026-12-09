@@ -121,6 +121,7 @@ def run_breakdown(settings: ExperimentSettings) -> dict[str, Any]:
 
 
 def _write_tables(settings: ExperimentSettings, results: dict[str, Any], k: int) -> None:
+    """Write the mistakes-fixed and per-class breakdown tables of the test pass to CSV files."""
     tables = settings.tables_dir
     tables.mkdir(parents=True, exist_ok=True)
     with (tables / "test_errors_fixed.csv").open("w", newline="", encoding="utf-8") as h:

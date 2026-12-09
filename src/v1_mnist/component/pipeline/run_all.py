@@ -201,6 +201,7 @@ STEP_NAMES = [*PHASE2_NAMES, *(s.name for s in PHASE2_STUDY_STEPS), PHASE3_STEP,
 
 
 def main(argv: Sequence[str] | None = None) -> None:
+    """Run the step runners of one dataset in the order of the proposal (command-line entry point)."""
     parser = argparse.ArgumentParser(description="Run the step runners in proposal order.")
     parser.add_argument("--config-dir", default=CONFIG_DIR,
                         help=f"Folder of configs, one per dataset (default: {CONFIG_DIR}).")

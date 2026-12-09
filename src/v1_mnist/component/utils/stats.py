@@ -1,3 +1,5 @@
+"""Statistics helpers: normalized entropy, Wilson intervals, safe mean and median, and Spearman correlation."""
+
 from __future__ import annotations
 
 import math

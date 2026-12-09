@@ -15,6 +15,7 @@ from typing import Any
 
 @dataclass(frozen=True)
 class DatasetInfo:
+    """Dataset and model names and sizes read from the config."""
     name: str                 # dataset.name, e.g. "mnist"
     display_name: str         # dataset.display_name, e.g. "MNIST" (figure titles)
     num_classes: int          # dataset.num_classes, e.g. 10
@@ -32,6 +33,7 @@ class DatasetInfo:
 
 
 def _required(section: Any, section_name: str, key: str) -> Any:
+    """Return ``section.key`` from the config; stop with a clear message if it is missing."""
     value = getattr(section, key, None)
     if value is None:
         raise KeyError(f"The config has no {section_name}.{key} (see configs/base.yaml).")

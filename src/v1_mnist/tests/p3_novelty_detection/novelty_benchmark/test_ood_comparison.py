@@ -42,6 +42,7 @@ def test_fpr_is_not_interpolated() -> None:
 
 
 def test_perfect_separation() -> None:
+    """Check perfect separation."""
     result = evaluate_scores(np.array([0.0, 0.1]), np.array([0.9, 1.0]),
                              bootstrap_repeats=10, seed=42, target_tpr=0.95)
     assert result["auroc"] == 1.0
@@ -50,6 +51,7 @@ def test_perfect_separation() -> None:
 
 
 def test_reproducible_bootstrap() -> None:
+    """Check reproducible bootstrap."""
     normal = np.array([0.1, 0.4, 0.5])
     novel = np.array([0.3, 0.6, 0.8])
     first = evaluate_scores(normal, novel, bootstrap_repeats=25, seed=42, target_tpr=0.95)
@@ -58,11 +60,13 @@ def test_reproducible_bootstrap() -> None:
 
 
 def test_no_ood_rejected() -> None:
+    """Check that no OOD rejected."""
     with pytest.raises(ValueError, match="Both ID and OOD"):
         evaluate_scores(np.array([0.5]), np.array([]), bootstrap_repeats=0, seed=42, target_tpr=0.95)
 
 
 def test_misses_are_ordered() -> None:
+    """Check that misses are ordered."""
     result = analyze_misses(np.array([0.8, 0.2, 0.7]), threshold=0.5,
                             sample_ids=np.array(["a", "b", "c"]), max_examples=20)
     assert result["missed"] == 1
@@ -70,6 +74,7 @@ def test_misses_are_ordered() -> None:
 
 
 def test_never_overwrite_existing_result(tmp_path: Path) -> None:
+    """Check never overwrite existing result."""
     path = tmp_path / "metrics.json"
     save_new_json(path, {"auroc": 0.8})
     with pytest.raises(FileExistsError):

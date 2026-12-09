@@ -20,12 +20,14 @@ def make_map(rng: np.random.Generator, pure: bool) -> tuple[np.ndarray, np.ndarr
 
 
 def test_fast_purity_matches_nnsom_based_purity() -> None:
+    """Check that fast purity matches NNSOM based purity."""
     labels, bmu = make_map(np.random.default_rng(1), pure=False)
     metrics = compute_cluster_metrics(labels, bmu, num_neurons=20, num_classes=3)
     assert np.isclose(weighted_purity_from_labels(labels, bmu, 20, 3), weighted_cluster_purity(metrics))
 
 
 def test_structured_map_beats_the_shuffles() -> None:
+    """Check that structured map beats the shuffles."""
     labels, bmu = make_map(np.random.default_rng(2), pure=True)
     result = purity_label_shuffle(labels, bmu, 20, 3, shuffles=200, seed=7)
     assert result["observed_purity"] == 1.0
@@ -34,12 +36,14 @@ def test_structured_map_beats_the_shuffles() -> None:
 
 
 def test_random_map_does_not_beat_the_shuffles() -> None:
+    """Check that random map does not beat the shuffles."""
     labels, bmu = make_map(np.random.default_rng(3), pure=False)
     result = purity_label_shuffle(labels, bmu, 20, 3, shuffles=200, seed=7)
     assert result["p_value"] > 0.05
 
 
 def test_same_seed_same_result() -> None:
+    """Check same seed same result."""
     labels, bmu = make_map(np.random.default_rng(4), pure=False)
     a = purity_label_shuffle(labels, bmu, 20, 3, shuffles=50, seed=11)
     b = purity_label_shuffle(labels, bmu, 20, 3, shuffles=50, seed=11)

@@ -1,3 +1,5 @@
+"""Load the selected SOM and the embeddings, and write per-sample assignments and tables."""
+
 from __future__ import annotations
 
 import csv

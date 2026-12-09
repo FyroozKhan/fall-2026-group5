@@ -19,6 +19,7 @@ SOM_CONFIGS = ["som.yaml", "som_10x10_robustness.yaml", "som_20x20_robustness.ya
 
 @pytest.mark.parametrize("name", SOM_CONFIGS)
 def test_fixed_settings_unchanged(name: str) -> None:
+    """Check fixed settings unchanged."""
     analysis = load_config(str(CONFIGS / name)).analysis
     assert (analysis.hotspot_fraction, analysis.min_hotspots) == (0.05, 5)
     rob = analysis.robustness

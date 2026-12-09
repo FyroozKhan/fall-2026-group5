@@ -15,12 +15,14 @@ from src.v1_mnist.component.p4_guided_retraining.novelty_after_retraining.scorin
 
 
 def _data(rng: np.random.Generator, n: int, shift: float) -> tuple[np.ndarray, np.ndarray]:
+    """Build toy embeddings in three classes, shifted by the given amount."""
     labels = rng.integers(0, 3, size=n)
     x = rng.normal(size=(n, 4)) + labels[:, None] * 3.0 + shift
     return x, labels
 
 
 def test_relu_logits_matches_relu_then_linear() -> None:
+    """Check that ReLU logits matches ReLU then linear."""
     x = np.array([[-1.0, 2.0], [3.0, -4.0]])
     w = np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]])
     b = np.array([0.5, 0.0, -1.0])
@@ -28,6 +30,7 @@ def test_relu_logits_matches_relu_then_linear() -> None:
 
 
 def test_scores_are_higher_for_novel_images() -> None:
+    """Check that scores are higher for novel images."""
     rng = np.random.default_rng(0)
     train_x, train_y = _data(rng, 600, 0.0)
     normal_x, _ = _data(rng, 200, 0.0)
@@ -43,6 +46,7 @@ def test_scores_are_higher_for_novel_images() -> None:
 
 
 def test_cell_metrics_shape_and_threshold_from_training() -> None:
+    """Check cell metrics shape and threshold from training."""
     rng = np.random.default_rng(1)
     names = (*DETECTORS, DIAGNOSTIC)
     train = {n: rng.normal(size=300) for n in names}
@@ -58,6 +62,7 @@ def test_cell_metrics_shape_and_threshold_from_training() -> None:
 
 
 def test_competitive_uses_the_best_baseline() -> None:
+    """Check that competitive uses the best baseline."""
     scores = {"qe": {"auroc": 0.95}, "msp": {"auroc": 0.97}, "energy": {"auroc": 0.99}, "mahalanobis": {"auroc": 0.8}}
     close = {"msp": {"interval": [-0.03, -0.01]}, "energy": {"interval": [-0.005, 0.01]},
              "mahalanobis": {"interval": [0.1, 0.2]}}

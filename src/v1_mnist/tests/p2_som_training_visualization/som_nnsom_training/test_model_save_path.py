@@ -12,6 +12,7 @@ class TestNNSOMModelSavePath(unittest.TestCase):
     """Ensure NNSOM saves inside the requested model directory."""
 
     def test_trailing_separator_saves_model_inside_directory(self) -> None:
+        """Check that trailing separator saves model inside directory."""
         with tempfile.TemporaryDirectory() as tmpdir:
             models_dir = Path(tmpdir) / "som_models"
             models_dir.mkdir(parents=True, exist_ok=True)

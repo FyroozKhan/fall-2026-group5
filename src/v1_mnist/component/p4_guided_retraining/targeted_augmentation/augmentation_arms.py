@@ -60,6 +60,7 @@ def make_augmentation_builder(settings: ExperimentSettings) -> BuildArm:
     schedules = schedules_from_options(settings.options)
 
     def build(arm: ArmSpec, data: RetrainingData, seed: int) -> ArmPlan:
+        """Return the training plan of one arm (normal training or targeted augmentation) for one seed."""
         if arm.kind == "standard":
             return standard_plan(data)
         if arm.kind != "augmentation":
@@ -79,6 +80,7 @@ def make_augmentation_builder(settings: ExperimentSettings) -> BuildArm:
             schedule = schedules[arm.schedule]
 
             def epoch_indices(epoch: int) -> np.ndarray:
+                """Return the training rows of one epoch when the augmented copies are brought in gradually."""
                 unlocked = int(round(hard_fraction(schedule, epoch) * pool_size))
                 added = [originals + c * pool_size + np.arange(unlocked) for c in range(copies)]
                 return np.concatenate([np.arange(originals), *added])
@@ -86,6 +88,7 @@ def make_augmentation_builder(settings: ExperimentSettings) -> BuildArm:
             every_row = np.arange(len(train_y))
 
             def epoch_indices(_epoch: int) -> np.ndarray:
+                """Return every training row, including all augmented copies, for each epoch."""
                 return every_row
         epochs = settings.train.epochs
         return ArmPlan(

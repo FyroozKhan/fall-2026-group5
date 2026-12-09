@@ -59,6 +59,7 @@ PARTS = ("train", "normal", "novel")
 
 def _embed(model: torch.nn.Module, images: np.ndarray, layer: str, batch_size: int,
            device: torch.device) -> tuple[np.ndarray, np.ndarray]:
+    """Return the embeddings and predictions of ``model`` for a set of images."""
     data = TensorDataset(network_input(images), torch.zeros(len(images), dtype=torch.long))
     loader = DataLoader(data, batch_size=batch_size, shuffle=False)
     features, _labels, predictions = FeatureExtractor(model, layer).extract(loader, device)
@@ -72,6 +73,7 @@ def _assign(som: Any, x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 
 def _train_network(settings: HeldOutSettings, cs: ClassSplit, device: torch.device) -> tuple[Any, dict[str, Any]]:
+    """Train a new LeNet-5 on the known classes of one split and return it with its training record."""
     rows = np.arange(len(cs.train_y))
     result = train_cnn(cs.train_x, cs.train_y, cs.normal_x, cs.normal_y, None, lambda _epoch: rows,
                        settings.train, settings.training_seed, device)
@@ -82,6 +84,7 @@ def _train_network(settings: HeldOutSettings, cs: ClassSplit, device: torch.devi
 
 
 def _train_map(settings: HeldOutSettings, train_x: np.ndarray) -> Any:
+    """Train a new SOM on the known-class training embeddings of one split."""
     scaler = MinMaxScaler(feature_range=(-1.0, 1.0)).fit(train_x)   # training embeddings only
     r = settings.som
     som, _history = train_som_with_history(

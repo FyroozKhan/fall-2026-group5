@@ -47,6 +47,7 @@ class SplitImages:
 
 
 def _read_bytes(folder: Path, name: str) -> bytes:
+    """Read a dataset file, plain or gzip-compressed."""
     plain, packed = folder / name, folder / f"{name}.gz"
     if plain.is_file():
         return plain.read_bytes()
@@ -90,6 +91,7 @@ def load_combined_images(
 def _split_from_ids(
     split: str, embeddings_dir: Path, images: np.ndarray, labels: np.ndarray
 ) -> SplitImages:
+    """Rebuild one split's images from its saved sample IDs, checking them against the saved labels."""
     ids = np.load(Path(embeddings_dir) / f"{split}_sample_ids.npy").astype(np.int64)
     saved_labels = np.load(Path(embeddings_dir) / f"{split}_labels.npy").astype(np.int64)
     if len(np.unique(ids)) != len(ids) or ids.min() < 0 or ids.max() >= len(labels):

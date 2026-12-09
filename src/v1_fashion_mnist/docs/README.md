@@ -35,7 +35,7 @@ as MNIST's. Every change is listed in `DEVIATIONS.md`.
 - Settings: `src/v1_fashion_mnist/component/configs/` (`base.yaml` sends every result to `outputs/v1_fashion_mnist/`).
 - Runner: `src/v1_fashion_mnist/component/pipeline/run_all.py`. Step code: shared, in `src/v1_mnist/component/`.
 - Results: `outputs/v1_fashion_mnist/<phase>/<step>/`, the same step folders as `outputs/v1_mnist/`; large files in DVC (S3), small `.json`/`.csv` in git.
-- Report: the final report for both datasets, `reports/Latex_report/v1_mnist_fashion_mnist_report/`.
+- Report: the final report for both datasets, `reports/Latex_report/Final_Report/`.
 
 ## Files that are never edited
 

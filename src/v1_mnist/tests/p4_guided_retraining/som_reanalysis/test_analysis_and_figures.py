@@ -25,6 +25,7 @@ N, SIDE, CLASSES = 300, 4, 3
 
 
 def build(tmp_path: Path) -> Any:
+    """Write a small saved Phase 1 result and SOM, and return settings that use them."""
     rng = np.random.default_rng(0)
     emb = tmp_path / "phase1"
     emb.mkdir()
@@ -35,6 +36,7 @@ def build(tmp_path: Path) -> Any:
     dist = np.sqrt(((pos[:, :, None] - pos[:, None, :]) ** 2).sum(axis=0))
 
     def settings_folder(kind: str) -> Path:
+        """Return the folder of the given run part."""
         return tmp_path / "run" / kind
 
     cells = ["baseline", *[cell_name(a, s) for a in ARMS for s in SEEDS]]
@@ -63,6 +65,7 @@ def build(tmp_path: Path) -> Any:
 
 
 def test_analysis_writes_tables_and_figures_are_pdf(tmp_path: Path) -> None:
+    """Check that analysis writes tables and figures are PDF."""
     settings = build(tmp_path)
     results = run_analysis(settings)
     tables = settings.folder("tables")
@@ -80,6 +83,7 @@ def test_analysis_writes_tables_and_figures_are_pdf(tmp_path: Path) -> None:
 
 
 def test_the_analysis_never_overwrites_its_tables(tmp_path: Path) -> None:
+    """Check the analysis never overwrites its tables."""
     import pytest
 
     (tmp_path / "tables").mkdir()

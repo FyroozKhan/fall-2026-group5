@@ -142,6 +142,7 @@ def analyze_split(
     output_dir: Path,
     input_hashes: dict[str, str],
 ) -> dict:
+    """Compute and save the cluster measures of one split (purity, entropy, class-neuron counts) and return its summary."""
     logger.info("Analyzing %s...", split)
 
     arrays = load_split(split, embeddings_dir=settings.embeddings_dir, feature_dim=settings.feature_dim)
@@ -249,6 +250,7 @@ def analyze_split(
 
 
 def main() -> None:
+    """Run the cluster analysis of the selected SOM on the training and validation splits (command-line entry point)."""
     parser = argparse.ArgumentParser(description="SOM cluster analysis.")
     parser.add_argument("--config", default=DEFAULT_CONFIG,
                         help="SOM config naming the grid and selected model.")

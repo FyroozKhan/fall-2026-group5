@@ -21,14 +21,18 @@ from src.v1_mnist.component.utils.heatmaps import (
 
 class TestHeatmapFigure(unittest.TestCase):
 
+    """Tests for heatmap figure."""
     def setUp(self) -> None:
+        """Create a temporary folder for the test."""
         self.temp_dir = tempfile.TemporaryDirectory()
         self.root = Path(self.temp_dir.name)
 
     def tearDown(self) -> None:
+        """Delete the temporary folder."""
         self.temp_dir.cleanup()
 
     def test_save_heatmap_creates_pdf_only(self) -> None:
+        """Check save heatmap creates PDF only."""
         coords = np.array([[0.0, 1.0, 0.0, 1.0], [0.0, 0.0, 1.0, 1.0]])
         vals = np.array([1.0, 2.0, 3.0, 4.0])
         matrix = matrix_from_neuron_values(coords, vals)
@@ -53,6 +57,7 @@ if __name__ == "__main__":
 
 
 def test_class_map_works_for_more_than_ten_classes(tmp_path: Path) -> None:
+    """Check that class map works for more than ten classes."""
     import numpy as np
     from src.v1_mnist.component.utils.heatmaps import class_colormap_name, matrix_from_neuron_values, save_heatmap
 
@@ -65,6 +70,7 @@ def test_class_map_works_for_more_than_ten_classes(tmp_path: Path) -> None:
 
 
 def test_class_map_needs_the_class_count(tmp_path: Path) -> None:
+    """Check that class map needs the class count."""
     import numpy as np
     import pytest
     from src.v1_mnist.component.utils.heatmaps import matrix_from_neuron_values, save_heatmap

@@ -28,6 +28,7 @@ IMAGES = [
 
 
 def make_assignments() -> co.Assignments:
+    """Build the toy labels, predictions and SOM cells used by these tests."""
     return co.Assignments(
         labels=np.array([i[0] for i in IMAGES]),
         predictions=np.array([i[1] for i in IMAGES]),
@@ -36,21 +37,26 @@ def make_assignments() -> co.Assignments:
 
 
 def info() -> DatasetInfo:
+    """Return the dataset description of the toy dataset."""
     return DatasetInfo("toy", "Toy", NUM_CLASSES, "class", "Net", "fc", 4)
 
 
 class TestPairs(unittest.TestCase):
 
+    """Tests for ranking the most frequent confusion pairs."""
     def test_pairs_are_ranked_by_errors_then_by_class(self) -> None:
+        """Check that pairs are ranked by errors then by class."""
         a = make_assignments()
         pairs = co.top_confusion_pairs(a.labels, a.predictions, 4)
         self.assertEqual(pairs, [(0, 1, 3), (1, 0, 2), (2, 0, 1), (2, 1, 1)])
 
     def test_number_of_pairs_is_limited_by_the_request(self) -> None:
+        """Check that number of pairs is limited by the request."""
         a = make_assignments()
         self.assertEqual(len(co.top_confusion_pairs(a.labels, a.predictions, 2)), 2)
 
     def test_neuron_counts_add_up_to_the_errors_of_the_pair(self) -> None:
+        """Check neuron counts add up to the errors of the pair."""
         a = make_assignments()
         for true_class, predicted, errors in co.top_confusion_pairs(a.labels, a.predictions, 10):
             counts = co.pair_neuron_counts(a, true_class, predicted, NUM_NEURONS)
@@ -58,10 +64,12 @@ class TestPairs(unittest.TestCase):
             self.assertEqual(int(counts.sum()), errors)
 
     def test_counts_land_on_the_right_neurons(self) -> None:
+        """Check that counts land on the right neurons."""
         counts = co.pair_neuron_counts(make_assignments(), 0, 1, NUM_NEURONS)
         self.assertEqual(counts.tolist(), [0, 2, 1, 0, 0, 0, 0, 0, 0])
 
     def test_table_rows_add_up_to_the_errors(self) -> None:
+        """Check table rows add up to the errors."""
         a = make_assignments()
         pairs = co.top_confusion_pairs(a.labels, a.predictions, 2)
         counts = [co.pair_neuron_counts(a, t, p, NUM_NEURONS) for t, p, _ in pairs]
@@ -74,7 +82,9 @@ class TestPairs(unittest.TestCase):
 
 class TestChecks(unittest.TestCase):
 
+    """Tests for the checks of the hit counts against the cluster table."""
     def test_hit_counts_must_match_the_cluster_table(self) -> None:
+        """Check that hit counts must match the cluster table."""
         a = make_assignments()
         support = np.bincount(a.neurons, minlength=NUM_NEURONS)
         co.check_against_table(a, support)
@@ -84,13 +94,15 @@ class TestChecks(unittest.TestCase):
             co.check_against_table(a, wrong)
 
     def test_neuron_outside_the_map_is_refused(self) -> None:
+        """Check that neuron outside the map is refused."""
         a = make_assignments()
         with self.assertRaises(RuntimeError):
             co.check_against_table(a, np.ones(4))
 
     def test_config_without_the_section_is_refused(self) -> None:
+        """Check that config without the section is refused."""
         class Empty:
-            pass
+            """An object without the expected attributes."""
 
         with self.assertRaises(KeyError):
             co.overlay_settings(Empty())
@@ -98,7 +110,9 @@ class TestChecks(unittest.TestCase):
 
 class TestFigureAndRun(unittest.TestCase):
 
+    """Tests for the confusion-overlay figure and the full run."""
     def test_figure_is_saved_as_pdf_only(self) -> None:
+        """Check that figure is saved as PDF only."""
         a = make_assignments()
         pairs = co.top_confusion_pairs(a.labels, a.predictions, 3)
         counts = [co.pair_neuron_counts(a, t, p, NUM_NEURONS) for t, p, _ in pairs]
@@ -113,6 +127,7 @@ class TestFigureAndRun(unittest.TestCase):
             self.assertEqual([p.suffix for p in saved.parent.parent.rglob("*") if p.is_file()], [".pdf"])
 
     def test_run_writes_files_and_never_overwrites(self) -> None:
+        """Check that run writes files and never overwrites."""
         a = make_assignments()
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

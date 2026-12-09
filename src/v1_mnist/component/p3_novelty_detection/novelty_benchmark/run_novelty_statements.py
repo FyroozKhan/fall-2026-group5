@@ -233,6 +233,7 @@ def run(config_path: Path) -> dict[str, Any]:
 
 
 def main() -> None:
+    """Judge the pre-registered novelty statements for the config's dataset (command-line entry point)."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--config", type=Path, required=True)
     args = parser.parse_args()

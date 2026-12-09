@@ -35,6 +35,7 @@ class ClusterMetrics:
 
 
 def _check_inputs(labels: np.ndarray, bmu: np.ndarray, num_neurons: int, num_classes: int) -> None:
+    """Check that labels and BMUs are one-dimensional, of equal length and within range."""
     if labels.ndim != 1 or bmu.ndim != 1:
         raise ValueError("labels and bmu must be one-dimensional.")
 

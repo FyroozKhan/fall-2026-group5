@@ -38,6 +38,7 @@ STAGES = ("tune", "choose", "boot", "analyze", "figure")
 
 
 def main(argv: list[str] | None = None) -> None:
+    """Run one stage of the pre-registered grid comparison (command-line entry point)."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--config", default=DEFAULT_CONFIG)
     parser.add_argument("--stage", choices=(*STAGES, "all", "verify_saved", "verify_retrain"), required=True)

@@ -1,3 +1,5 @@
+"""Download the dataset named in the config and make the stratified 70/15/15 split."""
+
 from __future__ import annotations
 
 import argparse
@@ -131,6 +133,7 @@ def prepare_data(
 
 
 def main() -> None:
+    """Prepare the dataset named in the config: download, split and save (command-line entry point)."""
     parser = argparse.ArgumentParser(description="Prepare the dataset named in the config")
     parser.add_argument(
         "--config",

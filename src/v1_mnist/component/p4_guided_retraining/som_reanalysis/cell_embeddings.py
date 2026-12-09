@@ -36,6 +36,7 @@ log = logging.getLogger("v1_mnist.som_reanalysis")
 
 def _extract(model: torch.nn.Module, split: SplitImages, settings: ReanalysisSettings,
              device: torch.device) -> tuple[np.ndarray, np.ndarray]:
+    """Return the embeddings and predictions of a retrained network for one split."""
     data = TensorDataset(network_input(split.images), torch.as_tensor(split.labels))
     loader = DataLoader(data, batch_size=settings.batch_size, shuffle=False)
     features, _labels, predictions = FeatureExtractor(model, settings.layer).extract(loader, device)

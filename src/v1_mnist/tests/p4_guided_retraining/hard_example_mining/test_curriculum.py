@@ -24,6 +24,7 @@ PROPOSAL = Schedule(initial_fraction=0.10, step_fraction=0.10, step_epochs=5)
 
 
 def test_schedule_starts_at_ten_percent_and_adds_ten_percent_every_five_epochs() -> None:
+    """Check that schedule starts at ten percent and adds ten percent every five epochs."""
     shares = [hard_fraction(PROPOSAL, e) for e in range(20)]
     assert shares[0] == shares[4] == pytest.approx(0.10)
     assert shares[5] == pytest.approx(0.20)
@@ -32,10 +33,12 @@ def test_schedule_starts_at_ten_percent_and_adds_ten_percent_every_five_epochs()
 
 
 def test_share_never_exceeds_one() -> None:
+    """Check share never exceeds one."""
     assert hard_fraction(Schedule(0.5, 0.5, 1), 10) == 1.0
 
 
 def test_bad_schedule_is_refused() -> None:
+    """Check that bad schedule is refused."""
     with pytest.raises(ValueError):
         Schedule(0.0, 0.1, 5)
     with pytest.raises(ValueError):
@@ -43,6 +46,7 @@ def test_bad_schedule_is_refused() -> None:
 
 
 def test_easy_images_are_always_in_and_hard_ones_grow() -> None:
+    """Check that easy images are always in and hard ones grow."""
     easy = np.arange(100)
     ordered_pool = np.arange(100, 200)
     indices = curriculum_epoch_indices(easy, ordered_pool, PROPOSAL)
@@ -53,6 +57,7 @@ def test_easy_images_are_always_in_and_hard_ones_grow() -> None:
 
 
 def test_som_pool_goes_from_fewer_rules_and_closer_to_farther() -> None:
+    """Check that SOM pool goes from fewer rules and closer to farther."""
     rows = np.array([0, 1, 2, 3])
     order = unlock_order("som", rows, rules_satisfied=np.array([2, 1, 1, 3]),
                          bmu_distance=np.array([0.1, 0.9, 0.2, 0.0]), confidence=np.zeros(4),
@@ -61,6 +66,7 @@ def test_som_pool_goes_from_fewer_rules_and_closer_to_farther() -> None:
 
 
 def test_msp_pool_goes_from_most_to_least_confident() -> None:
+    """Check that MSP pool goes from most to least confident."""
     rows = np.array([0, 1, 2])
     order = unlock_order("msp", rows, np.zeros(3, int), np.zeros(3), np.array([0.6, 0.9, 0.7]),
                          np.arange(3), seed=0)
@@ -68,6 +74,7 @@ def test_msp_pool_goes_from_most_to_least_confident() -> None:
 
 
 def test_random_order_depends_on_the_seed_only() -> None:
+    """Check that random order depends on the seed only."""
     rows = np.arange(50)
     args = (rows, np.zeros(50, int), np.zeros(50), np.zeros(50), np.arange(50))
     assert np.array_equal(unlock_order("random", *args, seed=1), unlock_order("random", *args, seed=1))
@@ -80,10 +87,12 @@ class _Settings:
     options = {"schedules": {"proposal": {"initial_fraction": 0.1, "step_fraction": 0.1, "step_epochs": 5}}}
 
     class train:
+        """Training settings used by the test."""
         epochs = 20
 
 
 def test_curriculum_arms_use_equal_sized_pools_and_the_same_schedule() -> None:
+    """Check that curriculum arms use equal sized pools and the same schedule."""
     data = make_data()
     build = make_curriculum_builder(_Settings())  # type: ignore[arg-type]
     plans = {
@@ -97,12 +106,14 @@ def test_curriculum_arms_use_equal_sized_pools_and_the_same_schedule() -> None:
 
 
 def test_standard_arm_uses_every_image_every_epoch() -> None:
+    """Check that standard arm uses every image every epoch."""
     data = make_data()
     plan = make_curriculum_builder(_Settings())(ArmSpec("standard", "standard"), data, seed=1)  # type: ignore[arg-type]
     assert len(plan.epoch_indices(0)) == len(plan.epoch_indices(19)) == 120
 
 
 def test_random_pool_has_the_digit_mix_of_the_som_pool() -> None:
+    """Check that random pool has the digit mix of the SOM pool."""
     data = make_data()
     pool = resolve_pool("random", data.som_pool, data.msp_pool, data.train_in_hotspot, data.train.labels, seed=7)
     assert np.bincount(data.train.labels[pool]).tolist() == np.bincount(data.train.labels[data.som_pool]).tolist()

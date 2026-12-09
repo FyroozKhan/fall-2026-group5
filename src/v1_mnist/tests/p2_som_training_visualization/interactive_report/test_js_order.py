@@ -16,11 +16,13 @@ JS_DIR = TEMPLATE_DIR / "js"
 
 
 def test_every_js_file_is_listed_once() -> None:
+    """Check that every js file is listed once."""
     assert len(set(JS_PARTS)) == len(JS_PARTS)
     assert set(JS_PARTS) == {p.name for p in JS_DIR.glob("*.js")}
 
 
 def test_readme_lists_the_same_order() -> None:
+    """Check README lists the same order."""
     readme = (JS_DIR / "README.md").read_text(encoding="utf-8")
     rows = re.findall(r"^\|\s*(\d+)\s*\|\s*`([^`]+\.js)`", readme, flags=re.M)
     assert [int(n) for n, _ in rows] == list(range(1, len(rows) + 1))
@@ -28,6 +30,7 @@ def test_readme_lists_the_same_order() -> None:
 
 
 def test_script_joins_the_files_in_that_order() -> None:
+    """Check script joins the files in that order."""
     script = load_script()
     starts = [script.index(f"// {name} - ") for name in JS_PARTS]
     assert starts == sorted(starts)

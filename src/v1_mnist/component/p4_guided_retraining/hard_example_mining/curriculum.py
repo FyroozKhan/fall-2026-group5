@@ -25,6 +25,7 @@ class Schedule:
     step_epochs: int
 
     def __post_init__(self) -> None:
+        """Check that the schedule's fractions and step length are valid."""
         if not 0 < self.initial_fraction <= 1 or self.step_fraction < 0 or self.step_epochs < 1:
             raise ValueError("Schedule needs 0 < initial_fraction <= 1, step_fraction >= 0, step_epochs >= 1.")
 
@@ -66,6 +67,7 @@ def curriculum_epoch_indices(
     """The function the trainer calls: rows (easy + unlocked hard) used in each epoch."""
 
     def indices(epoch: int) -> np.ndarray:
+        """Return the training rows of one epoch: every easy image plus the unlocked part of the ordered pool."""
         unlocked = int(round(hard_fraction(schedule, epoch) * len(ordered_pool)))
         return np.concatenate([easy_rows, ordered_pool[:unlocked]])
 

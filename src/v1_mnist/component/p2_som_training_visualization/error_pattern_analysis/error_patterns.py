@@ -169,6 +169,7 @@ def write_metadata(folder: Path, input_hashes: dict[str, str]) -> None:
 
 
 def main() -> None:
+    """Run the error-pattern analysis of the selected SOM on the validation split (command-line entry point)."""
     parser = argparse.ArgumentParser(description="SOM error pattern analysis.")
     parser.add_argument("--config", default=DEFAULT_CONFIG,
                         help="SOM config naming the grid and selected model.")

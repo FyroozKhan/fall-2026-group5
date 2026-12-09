@@ -108,6 +108,7 @@ def run(config_path: Path) -> Path:
     ])
 
     def extract(transform: Any) -> np.ndarray:
+        """Return the SVHN embeddings computed with the given image transform."""
         loader = svhn_test_loader(svhn_file, size, int(config.batch_size), transform=transform)
         with torch.no_grad():
             extracted = FeatureExtractor(model, "fc2").extract(

@@ -42,6 +42,7 @@ class TrainInputs:
 
 
 def _read_rows(path: Path) -> list[dict[str, str]]:
+    """Read a Phase 2 CSV table into a list of rows; stop if the file is missing."""
     if not path.is_file():
         raise FileNotFoundError(f"Missing Phase 2 file: {path}. Run the Phase 2 steps first.")
     with path.open(newline="", encoding="utf-8") as handle:

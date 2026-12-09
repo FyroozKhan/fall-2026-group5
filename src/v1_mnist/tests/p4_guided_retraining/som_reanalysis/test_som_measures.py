@@ -24,11 +24,13 @@ from src.v1_mnist.component.p4_guided_retraining.som_reanalysis.som_measures imp
 
 
 def line_dist(n: int) -> np.ndarray:
+    """Return the distance matrix of cells placed on a line."""
     idx = np.arange(n)
     return np.abs(idx[:, None] - idx[None, :]).astype(float)
 
 
 def test_purity_counts_majority_images() -> None:
+    """Check purity counts majority images."""
     bmu = np.array([0, 0, 0, 1, 1])
     labels = np.array([1, 1, 2, 3, 3])
     counts = neuron_majority(bmu, labels, 3, 4)
@@ -39,6 +41,7 @@ def test_purity_counts_majority_images() -> None:
 
 def test_scatter_index_counts_separate_groups() -> None:
     # neurons 0,1 class 0 (neighbours); neuron 3 class 0 (far); neuron 2 class 1
+    """Check scatter index counts separate groups."""
     counts = np.zeros((4, 2), dtype=int)
     counts[[0, 1, 3], 0] = 5
     counts[2, 1] = 5
@@ -46,6 +49,7 @@ def test_scatter_index_counts_separate_groups() -> None:
 
 
 def test_scatter_index_is_one_for_compact_classes() -> None:
+    """Check that scatter index is one for compact classes."""
     counts = np.zeros((4, 2), dtype=int)
     counts[[0, 1], 0] = 3
     counts[[2, 3], 1] = 3
@@ -53,6 +57,7 @@ def test_scatter_index_is_one_for_compact_classes() -> None:
 
 
 def test_hotspot_measures_pick_the_worst_neuron() -> None:
+    """Check hotspot measures pick the worst neuron."""
     bmu = np.repeat(np.arange(5), 20)
     err = np.zeros(100)
     err[:10] = 1          # neuron 0 has 10 of 20 wrong
@@ -65,6 +70,7 @@ def test_hotspot_measures_pick_the_worst_neuron() -> None:
 
 
 def test_cka_is_one_for_scaled_rotated_copy_and_low_for_noise() -> None:
+    """Check that cka is one for scaled rotated copy and low for noise."""
     rng = np.random.default_rng(0)
     x = rng.normal(size=(200, 6))
     q, _ = np.linalg.qr(rng.normal(size=(6, 6)))
@@ -75,6 +81,7 @@ def test_cka_is_one_for_scaled_rotated_copy_and_low_for_noise() -> None:
 
 
 def test_paired_summary_uses_t_interval_and_direction() -> None:
+    """Check that paired summary uses t interval and direction."""
     a = np.array([0.10, 0.12, 0.11, 0.13, 0.12])
     b = a + 0.05
     s = paired_summary(a, b, 0.95)
@@ -85,11 +92,13 @@ def test_paired_summary_uses_t_interval_and_direction() -> None:
 
 
 def test_noisy_difference_is_not_decided() -> None:
+    """Check that noisy difference is not decided."""
     s = paired_summary(np.array([0.1, 0.3, 0.2, 0.4, 0.0]), np.array([0.2, 0.2, 0.2, 0.2, 0.2]), 0.95)
     assert s["excludes_zero"] is False and decide("hotspot_error_rate", s) is False
 
 
 def test_statements_follow_the_protocol_rules() -> None:
+    """Check that statements follow the protocol rules."""
     good = {"weighted_purity": paired_summary(np.array([0.9, 0.91, 0.92, 0.9, 0.93]), np.full(5, 0.8), 0.95),
             "hotspot_error_rate": paired_summary(np.full(5, 0.1) + np.arange(5) * 0.001, np.full(5, 0.3), 0.95),
             "topographic_error_pct": paired_summary(np.array([1.0, 1.1, 0.9, 1.0, 1.2]), np.full(5, 1.0), 0.95)}

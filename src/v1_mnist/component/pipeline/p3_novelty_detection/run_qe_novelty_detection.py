@@ -51,6 +51,7 @@ STEPS = [
 
 
 def main() -> None:
+    """Run the QE novelty detection steps (command-line entry point)."""
     run_phase3("QE novelty detection", "QE novelty detection and external OOD evaluation.", STEPS)
 
 

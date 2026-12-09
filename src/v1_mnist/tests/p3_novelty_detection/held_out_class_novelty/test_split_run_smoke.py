@@ -38,6 +38,7 @@ def _digits(per_class: int, start_id: int, seed: int) -> SplitImages:
 
 def test_one_split_writes_its_records_last(tmp_path: Path) -> None:
     # NNSOM's initialisation needs more training images than embedding dimensions (84).
+    """Check that one split writes its records last."""
     base = load_held_out_settings(CONFIG, CODE_ROOT)
     settings = dataclasses.replace(
         base, output_dir=tmp_path / "run", device="cpu", batch_size=64,

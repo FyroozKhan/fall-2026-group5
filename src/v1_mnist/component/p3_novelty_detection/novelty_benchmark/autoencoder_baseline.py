@@ -11,6 +11,7 @@ class FeatureAutoencoder(nn.Module):
     """Reconstruct CNN embeddings using a small bottleneck network."""
 
     def __init__(self, input_dim: int, hidden_dim: int, latent_dim: int) -> None:
+        """Build a fully connected autoencoder: input -> hidden -> latent -> hidden -> input."""
         super().__init__()
         self.network = nn.Sequential(
             nn.Linear(input_dim, hidden_dim),
@@ -23,6 +24,7 @@ class FeatureAutoencoder(nn.Module):
         )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """Return the reconstruction of a batch of embeddings."""
         return self.network(x)
 
 

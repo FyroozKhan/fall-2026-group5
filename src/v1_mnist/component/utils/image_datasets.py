@@ -77,6 +77,7 @@ def dataset_spec(config: Any) -> DatasetSpec:
 
 
 def _as_numpy(values: Any) -> np.ndarray:
+    """Convert a tensor or array-like to a NumPy array."""
     return values.numpy() if hasattr(values, "numpy") else np.asarray(values)
 
 

@@ -53,6 +53,7 @@ def grid_table_ready(config: SimpleNamespace, run_id: str, will_train: bool) -> 
 
 
 def main() -> None:
+    """Train the SOM and draw its figures, or only redraw them (command-line entry point)."""
     parser = base_parser("SOM training and visualization: train the SOM and draw its figures.", SOM_CONFIG)
     parser.add_argument("--run-id", default=None,
                         help="SOM run ID (default: visualization.selected_model in the config).")

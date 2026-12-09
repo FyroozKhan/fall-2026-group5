@@ -18,6 +18,7 @@ from src.v1_mnist.component.p2_som_training_visualization.som_nnsom_training.lay
 
 
 def test_both_layers_match_the_phase1_extractor() -> None:
+    """Check both layers match the phase1 extractor."""
     torch.manual_seed(0)
     model = LeNet5().eval()
     images = torch.rand(12, 1, 28, 28)
@@ -32,6 +33,7 @@ def test_both_layers_match_the_phase1_extractor() -> None:
 
 
 def test_reference_check_stops_on_a_difference() -> None:
+    """Check that reference check stops on a difference."""
     x = np.zeros((4, 84), dtype=np.float32)
     p = np.arange(4)
     assert check_reference(x, p, x, p, 1e-4, "val") == 0.0

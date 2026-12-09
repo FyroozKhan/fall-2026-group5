@@ -9,6 +9,7 @@ from src.v1_mnist.component.utils.retraining_cli import STAGES
 
 
 def test_errors_fixed_counts_both_directions() -> None:
+    """Check errors fixed counts both directions."""
     base = np.array([True, True, False, False, True])
     arm = np.array([False, True, True, False, False])
     everything = np.ones(5, dtype=bool)
@@ -19,6 +20,7 @@ def test_errors_fixed_counts_both_directions() -> None:
 
 
 def test_errors_fixed_respects_the_mask() -> None:
+    """Check that errors fixed respects the mask."""
     base = np.array([True, True, False, False])
     arm = np.array([False, False, True, False])
     first_two = np.array([True, True, False, False])
@@ -27,10 +29,12 @@ def test_errors_fixed_respects_the_mask() -> None:
 
 
 def test_per_class_error() -> None:
+    """Check per class error."""
     labels = np.array([0, 0, 1, 1, 1, 2])
     wrong = np.array([True, False, False, False, True, False])
     assert np.allclose(per_class_error(wrong, labels, 3), [0.5, 1 / 3, 0.0])
 
 
 def test_breakdown_is_a_stage_after_the_test_pass() -> None:
+    """Check that breakdown is a stage after the test pass."""
     assert STAGES.index("breakdown") == STAGES.index("final_test") + 1

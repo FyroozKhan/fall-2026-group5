@@ -17,6 +17,7 @@ OPEN_MARKER = "[TBD]"
 
 
 def _sha256(path: Path) -> str:
+    """Return the SHA-256 of a file."""
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 

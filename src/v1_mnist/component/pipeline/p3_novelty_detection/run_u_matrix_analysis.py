@@ -51,6 +51,7 @@ STEPS = [
 
 
 def main() -> None:
+    """Run the U-matrix analysis steps (command-line entry point)."""
     run_phase3("U-Matrix analysis", "U-Matrix analysis of the frozen SOM as a novelty signal.", STEPS)
 
 

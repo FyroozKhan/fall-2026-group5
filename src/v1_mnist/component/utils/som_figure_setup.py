@@ -33,6 +33,7 @@ from matplotlib import colormaps
 # which is unavailable in newer Matplotlib versions.
 if not hasattr(mpl_cm, "get_cmap"):
     def _compat_get_cmap(name: Any = None, lut: Optional[int] = None) -> Any:
+        """Return a colormap by name, resampled to ``lut`` colours (for NNSOM's older matplotlib calls)."""
         cmap = colormaps.get_cmap(name)
         if lut is not None:
             cmap = cmap.resampled(lut)
@@ -68,6 +69,7 @@ def add_common_args(parser: argparse.ArgumentParser) -> None:
 
 
 def resolve_path(p: str | Path, repo_root: Path) -> Path:
+    """Resolve ``p`` against ``repo_root`` unless it is already absolute."""
     path = Path(p)
     return path if path.is_absolute() else (repo_root / path).resolve()
 
@@ -162,6 +164,7 @@ def load_model_and_grid(
 
 @dataclass
 class FigureInputs:
+    """The trained SOM, its metrics and the data needed to draw its figures."""
     som: Any
     model_metrics: dict
     data: Any

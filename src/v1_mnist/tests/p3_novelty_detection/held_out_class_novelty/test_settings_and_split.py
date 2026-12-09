@@ -26,6 +26,7 @@ PROTOCOL_SPLITS = ((0, 1, 5, 6), (2, 3, 5, 8), (1, 5, 6, 7), (2, 5, 6, 8), (0, 4
 
 
 def test_config_matches_the_protocol() -> None:
+    """Check that config matches the protocol."""
     settings = load_held_out_settings(CONFIG, CODE_ROOT)
     assert settings.unknown_digits == PROTOCOL_SPLITS
     assert settings.train.num_classes == 6 and settings.num_classes == 10
@@ -37,10 +38,12 @@ def test_config_matches_the_protocol() -> None:
 
 
 def test_the_drawing_rule_reproduces_the_splits() -> None:
+    """Check that the drawing rule reproduces the splits."""
     assert draw_splits(2026, 10, 4, 5) == PROTOCOL_SPLITS
 
 
 def test_a_changed_split_is_refused(tmp_path: Path) -> None:
+    """Check that a changed split is refused."""
     raw = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
     raw["splits"]["unknown_digits"][0] = [0, 1, 2, 3]
     edited = tmp_path / "held_out_class_novelty.yaml"
@@ -50,6 +53,7 @@ def test_a_changed_split_is_refused(tmp_path: Path) -> None:
 
 
 def test_known_digits_and_renumbering() -> None:
+    """Check known digits and renumbering."""
     known = known_digits((0, 1, 5, 6), 10)
     assert known == (2, 3, 4, 7, 8, 9)
     assert renumber(np.array([2, 9, 4, 7]), known).tolist() == [0, 5, 2, 3]
@@ -60,12 +64,14 @@ def test_known_digits_and_renumbering() -> None:
 
 
 def _images(labels: list[int], start_id: int) -> SplitImages:
+    """Build constant toy images for the given labels and sample IDs."""
     y = np.array(labels, dtype=np.int64)
     x = np.stack([np.full((28, 28), d / 10, dtype=np.float32) for d in y])
     return SplitImages(images=x, labels=y, sample_ids=np.arange(start_id, start_id + len(y)))
 
 
 def test_unknown_digits_never_reach_training() -> None:
+    """Check unknown digits never reach training."""
     train = _images([0, 1, 2, 3, 4, 5, 6, 7, 8, 9] * 3, 0)
     val = _images([0, 1, 2, 3, 4, 5, 6, 7, 8, 9] * 2, 100)
     cs = make_split((0, 1, 5, 6), 10, train, val)
@@ -77,6 +83,7 @@ def test_unknown_digits_never_reach_training() -> None:
 
 
 def test_cells_covering_counts_the_fullest_cells_first() -> None:
+    """Check cells covering counts the fullest cells first."""
     bmu = np.array([0] * 5 + [1] * 3 + [2] * 2)
     assert cells_covering(bmu, 0.9) == 3
     assert cells_covering(bmu, 0.8) == 2

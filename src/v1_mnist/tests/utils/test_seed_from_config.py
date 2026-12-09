@@ -10,6 +10,7 @@ from src.v1_mnist.component.utils.config import require_seed
 
 
 def test_seed_is_read_from_the_config() -> None:
+    """Check that seed is read from the config."""
     config = SimpleNamespace(training=SimpleNamespace(seed=7))
     assert require_seed(config) == 7
 
@@ -20,5 +21,6 @@ def test_seed_is_read_from_the_config() -> None:
     ids=["no training section", "no seed"],
 )
 def test_missing_seed_stops_with_a_clear_error(config: SimpleNamespace) -> None:
+    """Check that missing seed stops with a clear error."""
     with pytest.raises(ValueError, match="training.seed"):
         require_seed(config)

@@ -11,6 +11,7 @@ from src.v1_mnist.component.p3_novelty_detection.novelty_benchmark.paired_bootst
 
 
 def test_identical_methods_have_zero_difference() -> None:
+    """Check that identical methods have zero difference."""
     qe_id = np.array([0.1, 0.3, 0.4, 0.2])
     qe_ood = np.array([0.5, 0.9, 0.4, 0.8])
 
@@ -23,6 +24,7 @@ def test_identical_methods_have_zero_difference() -> None:
 
 
 def test_paired_comparison_is_deterministic() -> None:
+    """Check that paired comparison is deterministic."""
     qe_id = np.array([0.1, 0.5, 0.3, 0.4])
     qe_ood = np.array([0.6, 0.2, 0.8, 0.9])
     msp_id = np.array([0.2, 0.3, 0.1, 0.5])
@@ -41,6 +43,7 @@ def test_paired_comparison_is_deterministic() -> None:
 
 
 def test_rejects_mismatched_lengths() -> None:
+    """Check that it rejects mismatched lengths."""
     with pytest.raises(ValueError, match="aligned"):
         compare_auroc_paired(
             np.array([0.1, 0.2]),
@@ -53,6 +56,7 @@ def test_rejects_mismatched_lengths() -> None:
 
 
 def test_rejects_nonfinite_scores() -> None:
+    """Check that it rejects nonfinite scores."""
     with pytest.raises(ValueError, match="finite"):
         compare_auroc_paired(
             np.array([np.nan]),
@@ -65,6 +69,7 @@ def test_rejects_nonfinite_scores() -> None:
 
 
 def test_rejects_invalid_iterations() -> None:
+    """Check that it rejects invalid iterations."""
     with pytest.raises(ValueError, match="iterations"):
         compare_auroc_paired(
             np.array([0.1]),

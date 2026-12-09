@@ -14,6 +14,7 @@ from src.v1_mnist.component.p3_novelty_detection.novelty_benchmark.required_base
 
 
 def test_max_softmax_matches_probability_definition() -> None:
+    """Check that max-softmax matches probability definition."""
     logits = np.array([[4.0, 0.0], [0.0, 0.0]])
 
     actual = max_softmax_novelty(logits)
@@ -24,6 +25,7 @@ def test_max_softmax_matches_probability_definition() -> None:
 
 
 def test_energy_matches_definition() -> None:
+    """Check that energy matches definition."""
     logits = np.array([[4.0, 0.0], [0.0, 0.0]])
 
     actual = energy_novelty(logits, temperature=1.0)
@@ -34,6 +36,7 @@ def test_energy_matches_definition() -> None:
 
 
 def test_energy_temperature_is_explicit() -> None:
+    """Check that energy temperature is explicit."""
     logits = np.array([[2.0, 1.0]])
 
     actual = energy_novelty(logits, temperature=2.0)
@@ -43,6 +46,7 @@ def test_energy_temperature_is_explicit() -> None:
 
 
 def test_logits_reject_invalid_values() -> None:
+    """Check that logits reject invalid values."""
     invalid = np.array([[np.nan, 1.0]])
 
     with pytest.raises(ValueError, match="finite"):
@@ -56,6 +60,7 @@ def test_logits_reject_invalid_values() -> None:
 
 
 def test_mahalanobis_scores_far_samples_higher() -> None:
+    """Check that Mahalanobis scores far samples higher."""
     train = np.array([
         [0.0, 0.0],
         [0.1, 0.0],
@@ -80,6 +85,7 @@ def test_mahalanobis_scores_far_samples_higher() -> None:
 
 
 def test_mahalanobis_rejects_invalid_labels() -> None:
+    """Check that Mahalanobis rejects invalid labels."""
     train = np.array([
         [0.0, 0.0],
         [0.1, 0.0],
@@ -97,6 +103,7 @@ def test_mahalanobis_rejects_invalid_labels() -> None:
 
 
 def test_mahalanobis_rejects_nonfinite_features() -> None:
+    """Check that Mahalanobis rejects nonfinite features."""
     train = np.array([
         [0.0, 0.0],
         [0.1, 0.0],

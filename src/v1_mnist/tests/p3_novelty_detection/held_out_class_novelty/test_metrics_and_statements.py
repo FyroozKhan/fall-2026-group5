@@ -35,6 +35,7 @@ def _parts(seed: int = 0) -> tuple[dict, dict, dict, np.ndarray]:
 
 
 def test_split_metrics_report_every_score_the_control_and_the_length_check() -> None:
+    """Check split metrics report every score the control and the length check."""
     feats, logits, qe, train_y = _parts()
     scores = all_scores(feats, logits, qe, train_y, temperature=1.0, neighbors=5)
     m = split_metrics(scores, 95, resamples=50, seed=42, confidence=0.95, margin=0.01,
@@ -49,17 +50,20 @@ def test_split_metrics_report_every_score_the_control_and_the_length_check() -> 
 
 
 def test_per_digit_auroc_names_each_unknown_digit() -> None:
+    """Check per digit AUROC names each unknown digit."""
     out = per_digit_qe_auroc(np.zeros(10), np.r_[np.ones(5), -np.ones(5)], np.r_[[3] * 5, [7] * 5])
     assert out == {"3": 1.0, "7": 0.0}
 
 
 def test_superiority_verdict_has_three_outcomes() -> None:
+    """Check that superiority verdict has three outcomes."""
     assert superiority_verdict([0.01, 0.05]) == SHOWN
     assert superiority_verdict([-0.05, -0.01]) == OPPOSITE
     assert superiority_verdict([-0.01, 0.02]) == INCONCLUSIVE
 
 
 def _split(k: int, qe: float, others: dict[str, float]) -> dict:
+    """Build the saved result of one held-out-class split."""
     scores = {"qe": {"auroc": qe, "auroc_interval": [qe - 0.01, qe + 0.01]}, "length": {"auroc": 0.6}}
     scores.update({n: {"auroc": v} for n, v in others.items()})
     return {"split": k, "scores": scores, "closed_set_accuracy_known": 0.99, "qe_length_spearman": -0.2,
@@ -68,6 +72,7 @@ def _split(k: int, qe: float, others: dict[str, float]) -> dict:
 
 
 def test_statements_when_the_som_wins_on_every_split() -> None:
+    """Check that statements when the SOM wins on every split."""
     metrics = [_split(k, 0.95 + 0.002 * k, {"msp": 0.90 + 0.003 * k, "energy": 0.91, "mahalanobis": 0.80 + 0.01 * k,
                                             "knn": 0.93 + 0.001 * k}) for k in range(1, 6)]
     out = statements(metrics, confidence=0.95, margin=0.01)
@@ -80,6 +85,7 @@ def test_statements_when_the_som_wins_on_every_split() -> None:
 
 
 def test_statements_when_max_softmax_wins_and_one_split_fails() -> None:
+    """Check that statements when max-softmax wins and one split fails."""
     metrics = [_split(k, 0.80 + 0.01 * k, {"msp": 0.97 + 0.001 * k, "energy": 0.97, "mahalanobis": 0.9,
                                            "knn": 0.80 + 0.012 * k}) for k in range(1, 6)]
     metrics[0]["scores"]["qe"]["auroc_interval"] = [0.45, 0.9]

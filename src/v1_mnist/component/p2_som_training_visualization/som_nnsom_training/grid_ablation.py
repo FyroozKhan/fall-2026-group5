@@ -73,6 +73,7 @@ def add_reference_ranks(rows: list[dict]) -> None:
 
 
 def main() -> None:
+    """Write the descriptive table that compares the SOM grid sizes (command-line entry point)."""
     parser = argparse.ArgumentParser(description="Descriptive SOM grid ablation table.")
     parser.add_argument("--config", default=DEFAULT_CONFIG,
                         help="SOM config: grid_comparison.run_ids and the logs/tables folders.")

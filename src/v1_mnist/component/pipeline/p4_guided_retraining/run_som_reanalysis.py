@@ -35,6 +35,7 @@ STAGES = ("embeddings", "train_som", "analyze")
 
 
 def main() -> None:
+    """Run one stage of the SOM re-analysis of the retrained networks (command-line entry point)."""
     parser = argparse.ArgumentParser(description="SOM re-analysis of the retrained CNNs.")
     parser.add_argument("--stage", required=True, choices=STAGES)
     parser.add_argument("--config", default=DEFAULT_CONFIG)

@@ -29,6 +29,7 @@ def small_counts() -> np.ndarray:
 
 
 def test_dominant_class_and_purity() -> None:
+    """Check dominant class and purity."""
     dominant, purity = neuron_dominant_class(small_counts())
     assert dominant.tolist() == [0, 1, 1, NO_CLASS]
     assert np.allclose(purity[:3], [1.0, 0.75, 1.0])
@@ -36,11 +37,13 @@ def test_dominant_class_and_purity() -> None:
 
 
 def test_dominant_class_rejects_negative_counts() -> None:
+    """Check that dominant class rejects negative counts."""
     with pytest.raises(ValueError):
         neuron_dominant_class(np.array([[-1.0, 2.0]]))
 
 
 def test_neuron_summary_counts_misses_at_or_below_cutoff() -> None:
+    """Check neuron summary counts misses at or below cutoff."""
     bmu = np.array([0, 0, 0, 2])
     qe = np.array([0.5, 1.0, 2.0, 0.2])
     summary = svhn_neuron_summary(bmu, qe, THRESHOLD, 4)
@@ -51,6 +54,7 @@ def test_neuron_summary_counts_misses_at_or_below_cutoff() -> None:
 
 
 def test_summary_rejects_bad_inputs() -> None:
+    """Check that summary rejects bad inputs."""
     with pytest.raises(ValueError):
         svhn_neuron_summary(np.array([4]), np.array([0.1]), THRESHOLD, 4)
     with pytest.raises(ValueError):
@@ -60,6 +64,7 @@ def test_summary_rejects_bad_inputs() -> None:
 
 
 def test_class_profile_adds_up_to_totals() -> None:
+    """Check that class profile adds up to totals."""
     dominant, _ = neuron_dominant_class(small_counts())
     bmu = np.array([0, 0, 1, 2, 3, 3])
     qe = np.array([0.5, 2.0, 0.5, 0.5, 0.5, 2.0])
@@ -71,6 +76,7 @@ def test_class_profile_adds_up_to_totals() -> None:
 
 
 def test_typicality_compares_to_cell_median() -> None:
+    """Check typicality compares to cell median."""
     val_bmu = np.array([0, 0, 0, 1])
     val_qe = np.array([1.0, 1.0, 1.0, 5.0])
     bmu = np.array([0, 0, 1, 2])
@@ -84,6 +90,7 @@ def test_typicality_compares_to_cell_median() -> None:
 
 
 def test_top_missed_neurons_skips_zero_and_uses_none_for_nan() -> None:
+    """Check that top missed neurons skips zero and uses none for NaN."""
     dominant, purity = neuron_dominant_class(small_counts())
     summary = svhn_neuron_summary(np.array([1, 1, 3]), np.array([0.1, 0.2, 0.3]), THRESHOLD, 4)
     rows = top_missed_neurons(summary, dominant, purity, 4)
@@ -93,10 +100,12 @@ def test_top_missed_neurons_skips_zero_and_uses_none_for_nan() -> None:
 
 
 def hex_centers(count: int) -> np.ndarray:
+    """Return the centres of a small hexagonal grid."""
     return np.array([[float(i % 2) + 0.5 * (i // 2 % 2), float(i // 2) * 0.87] for i in range(count)])
 
 
 def test_overlay_writes_pdf_and_refuses_overwrite(tmp_path: Path) -> None:
+    """Check that overlay writes PDF and refuses overwrite."""
     dominant, _ = neuron_dominant_class(small_counts())
     summary = svhn_neuron_summary(np.array([0, 1, 1]), np.array([0.1, 2.0, 0.3]), THRESHOLD, 4)
     target = tmp_path / "overlay.pdf"
@@ -107,6 +116,7 @@ def test_overlay_writes_pdf_and_refuses_overwrite(tmp_path: Path) -> None:
 
 
 def test_overlay_rejects_non_pdf(tmp_path: Path) -> None:
+    """Check that overlay rejects non PDF."""
     dominant, _ = neuron_dominant_class(small_counts())
     summary = svhn_neuron_summary(np.array([0]), np.array([0.1]), THRESHOLD, 4)
     with pytest.raises(ValueError):
@@ -140,6 +150,7 @@ def synthetic_run(tmp_path: Path) -> tuple[dict[str, Any], dict[str, Any], dict[
 
 
 def test_write_run_creates_expected_files(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Check write run creates expected files."""
     config, reference, scores, root = synthetic_run(tmp_path)
     monkeypatch.setattr(runner, "ROOT", root)
     destination = tmp_path / "out" / "unit_test_run"
@@ -156,6 +167,7 @@ def test_write_run_creates_expected_files(tmp_path: Path, monkeypatch: pytest.Mo
 
 
 def test_write_run_refuses_existing_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Check that write run refuses existing run."""
     config, reference, scores, root = synthetic_run(tmp_path)
     monkeypatch.setattr(runner, "ROOT", root)
     destination = tmp_path / "out" / "unit_test_run"
@@ -165,6 +177,7 @@ def test_write_run_refuses_existing_run(tmp_path: Path, monkeypatch: pytest.Monk
 
 
 def test_write_run_rejects_wrong_sample_count(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Check that write run rejects wrong sample count."""
     config, reference, scores, root = synthetic_run(tmp_path)
     monkeypatch.setattr(runner, "ROOT", root)
     config["expected"]["svhn_samples"] = 7
@@ -174,6 +187,7 @@ def test_write_run_rejects_wrong_sample_count(tmp_path: Path, monkeypatch: pytes
 
 
 def test_history_check_flags_mismatch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Check that history check flags mismatch."""
     monkeypatch.setattr(runner, "ROOT", tmp_path)
     np.save(tmp_path / "history.npy", np.array([1.0, 2.0]))
     config = {"inputs": {"historical_svhn_qe": "history.npy"}, "max_abs_qe_difference": 1e-4}
@@ -183,6 +197,7 @@ def test_history_check_flags_mismatch(tmp_path: Path, monkeypatch: pytest.Monkey
 
 
 def test_read_config_rejects_unsafe_run_id(tmp_path: Path) -> None:
+    """Check that read config rejects unsafe run ID."""
     path = tmp_path / "bad.yaml"
     path.write_text("run_id: ../escape\nmin_validation_hits: 1\ntop_missed_neurons: 1\n", encoding="utf-8")
     with pytest.raises(ValueError):

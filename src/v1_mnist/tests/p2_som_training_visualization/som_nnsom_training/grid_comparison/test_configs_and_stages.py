@@ -27,6 +27,7 @@ FASHION = "src/v1_fashion_mnist/component/configs/grid_comparison.yaml"
 
 
 def test_mnist_config_is_the_preregistered_design() -> None:
+    """Check that MNIST config is the preregistered design."""
     s = load_grid_settings(MNIST, REPO_ROOT)
     assert s.grids == (10, 15, 20)
     assert {g: s.candidates(g) for g in s.grids} == {10: (2, 5, 7), 15: (3, 7, 11), 20: (4, 9, 15)}
@@ -40,6 +41,7 @@ def test_mnist_config_is_the_preregistered_design() -> None:
 
 
 def test_fashion_config_differs_only_in_dataset_values() -> None:
+    """Check that fashion config differs only in dataset values."""
     m, f = load_grid_settings(MNIST, REPO_ROOT), load_grid_settings(FASHION, REPO_ROOT)
     same = ("grids", "candidate_fractions", "epochs", "tune_seed", "bootstrap_maps", "resample_seed_base", "reps",
             "split_seed_base", "margin", "low_confidence_quantile", "primary", "secondary", "exploratory",
@@ -50,6 +52,7 @@ def test_fashion_config_differs_only_in_dataset_values() -> None:
 
 
 def test_names_carry_no_week_numbers() -> None:
+    """Check that names carry no week numbers."""
     s = load_grid_settings(MNIST, REPO_ROOT)
     assert "week" not in s.run_id and "week" not in str(s.output_dir)
     code = REPO_ROOT / "src/v1_mnist/component/p2_som_training_visualization/som_nnsom_training/grid_comparison"
@@ -57,6 +60,7 @@ def test_names_carry_no_week_numbers() -> None:
 
 
 def _toy_settings(tmp_path: Path) -> GridSettings:
+    """Write toy embeddings and return grid-comparison settings that use them."""
     rng = np.random.default_rng(0)
     emb = tmp_path / "embeddings"
     emb.mkdir()
@@ -82,6 +86,7 @@ def _toy_settings(tmp_path: Path) -> GridSettings:
 
 
 def test_every_stage_runs_and_nothing_is_overwritten(tmp_path: Path) -> None:
+    """Check that every stage runs and nothing is overwritten."""
     s = _toy_settings(tmp_path)
     provenance.start_run(s)
     data = provenance.load_data(s)
@@ -104,6 +109,7 @@ def test_every_stage_runs_and_nothing_is_overwritten(tmp_path: Path) -> None:
 
 
 def test_a_changed_input_stops_the_run(tmp_path: Path) -> None:
+    """Check that a changed input stops the run."""
     s = _toy_settings(tmp_path)
     provenance.start_run(s)
     (tmp_path / "som.yaml").write_text("changed", encoding="utf-8")
@@ -112,6 +118,7 @@ def test_a_changed_input_stops_the_run(tmp_path: Path) -> None:
 
 
 def test_wrong_counts_stop_before_any_training(tmp_path: Path) -> None:
+    """Check that wrong counts stop before any training."""
     s = dataclasses.replace(_toy_settings(tmp_path), expected={"train_samples": 150, "validation_samples": 80,
                                                                 "validation_errors": 11, "low_confidence_images": 8})
     with pytest.raises(RuntimeError, match="expected counts"):
@@ -119,6 +126,7 @@ def test_wrong_counts_stop_before_any_training(tmp_path: Path) -> None:
 
 
 def test_a_run_can_start_after_the_saved_map_check(tmp_path: Path) -> None:
+    """Check that a run can start after the saved map check."""
     s = _toy_settings(tmp_path)
     (s.output_dir / "reproduction").mkdir(parents=True)
     (s.output_dir / "reproduction" / "saved_maps_check.json").write_text("{}", encoding="utf-8")
@@ -127,6 +135,7 @@ def test_a_run_can_start_after_the_saved_map_check(tmp_path: Path) -> None:
 
 
 def test_a_folder_with_other_results_and_no_record_stops_the_run(tmp_path: Path) -> None:
+    """Check that a folder with other results and no record stops the run."""
     s = _toy_settings(tmp_path)
     (s.output_dir / "models").mkdir(parents=True)
     with pytest.raises(RuntimeError, match="without a provenance record"):

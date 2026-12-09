@@ -71,13 +71,16 @@ class HeldOutSettings:
         return tuple(range(1, len(self.unknown_digits) + 1))
 
     def split_dir(self, split: int) -> Path:
+        """Folder of one class split."""
         return self.output_dir / "splits" / f"split{split}"
 
     def metrics_path(self, split: int) -> Path:
+        """Path of the metrics file of one class split."""
         return self.split_dir(split) / "metrics.json"
 
     @property
     def inputs_path(self) -> Path:
+        """Path of the input record (hashes of the inputs)."""
         return self.output_dir / "metadata" / "inputs.json"
 
 
@@ -93,6 +96,7 @@ def draw_splits(seed: int, num_classes: int, unknown: int, count: int) -> tuple[
 
 
 def run_id_for(name: str, som: SomRecipe, revision: str) -> str:
+    """Run ID of the held-out-class test, built from the SOM recipe."""
     base = (f"{name}_lenet5_som{som.grid_height}x{som.grid_width}_nb{som.init_neighborhood}"
             f"_ep{som.epochs}_s{som.seed}")
     return base + (f"_{revision}" if revision else "")

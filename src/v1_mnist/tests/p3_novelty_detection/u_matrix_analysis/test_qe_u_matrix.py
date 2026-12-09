@@ -37,6 +37,7 @@ def test_u_matrix_validation_statistics() -> None:
 
 
 def test_u_matrix_rejects_misaligned_samples() -> None:
+    """Check that U-matrix rejects misaligned samples."""
     weights, topology, _, qe = sample_som()
 
     with pytest.raises(ValueError, match="aligned"):
@@ -49,6 +50,7 @@ def test_u_matrix_rejects_misaligned_samples() -> None:
 
 
 def test_u_matrix_rejects_invalid_bmu() -> None:
+    """Check that U-matrix rejects invalid BMU."""
     weights, topology, bmu, qe = sample_som()
     bmu[2] = 4
 
@@ -57,6 +59,7 @@ def test_u_matrix_rejects_invalid_bmu() -> None:
 
 
 def test_u_matrix_rejects_invalid_qe() -> None:
+    """Check that U-matrix rejects invalid QE."""
     weights, topology, bmu, qe = sample_som()
     qe[1] = np.nan
 
@@ -65,6 +68,7 @@ def test_u_matrix_rejects_invalid_qe() -> None:
 
 
 def test_u_matrix_rejects_constant_qe() -> None:
+    """Check that U-matrix rejects constant QE."""
     weights, topology, bmu, _ = sample_som()
     qe = np.ones(4)
 

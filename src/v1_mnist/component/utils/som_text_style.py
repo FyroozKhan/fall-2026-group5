@@ -21,6 +21,7 @@ def relative_luminance(rgba: Sequence[float]) -> float:
     r, g, b = rgba[:3]
 
     def _linearize(channel: float) -> float:
+        """Convert one sRGB channel to linear light (for the WCAG luminance formula)."""
         if channel <= 0.04045:
             return channel / 12.92
 

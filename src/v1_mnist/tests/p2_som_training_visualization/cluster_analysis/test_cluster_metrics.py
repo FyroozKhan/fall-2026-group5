@@ -1,3 +1,5 @@
+"""Tests for the SOM cluster metrics: entropy, purity and class-neuron intersection."""
+
 import numpy as np
 
 from src.v1_mnist.component.p2_som_training_visualization.cluster_analysis.cluster_metrics import (
@@ -10,16 +12,19 @@ from src.v1_mnist.component.utils.stats import normalized_entropy
 
 
 def test_normalized_entropy_pure_cluster() -> None:
+    """Check normalized entropy pure cluster."""
     counts = np.array([10, 0, 0, 0])
     assert np.isclose(normalized_entropy(counts), 0.0)
 
 
 def test_normalized_entropy_uniform_cluster() -> None:
+    """Check normalized entropy uniform cluster."""
     counts = np.array([5, 5, 5, 5])
     assert np.isclose(normalized_entropy(counts), 1.0)
 
 
 def test_compute_cluster_metrics() -> None:
+    """Check compute cluster metrics."""
     labels = np.array([0, 0, 1, 1, 1, 2])
     bmu = np.array([0, 0, 0, 1, 1, 2])
 
@@ -57,6 +62,7 @@ def test_compute_cluster_metrics() -> None:
 
 
 def test_class_neuron_intersection() -> None:
+    """Check class neuron intersection."""
     labels = np.array([0, 0, 1, 1, 2])
     bmu = np.array([0, 1, 1, 2, 2])
 
@@ -79,6 +85,7 @@ def test_class_neuron_intersection() -> None:
 
 
 def test_weighted_cluster_purity() -> None:
+    """Check weighted cluster purity."""
     labels = np.array([0, 0, 1, 1, 1, 2])
     bmu = np.array([0, 0, 0, 1, 1, 2])
 
@@ -94,6 +101,7 @@ def test_weighted_cluster_purity() -> None:
 
 
 def test_invalid_bmu_rejected() -> None:
+    """Check that invalid BMU rejected."""
     labels = np.array([0, 1])
     bmu = np.array([0, 3])
 
@@ -126,6 +134,7 @@ def test_intersection_matches_simple_count_on_random_data() -> None:
 
 
 def test_weighted_mean_entropy() -> None:
+    """Check weighted mean entropy."""
     labels = np.array([0, 0, 1, 1])
     bmu = np.array([0, 0, 1, 1])
     metrics = compute_cluster_metrics(labels, bmu, num_neurons=3, num_classes=2)

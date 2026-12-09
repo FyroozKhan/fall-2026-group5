@@ -41,6 +41,7 @@ def make_curriculum_builder(settings: ExperimentSettings) -> BuildArm:
     schedules = schedules_from_options(settings.options)
 
     def build(arm: ArmSpec, data: RetrainingData, seed: int) -> ArmPlan:
+        """Return the training plan of one arm (normal training or a curriculum) for one seed."""
         if arm.kind == "standard":
             return standard_plan(data)
         if arm.kind != "curriculum":

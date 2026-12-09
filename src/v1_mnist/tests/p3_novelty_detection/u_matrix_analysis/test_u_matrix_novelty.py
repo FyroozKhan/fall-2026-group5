@@ -10,6 +10,7 @@ from src.v1_mnist.component.p3_novelty_detection.u_matrix_analysis.u_matrix_nove
 
 
 def test_u_matrix() -> None:
+    """Check U-matrix."""
     weights = np.array([[0.0], [2.0], [5.0]])
     topology = np.array([
         [0.0, 1.0, 2.0],
@@ -21,11 +22,13 @@ def test_u_matrix() -> None:
 
 
 def test_sample_scores() -> None:
+    """Check that sample scores."""
     scores = np.array([2.0, 2.5, 3.0])
     result = sample_u_matrix(scores, np.array([2, 0, 1]))
     np.testing.assert_allclose(result, [3.0, 2.0, 2.5])
 
 
 def test_invalid_bmu() -> None:
+    """Check invalid BMU."""
     with pytest.raises(ValueError):
         sample_u_matrix(np.array([1.0, 2.0]), np.array([0, 2]))

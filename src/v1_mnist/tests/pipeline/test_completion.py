@@ -21,6 +21,7 @@ MANIFEST_COLUMNS = ["step_folder", "run_folder", "role", "last_commit", "step", 
 
 
 def test_a_record_marks_a_folder_complete_and_is_never_overwritten(tmp_path: Path) -> None:
+    """Check that a record marks a folder complete and is never overwritten."""
     folder = tmp_path / "run"
     folder.mkdir()
     config = tmp_path / "c.yaml"
@@ -35,6 +36,7 @@ def test_a_record_marks_a_folder_complete_and_is_never_overwritten(tmp_path: Pat
 
 
 def _manifest(tmp_path: Path, runs: list[str]) -> Path:
+    """Write a run manifest that lists the given runs."""
     path = tmp_path / "run_manifest.csv"
     with path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=MANIFEST_COLUMNS)
@@ -46,6 +48,7 @@ def _manifest(tmp_path: Path, runs: list[str]) -> Path:
 
 
 def test_backfill_records_each_listed_folder_once(tmp_path: Path) -> None:
+    """Check backfill records each listed folder once."""
     for run in ("a", "b"):
         (tmp_path / "step" / run).mkdir(parents=True)
     manifest = _manifest(tmp_path, ["a", "b"])
@@ -55,5 +58,6 @@ def test_backfill_records_each_listed_folder_once(tmp_path: Path) -> None:
 
 
 def test_backfill_refuses_a_listed_folder_that_does_not_exist(tmp_path: Path) -> None:
+    """Check that backfill refuses a listed folder that does not exist."""
     with pytest.raises(FileNotFoundError):
         backfill_from_manifest(_manifest(tmp_path, ["missing"]))

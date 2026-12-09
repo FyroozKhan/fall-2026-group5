@@ -14,6 +14,7 @@ from src.v1_mnist.component.p4_guided_retraining.som_reanalysis.run_state import
 
 
 def make_settings(tmp_path: Path) -> SimpleNamespace:
+    """Write small input files and return re-analysis settings that use them."""
     files = {name: tmp_path / name for name in ("protocol.md", "config.yaml", "retr.yaml", "som.yaml", "ck.pth")}
     for path in files.values():
         path.write_text(path.name)
@@ -29,6 +30,7 @@ def make_settings(tmp_path: Path) -> SimpleNamespace:
 
 
 def test_first_run_starts_even_with_a_log_folder(tmp_path: Path) -> None:
+    """Check that first run starts even with a log folder."""
     settings = make_settings(tmp_path)
     (settings.output_dir / "logs").mkdir(parents=True)
     (settings.output_dir / "logs" / "embeddings.log").write_text("x")
@@ -38,6 +40,7 @@ def test_first_run_starts_even_with_a_log_folder(tmp_path: Path) -> None:
 
 
 def test_changed_checkpoint_stops_the_run(tmp_path: Path) -> None:
+    """Check that changed checkpoint stops the run."""
     settings = make_settings(tmp_path)
     start_run(settings)  # type: ignore[arg-type]
     (tmp_path / "ck.pth").write_text("different")
@@ -46,6 +49,7 @@ def test_changed_checkpoint_stops_the_run(tmp_path: Path) -> None:
 
 
 def test_folder_without_record_is_refused(tmp_path: Path) -> None:
+    """Check that folder without record is refused."""
     settings = make_settings(tmp_path)
     (settings.output_dir / "tables").mkdir(parents=True)
     with pytest.raises(RuntimeError, match="provenance"):

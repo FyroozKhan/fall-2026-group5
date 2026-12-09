@@ -16,6 +16,7 @@ RANGES = TransformRanges(10.0, 2.0, 0.9, 1.1, 8.0)
 
 
 def test_copies_have_the_right_count_shape_and_range() -> None:
+    """Check that copies have the right count shape and range."""
     images = np.random.default_rng(0).random((5, 28, 28)).astype(np.float32)
     copies = make_copies(images, 3, seed=1, ranges=RANGES)
     assert copies.shape == (15, 28, 28) and copies.dtype == np.float32
@@ -23,23 +24,27 @@ def test_copies_have_the_right_count_shape_and_range() -> None:
 
 
 def test_copies_are_reproducible_and_change_with_the_seed() -> None:
+    """Check that copies are reproducible and change with the seed."""
     images = np.random.default_rng(0).random((4, 28, 28)).astype(np.float32)
     assert np.array_equal(make_copies(images, 2, 5, RANGES), make_copies(images, 2, 5, RANGES))
     assert not np.array_equal(make_copies(images, 2, 5, RANGES), make_copies(images, 2, 6, RANGES))
 
 
 def test_no_change_ranges_give_back_the_original() -> None:
+    """Check that no change ranges give back the original."""
     images = np.random.default_rng(0).random((3, 28, 28)).astype(np.float32)
     same = make_copies(images, 1, 0, TransformRanges(0.0, 0.0, 1.0, 1.0, 0.0))
     assert np.allclose(same, images, atol=1e-5)
 
 
 def test_copies_are_not_the_original() -> None:
+    """Check that copies are not the original."""
     images = np.random.default_rng(0).random((3, 28, 28)).astype(np.float32)
     assert not np.allclose(make_copies(images, 1, 0, RANGES), images)
 
 
 class _Settings:
+    """Minimal augmentation settings, for MNIST."""
     options = {"copies_per_image": 3, "transforms": {
         "max_rotation_degrees": 10.0, "max_shift_pixels": 2.0, "min_zoom": 0.9,
         "max_zoom": 1.1, "max_shear_degrees": 8.0},
@@ -48,11 +53,13 @@ class _Settings:
     dataset = DatasetSpec()   # as in ExperimentSettings: MNIST unless the config says otherwise
 
     class train:
+        """Training settings used by the test."""
         num_classes = 3
         epochs = 20
 
 
 def test_every_augmented_arm_adds_the_same_number_of_images() -> None:
+    """Check that every augmented arm adds the same number of images."""
     data = make_data()
     build = make_augmentation_builder(_Settings())  # type: ignore[arg-type]
     added = {
@@ -68,6 +75,7 @@ def test_every_augmented_arm_adds_the_same_number_of_images() -> None:
 
 
 def test_added_images_keep_their_true_labels_and_the_originals_stay() -> None:
+    """Check that added images keep their true labels and the originals stay."""
     data = make_data()
     plan = make_augmentation_builder(_Settings())(ArmSpec("a", "augmentation", "som"), data, seed=1)  # type: ignore[arg-type]
     assert len(plan.train_y) == 120 + 36
@@ -79,6 +87,7 @@ def test_added_images_keep_their_true_labels_and_the_originals_stay() -> None:
 
 
 def test_random_arm_matches_the_som_arm_digit_mix() -> None:
+    """Check that random arm matches the SOM arm digit mix."""
     data = make_data()
     build = make_augmentation_builder(_Settings())  # type: ignore[arg-type]
     som = build(ArmSpec("s", "augmentation", "som"), data, seed=4).info["added_per_digit"]
@@ -87,6 +96,7 @@ def test_random_arm_matches_the_som_arm_digit_mix() -> None:
 
 
 def test_a_paced_arm_brings_the_copies_in_gradually_and_ends_with_the_same_images() -> None:
+    """Check a paced arm brings the copies in gradually and ends with the same images."""
     data = make_data()
     build = make_augmentation_builder(_Settings())  # type: ignore[arg-type]
     paced = build(ArmSpec("p", "augmentation", "som", "proposal"), data, seed=2)
@@ -101,6 +111,7 @@ def test_a_paced_arm_brings_the_copies_in_gradually_and_ends_with_the_same_image
 
 
 def test_a_paced_epoch_only_uses_rows_that_exist_and_always_keeps_the_originals() -> None:
+    """Check that a paced epoch only uses rows that exist and always keeps the originals."""
     data = make_data()
     build = make_augmentation_builder(_Settings())  # type: ignore[arg-type]
     plan = build(ArmSpec("p", "augmentation", "random", "proposal"), data, seed=3)
@@ -117,6 +128,7 @@ def test_added_per_class_key_uses_the_dataset_word() -> None:
     assert "added_per_digit" in make_augmentation_builder(_Settings())(arm, data, seed=4).info  # type: ignore[arg-type]
 
     class _Fashion(_Settings):
+        """The same settings, for Fashion-MNIST."""
         dataset = DatasetSpec("fashion_mnist", 1, 28, class_label="class")
 
     info = make_augmentation_builder(_Fashion())(arm, data, seed=4).info  # type: ignore[arg-type]

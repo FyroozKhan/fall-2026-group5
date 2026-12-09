@@ -35,6 +35,7 @@ log = logging.getLogger("v1_mnist.feature_layer_ablation")
 
 
 def _checked(settings: AblationSettings, layer: str, split: str, record: dict) -> np.ndarray:
+    """Load the embeddings of one layer and split after checking their SHA-256 against the extraction record."""
     path = settings.embedding_path(layer, split)
     if sha256_file(path) != record[f"{layer}_{split}_sha256"]:
         raise RuntimeError(f"{path} differs from the extraction record.")

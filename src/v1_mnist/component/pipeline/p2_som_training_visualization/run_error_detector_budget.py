@@ -26,6 +26,7 @@ from src.v1_mnist.component.utils.logging import setup_logger  # noqa: E402
 
 
 def main() -> None:
+    """Run the same-budget comparison of the error detectors (command-line entry point)."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--config", default=DEFAULT_CONFIG)
     args = parser.parse_args()

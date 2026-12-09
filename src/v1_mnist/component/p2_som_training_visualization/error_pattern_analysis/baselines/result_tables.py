@@ -16,6 +16,7 @@ METHOD_LABELS = {
 
 
 def _range(entry: Mapping[str, float]) -> str:
+    """Format a lower and upper bound as ``lower--upper`` with three decimals."""
     return f"{entry['lower']:.3f}--{entry['upper']:.3f}"
 
 
