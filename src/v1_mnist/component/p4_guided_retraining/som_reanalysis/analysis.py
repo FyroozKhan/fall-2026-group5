@@ -72,6 +72,7 @@ def compare_arms(table: dict[str, dict[str, Any]], settings: ReanalysisSettings)
 
 
 def load_cell(settings: ReanalysisSettings, cell: str, predictions: np.ndarray) -> CellData:
+    """Load the saved BMU assignments and map quality of one cell."""
     npz = np.load(settings.folder("assignments") / f"{cell}.npz")
     record = json.loads((settings.folder("metrics") / f"{cell}.json").read_text(encoding="utf-8"))
     quality = record["validation_quality"]
@@ -83,6 +84,7 @@ def load_cell(settings: ReanalysisSettings, cell: str, predictions: np.ndarray) 
 
 
 def _write_cell_table(path: Path, table: dict[str, dict[str, Any]]) -> None:
+    """Write the map measures of every cell to a CSV file."""
     columns = ["weighted_purity", "low_purity_share", "class_scatter_index", "topographic_error_pct",
                "hotspot_error_rate", "hotspot_error_share", "overall_error", "quantization_error",
                "occupied_neurons", "hotspot_images"]
@@ -95,6 +97,7 @@ def _write_cell_table(path: Path, table: dict[str, dict[str, Any]]) -> None:
 
 
 def _write_comparison_table(path: Path, comparisons: dict[str, dict[str, Any]]) -> None:
+    """Write the paired comparisons between arms to a CSV file."""
     with path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
         writer.writerow(["pair", "measure", "mean_difference", "interval_low", "interval_high",

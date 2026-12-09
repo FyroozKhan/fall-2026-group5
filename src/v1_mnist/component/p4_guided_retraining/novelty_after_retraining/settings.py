@@ -51,10 +51,12 @@ class NoveltySettings:
         return tuple(cell_name(a, s) for a in self.arms for s in self.seeds)
 
     def folder(self, kind: str) -> Path:
+        """Sub-folder of the run for one kind of output (tables, metrics, ...)."""
         return self.output_dir / kind
 
     @property
     def inputs_path(self) -> Path:
+        """Path of the input record (hashes of the inputs)."""
         return self.output_dir / "metadata" / "inputs.json"
 
 

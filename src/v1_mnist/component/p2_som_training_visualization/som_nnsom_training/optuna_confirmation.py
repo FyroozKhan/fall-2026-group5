@@ -46,6 +46,7 @@ METRICS = ("val_qe", "val_te1_pct", "val_te12_pct")
 
 
 def parse_args() -> argparse.Namespace:
+    """Parse the command-line arguments of the Optuna confirmation runs."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--config", default=DEFAULT_CONFIG)
     parser.add_argument("--grid", required=True, help="A grid whose search run has finished, e.g. 15x15.")
@@ -54,6 +55,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> None:
+    """Retrain the best Optuna setting of one grid with new seeds and compare it with the fixed setting (command-line entry point)."""
     args = parse_args()
     cfg = load_tuning_config(args.config)
     opt, conf, st = cfg["optuna"], cfg["confirmation"], cfg["smoke_test"]

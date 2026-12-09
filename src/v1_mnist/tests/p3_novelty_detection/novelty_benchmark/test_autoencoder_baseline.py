@@ -8,6 +8,7 @@ from src.v1_mnist.component.p3_novelty_detection.novelty_benchmark.autoencoder_b
 
 
 def test_autoencoder_scores() -> None:
+    """Check that autoencoder scores."""
     rng = np.random.default_rng(42)
     train = rng.normal(size=(64, 84)).astype(np.float32)
     validation = rng.normal(size=(16, 84)).astype(np.float32)

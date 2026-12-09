@@ -26,6 +26,7 @@ def fake_fitter(train: np.ndarray, joined: np.ndarray, settings: dict[str, Any])
 
 
 def make_data() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Build toy training, validation and SVHN-like embeddings (the SVHN ones are shorter)."""
     rng = np.random.default_rng(0)
     train = rng.normal(0.0, 5.0, (60, 6))
     validation = rng.normal(0.0, 5.0, (20, 6))
@@ -34,6 +35,7 @@ def make_data() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
 
 
 def make_config(**changes: Any) -> dict[str, Any]:
+    """Build a small config for the test."""
     config: dict[str, Any] = {
         "run_id": "unit_test_scaling", "output_root": "out", "reference_metrics": "reference.json",
         "seeds": SEEDS, "training_sizes": [30, 60], "scalings": ["raw", "standardized"], "target_tpr": 0.95,
@@ -46,6 +48,7 @@ def make_config(**changes: Any) -> dict[str, Any]:
 
 
 def test_standardized_inputs_use_training_rows_only() -> None:
+    """Check standardized inputs use training rows only."""
     train, validation, svhn = make_data()
     joined = np.concatenate((validation, svhn))
     train_in, _ = scaling.prepare_inputs(train, joined, "standardized")
@@ -58,6 +61,7 @@ def test_standardized_inputs_use_training_rows_only() -> None:
 
 
 def test_length_control_sees_shorter_novel_embeddings() -> None:
+    """Check length control sees shorter novel embeddings."""
     _, validation, svhn = make_data()
     config = make_config()
     control = runner.length_control(validation, svhn, config)
@@ -67,6 +71,7 @@ def test_length_control_sees_shorter_novel_embeddings() -> None:
 
 
 def test_design_checks() -> None:
+    """Check design checks."""
     for bad in (
         {"sizes": [], "scalings": ["raw"], "seeds": SEEDS},
         {"sizes": [61], "scalings": ["raw"], "seeds": SEEDS},
@@ -81,6 +86,7 @@ def test_design_checks() -> None:
 
 
 def test_every_cell_is_evaluated_once_per_seed() -> None:
+    """Check that every cell is evaluated once per seed."""
     train, validation, svhn = make_data()
     rows = scaling.evaluate_conditions(train, np.concatenate((validation, svhn)), len(validation), make_config(), fake_fitter)
     # Per seed: 2 forest rows (one per size) + 4 autoencoder rows (size x scaling).
@@ -97,12 +103,14 @@ def test_every_cell_is_evaluated_once_per_seed() -> None:
 
 
 def test_summary_needs_five_seeds() -> None:
+    """Check that summary needs five seeds."""
     rows = [{"method": "autoencoder", "training_size": 1, "scaling": "raw", "seed": s, "auroc": 0.5} for s in range(4)]
     with pytest.raises(ValueError):
         scaling.summarize_conditions(rows)
 
 
 def reference_file(root: Path, rows: list[dict[str, Any]]) -> None:
+    """Write the reference AUROCs the scaling study must reproduce."""
     per_seed = [
         {"seed": seed, "metrics": {m: {"auroc": next(r["auroc"] for r in rows if r["seed"] == seed and r["method"] == m
                                        and r["training_size"] == 30 and r["scaling"] == "standardized") + 0.01}
@@ -115,6 +123,7 @@ def reference_file(root: Path, rows: list[dict[str, Any]]) -> None:
 
 
 def patch_heavy(monkeypatch: pytest.MonkeyPatch, root: Path) -> None:
+    """Replace the slow parts of the runner (data loading, fitting) with fast fakes."""
     train, validation, svhn = make_data()
     monkeypatch.setattr(runner, "ROOT", root)
     monkeypatch.setattr(runner, "load_embeddings", lambda config, config_path=None: {
@@ -124,12 +133,14 @@ def patch_heavy(monkeypatch: pytest.MonkeyPatch, root: Path) -> None:
 
 
 def write_config(root: Path, config: dict[str, Any]) -> Path:
+    """Write the config to a YAML file and return its path."""
     path = root / "config.yaml"
     path.write_text(yaml.safe_dump({**config, "expected": {**config["expected"], "svhn_samples": 30, "embedding_dimensions": 6}}), encoding="utf-8")
     return path
 
 
 def test_run_writes_outputs_and_reference_check(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Check that run writes outputs and reference check."""
     patch_heavy(monkeypatch, tmp_path)
     train, validation, svhn = make_data()
     rows = scaling.evaluate_conditions(train, np.concatenate((validation, svhn)), len(validation), make_config(), fake_fitter)
@@ -146,11 +157,13 @@ def test_run_writes_outputs_and_reference_check(tmp_path: Path, monkeypatch: pyt
 
 
 def test_run_without_reference_file_reports_none(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Check that run without reference file reports none."""
     patch_heavy(monkeypatch, tmp_path)
     assert runner.run(write_config(tmp_path, make_config()))["reference_check"] is None
 
 
 def test_run_rejects_wrong_svhn_shape(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Check that run rejects wrong SVHN shape."""
     patch_heavy(monkeypatch, tmp_path)
     config = make_config()
     config["expected"] = {"training_samples": 60}
@@ -162,6 +175,7 @@ def test_run_rejects_wrong_svhn_shape(tmp_path: Path, monkeypatch: pytest.Monkey
 
 
 def test_read_config_rejects_unsafe_run_id(tmp_path: Path) -> None:
+    """Check that read config rejects unsafe run ID."""
     path = tmp_path / "bad.yaml"
     path.write_text(yaml.safe_dump(make_config(run_id="../escape")), encoding="utf-8")
     with pytest.raises(ValueError):

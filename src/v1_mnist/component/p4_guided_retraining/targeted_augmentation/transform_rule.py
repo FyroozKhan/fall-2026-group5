@@ -30,6 +30,7 @@ def check_path(settings: ExperimentSettings) -> Path:
 
 
 def _rule(settings: ExperimentSettings) -> dict[str, Any]:
+    """Return the transform-check settings of the experiment (empty when it has none)."""
     return settings.options.get("transform_check") or {}
 
 

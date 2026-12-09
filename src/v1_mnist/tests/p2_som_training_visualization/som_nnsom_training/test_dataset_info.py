@@ -14,6 +14,7 @@ REPO_ROOT = Path(__file__).resolve().parents[5]
 
 
 def test_mnist_values_come_from_the_som_configs() -> None:
+    """Check that MNIST values come from the SOM configs."""
     for cfg in ("som.yaml", "som_10x10_robustness.yaml", "som_20x20_robustness.yaml"):
         info = load_dataset_info(f"src/v1_mnist/component/configs/{cfg}", REPO_ROOT)
         assert (info.num_classes, info.feature_dim) == (10, 84)
@@ -22,6 +23,7 @@ def test_mnist_values_come_from_the_som_configs() -> None:
 
 
 def test_another_dataset_needs_only_a_different_config() -> None:
+    """Check that another dataset needs only a different config."""
     config = SimpleNamespace(
         dataset=SimpleNamespace(name="cifar10", num_classes=10),
         model=SimpleNamespace(architecture="ResNet18", feature_layer="avgpool", feature_dim=512),
@@ -33,12 +35,14 @@ def test_another_dataset_needs_only_a_different_config() -> None:
 
 
 def test_missing_values_are_reported() -> None:
+    """Check that missing values are reported."""
     config = SimpleNamespace(dataset=SimpleNamespace(name="x"), model=SimpleNamespace(feature_layer="f", feature_dim=3))
     with pytest.raises(KeyError, match="num_classes"):
         dataset_info(config)
 
 
 def _write_split(folder: Path, n: int, dim: int, num_classes: int) -> None:
+    """Write the arrays of one data split with random values."""
     rng = np.random.default_rng(0)
     labels = rng.integers(0, num_classes, n)
     preds = labels.copy()
@@ -53,6 +57,7 @@ def _write_split(folder: Path, n: int, dim: int, num_classes: int) -> None:
 
 
 def test_load_split_uses_the_given_embedding_size(tmp_path: Path) -> None:
+    """Check that load split uses the given embedding size."""
     _write_split(tmp_path, n=50, dim=512, num_classes=15)
     arrays = load_split("val", embeddings_dir=tmp_path, feature_dim=512)
     assert arrays["features"].shape == (50, 512)

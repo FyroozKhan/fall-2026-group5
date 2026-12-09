@@ -8,6 +8,7 @@ from src.v1_mnist.component.p3_novelty_detection.novelty_benchmark.classical_bas
 
 
 def test_classical_baseline_scores() -> None:
+    """Check that classical baseline scores."""
     rng = np.random.default_rng(42)
     train = rng.normal(size=(120, 84)).astype(np.float32)
     validation = rng.normal(size=(30, 84)).astype(np.float32)

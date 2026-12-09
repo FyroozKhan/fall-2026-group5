@@ -17,11 +17,13 @@ from src.v1_mnist.component.p2_som_training_visualization.som_nnsom_training.tra
 
 
 def _toy() -> tuple[np.ndarray, MinMaxScaler]:
+    """Build a small toy dataset for the test."""
     x = np.random.default_rng(7).normal(size=(400, 6))
     return x, MinMaxScaler(feature_range=(-1.0, 1.0)).fit(x)
 
 
 def test_exact_mode_gives_the_project_trainers_map() -> None:
+    """Check that exact mode gives the project trainers map."""
     x, scaler = _toy()
     fast, _ = train_som_fast(x, 4, 4, 3, 6, 6, scaler.transform, seed=11, rng_mode="exact")
     project, _ = train_som_with_history(x_train=x, grid_height=4, grid_width=4, init_neighborhood=3, epochs=6,
@@ -30,6 +32,7 @@ def test_exact_mode_gives_the_project_trainers_map() -> None:
 
 
 def test_fast_mode_is_repeatable_and_uses_its_own_random_stream() -> None:
+    """Check that fast mode is repeatable and uses its own random stream."""
     x, scaler = _toy()
     a, _ = train_som_fast(x, 4, 4, 3, 6, 6, scaler.transform, seed=3, rng_mode="fast")
     b, _ = train_som_fast(x, 4, 4, 3, 6, 6, scaler.transform, seed=3, rng_mode="fast")
@@ -39,18 +42,21 @@ def test_fast_mode_is_repeatable_and_uses_its_own_random_stream() -> None:
 
 
 def test_history_has_one_entry_per_epoch_plus_the_start() -> None:
+    """Check that history has one entry per epoch plus the start."""
     x, scaler = _toy()
     _, history = train_som_fast(x, 3, 3, 2, 5, 5, scaler.transform, seed=1)
     assert len(history["quantization_error"]) == 6 and history["neighborhood_radius"][0] == 2.0
 
 
 def test_unknown_random_mode_stops() -> None:
+    """Check that unknown random mode stops."""
     x, scaler = _toy()
     with pytest.raises(ValueError, match="rng_mode"):
         train_som_fast(x, 3, 3, 2, 2, 2, scaler.transform, seed=1, rng_mode="gpu")
 
 
 def test_winners_and_qe_match_a_direct_computation() -> None:
+    """Check winners and QE match a direct computation."""
     rng = np.random.default_rng(0)
     w, x = rng.normal(size=(5, 3)), rng.normal(size=(40, 3))
     win, dist = winners(w, x, (x * x).sum(1))

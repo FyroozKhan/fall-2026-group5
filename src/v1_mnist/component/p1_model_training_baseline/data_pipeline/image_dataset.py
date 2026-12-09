@@ -30,6 +30,7 @@ class ImageArrayDataset(Dataset):
         sample_ids: Optional[Sequence[int] | np.ndarray] = None,
         return_sample_id: bool = False,
     ) -> None:
+        """Wrap image and label arrays, with optional sample IDs returned with each item."""
         self.data = data
         self.labels = labels
         self.sample_ids = (
@@ -43,9 +44,11 @@ class ImageArrayDataset(Dataset):
             raise ValueError("data, labels, and sample_ids must have equal lengths")
 
     def __len__(self) -> int:
+        """Return the number of images."""
         return len(self.data)
 
     def __getitem__(self, idx: int) -> Tuple[Any, ...]:
+        """Return the image as a float tensor (channel first), its label and, if asked, its sample ID."""
         image = torch.as_tensor(self.data[idx], dtype=torch.float32)
         if image.ndim == 2:  # grey image stored as H x W
             image = image.unsqueeze(0)

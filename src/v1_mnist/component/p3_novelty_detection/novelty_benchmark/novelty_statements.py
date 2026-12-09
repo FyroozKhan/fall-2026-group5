@@ -123,6 +123,7 @@ def judge(scores: dict[str, ScorePair], settings: StatementSettings) -> dict[str
                                      seed=settings.shuffle_seed)
 
     def auroc_interval(name: str) -> list[float]:
+        """Return the 95% bootstrap interval of the AUROC of one score."""
         return per_score[name]["confidence_intervals_95"]["auroc"]
 
     margin = settings.competitive_margin

@@ -1,3 +1,5 @@
+"""Tests for the settings and the run-ID preflight check of the error-detection baselines."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -27,6 +29,7 @@ def _embeddings_available() -> bool:
 
 
 def test_finished_run_is_never_overwritten(tmp_path: Path) -> None:
+    """Check that finished run is never overwritten."""
     results = tmp_path / "results.json"
     ensure_not_done(results)  # not there yet: fine
     results.write_text("{}")
@@ -39,6 +42,7 @@ def test_finished_run_is_never_overwritten(tmp_path: Path) -> None:
     reason="DVC embeddings (train_features.npy) unavailable in this checkout; run `dvc pull`",
 )
 def test_settings_come_from_the_config_and_the_som_config() -> None:
+    """Check that settings come from the config and the SOM config."""
     settings, analysis = load_baseline_settings(None, CODE_ROOT)
     assert settings.num_cells == analysis.grid_height * analysis.grid_width
     assert settings.run_id.startswith("error_pattern_baselines_som_") and f"{analysis.grid_height}x{analysis.grid_width}" in settings.run_id

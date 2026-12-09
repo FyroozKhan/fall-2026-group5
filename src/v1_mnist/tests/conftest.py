@@ -1,3 +1,5 @@
+"""Pytest setup: put the project root on the import path so the tests can import src."""
+
 import sys
 from pathlib import Path
 

@@ -13,6 +13,7 @@ from src.v1_mnist.component.p2_som_training_visualization.error_pattern_analysis
 
 def test_number_of_hotspots_per_grid() -> None:
     # k = max(5, round(5% of neurons)), as in ERROR_PATTERN_ROBUSTNESS_CRITERIA.md
+    """Check number of hotspots per grid."""
     assert n_hotspots(100, 0.05, 5) == 5      # 10x10
     assert n_hotspots(225, 0.05, 5) == 11     # 15x15
     assert n_hotspots(400, 0.05, 5) == 20     # 20x20
@@ -20,6 +21,7 @@ def test_number_of_hotspots_per_grid() -> None:
 
 
 def test_vectorized_wilson_matches_scalar() -> None:
+    """Check that vectorized Wilson matches scalar."""
     errors = np.array([0, 1, 3, 10, 0])
     total = np.array([10, 7, 20, 10, 0])
     vec = wilson_lower_bound_array(errors.astype(float), total)
@@ -33,6 +35,7 @@ def test_vectorized_wilson_matches_scalar() -> None:
 def test_top_hotspots_ranking_and_ties() -> None:
     # Neuron 0: 2/2 wrong; neuron 1: 2/2 wrong (tie with 0 -> lower index first);
     # neuron 2: 1/10 wrong; neuron 3: empty (never a hotspot); neuron 4: 0/5 wrong.
+    """Check top hotspots ranking and ties."""
     bmu = np.array([0, 0, 1, 1] + [2] * 10 + [4] * 5)
     err = np.array([1, 1, 1, 1] + [1] + [0] * 9 + [0] * 5, dtype=float)
     assert top_hotspots(bmu, err, num_neurons=5, k=3).tolist() == [0, 1, 2]

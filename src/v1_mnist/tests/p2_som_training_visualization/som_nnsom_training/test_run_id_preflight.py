@@ -14,6 +14,7 @@ class TestScientificRunPreflight(unittest.TestCase):
     """Ensure duplicate run IDs fail before expensive SOM training."""
 
     def setUp(self) -> None:
+        """Create a temporary folder for the test."""
         self.tempdir = tempfile.TemporaryDirectory()
 
         root = Path(self.tempdir.name)
@@ -27,9 +28,11 @@ class TestScientificRunPreflight(unittest.TestCase):
         self.run_id = "som_10x10_seed42_gridstudy"
 
     def tearDown(self) -> None:
+        """Delete the temporary folder."""
         self.tempdir.cleanup()
 
     def test_new_run_returns_expected_paths(self) -> None:
+        """Check that new run returns expected paths."""
         metrics_path, model_path = preflight_scientific_outputs(
             run_id=self.run_id,
             logs_dir=self.logs_dir,
@@ -47,6 +50,7 @@ class TestScientificRunPreflight(unittest.TestCase):
         )
 
     def test_existing_metrics_reject_duplicate_run(self) -> None:
+        """Check that existing metrics reject duplicate run."""
         metrics_path = (
             self.logs_dir / f"{self.run_id}_metrics.json"
         )
@@ -67,6 +71,7 @@ class TestScientificRunPreflight(unittest.TestCase):
             )
 
     def test_existing_model_reject_duplicate_run(self) -> None:
+        """Check that existing model reject duplicate run."""
         model_path = self.models_dir / self.run_id
 
         model_path.write_bytes(b"existing-model")

@@ -42,6 +42,7 @@ def is_complete(folder: Path) -> bool:
 
 
 def _write(folder: Path, content: dict[str, Any]) -> Path:
+    """Write a completion record into ``folder`` and return its path; never overwrites one."""
     path = record_path(folder)
     if path.exists():
         raise FileExistsError(f"{path} exists: a completion record is never overwritten.")
@@ -82,6 +83,7 @@ def backfill_from_manifest(manifest: Path) -> list[Path]:
 
 
 def main() -> None:
+    """Write completion records for the runs listed in a Phase 3 manifest (command-line entry point)."""
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--manifest", required=True, type=Path, help="A dataset's Phase 3 run_manifest.csv.")

@@ -21,6 +21,7 @@ TRAIN = np.arange(1.0, 101.0)
 
 
 def test_cutoffs_come_from_training_only_and_rates_are_exact() -> None:
+    """Check that cutoffs come from training only and rates are exact."""
     ids = np.array([1.0, 2.0, 96.0, 3.0])
     oods = np.array([50.0, 97.0, 120.0, 200.0])
     rows = threshold_sweep(TRAIN, ids, oods, [90.0, 95.0])
@@ -34,6 +35,7 @@ def test_cutoffs_come_from_training_only_and_rates_are_exact() -> None:
 
 
 def test_higher_percentile_never_flags_more() -> None:
+    """Check that higher percentile never flags more."""
     rng = np.random.default_rng(0)
     ids, oods = rng.gamma(2.0, 1.0, 500), rng.gamma(4.0, 1.0, 500)
     rows = threshold_sweep(rng.gamma(2.0, 1.0, 2000), ids, oods, [90.0, 95.0, 99.0])
@@ -44,18 +46,21 @@ def test_higher_percentile_never_flags_more() -> None:
 
 
 def test_wilson_interval_contains_the_rate() -> None:
+    """Check that Wilson interval contains the rate."""
     row = threshold_sweep(TRAIN, np.array([1.0, 99.0, 2.0, 3.0]), np.array([99.0, 98.0]), [95.0])[0]
     assert row["id_false_alarm_low"] <= row["id_false_alarm_rate"] <= row["id_false_alarm_high"]
     assert row["ood_detection_low"] <= row["ood_detection_rate"] <= row["ood_detection_high"]
 
 
 def test_bad_percentiles_are_rejected() -> None:
+    """Check that bad percentiles are rejected."""
     for bad in ([], [95.0, 95.0], [0.0], [100.0], [-1.0]):
         with pytest.raises(ValueError):
             check_percentiles(bad)
 
 
 def test_bad_scores_are_rejected() -> None:
+    """Check that bad scores are rejected."""
     with pytest.raises(ValueError):
         threshold_sweep(TRAIN, np.array([np.nan]), np.array([1.0]), [95.0])
     with pytest.raises(ValueError):
@@ -63,6 +68,7 @@ def test_bad_scores_are_rejected() -> None:
 
 
 def test_permutation_null_sits_near_half_and_is_reproducible() -> None:
+    """Check that permutation null sits near half and is reproducible."""
     rng = np.random.default_rng(1)
     ids, oods = rng.normal(1.0, 0.3, 300).clip(0), rng.normal(2.0, 0.3, 300).clip(0)
     first = permutation_auroc_null(ids, oods, iterations=50, seed=7)
@@ -97,12 +103,14 @@ def make_inputs(root: Path, threshold: float) -> dict[str, Any]:
 
 
 def write_config(root: Path, config: dict[str, Any]) -> Path:
+    """Write the config to a YAML file and return its path."""
     path = root / "config.yaml"
     path.write_text(yaml.safe_dump(config), encoding="utf-8")
     return path
 
 
 def test_run_writes_outputs_and_refuses_reuse(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Check that run writes outputs and refuses reuse."""
     monkeypatch.setattr(runner, "ROOT", tmp_path)
     rng = np.random.default_rng(2)
     threshold = float(np.percentile(rng.gamma(2.0, 1.0, 200), 95.0))
@@ -118,6 +126,7 @@ def test_run_writes_outputs_and_refuses_reuse(tmp_path: Path, monkeypatch: pytes
 
 
 def test_run_stops_if_frozen_cutoff_does_not_match(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Check that run stops if frozen cutoff does not match."""
     monkeypatch.setattr(runner, "ROOT", tmp_path)
     config_path = write_config(tmp_path, make_inputs(tmp_path, 123.456))
     with pytest.raises(RuntimeError):
@@ -126,6 +135,7 @@ def test_run_stops_if_frozen_cutoff_does_not_match(tmp_path: Path, monkeypatch: 
 
 
 def test_run_rejects_wrong_array_size(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Check that run rejects wrong array size."""
     monkeypatch.setattr(runner, "ROOT", tmp_path)
     config = make_inputs(tmp_path, 1.0)
     config["expected"]["svhn_samples"] = 81
@@ -134,6 +144,7 @@ def test_run_rejects_wrong_array_size(tmp_path: Path, monkeypatch: pytest.Monkey
 
 
 def test_config_requires_95th_percentile_and_safe_run_id(tmp_path: Path) -> None:
+    """Check that config requires 95th percentile and safe run ID."""
     bad_id = tmp_path / "a.yaml"
     bad_id.write_text("run_id: ../x\npercentiles: [95.0]\n", encoding="utf-8")
     with pytest.raises(ValueError):

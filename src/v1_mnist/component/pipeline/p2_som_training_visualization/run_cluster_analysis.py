@@ -31,6 +31,7 @@ from src.v1_mnist.component.pipeline.common import (  # noqa: E402
 
 
 def main() -> None:
+    """Run the cluster analysis of the trained SOM, unless the results exist (command-line entry point)."""
     parser = base_parser("Cluster analysis of the trained SOM.", SOM_CONFIG)
     args = parser.parse_args()
 

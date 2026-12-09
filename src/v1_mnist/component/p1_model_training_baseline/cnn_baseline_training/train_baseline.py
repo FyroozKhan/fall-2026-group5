@@ -1,3 +1,5 @@
+"""Train the LeNet-5 baseline, keep the best validation checkpoint, evaluate it on the test split and record the run."""
+
 from __future__ import annotations
 
 import argparse
@@ -38,6 +40,7 @@ from src.v1_mnist.component.p1_model_training_baseline.cnn_baseline_training.run
 
 
 def _package_version(name: str) -> str:
+    """Return the installed version of a package, or "not installed"."""
     try:
         return version(name)
     except PackageNotFoundError:
@@ -45,6 +48,7 @@ def _package_version(name: str) -> str:
 
 
 def _git_commit() -> str:
+    """Return the current git commit hash, or "unknown" outside a git checkout."""
     try:
         result = subprocess.run(["git", "rev-parse", "HEAD"], cwd=PROJECT_ROOT,
                                 capture_output=True, text=True, check=True)
@@ -54,6 +58,7 @@ def _git_commit() -> str:
 
 
 def _relative(path: Path) -> str:
+    """Return ``path`` relative to the project root when possible, as a POSIX string."""
     resolved = path.resolve()
     try:
         return resolved.relative_to(PROJECT_ROOT).as_posix()
@@ -266,6 +271,7 @@ def train_baseline(
 
 
 def main() -> None:
+    """Train the LeNet-5 baseline named in the config (command-line entry point)."""
     parser = argparse.ArgumentParser(description="Train the LeNet-5 baseline on the dataset named in the config")
     parser.add_argument(
         "--config",

@@ -162,6 +162,7 @@ def analyze(
 def write_csv(path: Path, header: list[str], rows: list[list[Any]]) -> None:
     """Write a small CSV; NaN and None become empty cells. Never overwrites."""
     def cell(value: Any) -> Any:
+        """Return an empty string for missing values, else the value unchanged."""
         return "" if value is None or (isinstance(value, float) and np.isnan(value)) else value
 
     with path.open("x", newline="", encoding="utf-8") as stream:

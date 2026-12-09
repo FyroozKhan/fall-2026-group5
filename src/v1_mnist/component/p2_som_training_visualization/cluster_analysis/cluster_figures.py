@@ -167,6 +167,7 @@ def attempt_class_composition_plots(
 
 
 def parse_args() -> argparse.Namespace:
+    """Parse the command-line arguments of the cluster-analysis figures."""
     parser = argparse.ArgumentParser(
         description="Cluster-analysis figures for the selected SOM."
     )
@@ -180,6 +181,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> None:
+    """Draw the cluster-analysis figures for the selected SOM (command-line entry point)."""
     args = parse_args()
     config, model_name = load_config_and_model_name(args.config, args.model_name, REPO_ROOT)
 

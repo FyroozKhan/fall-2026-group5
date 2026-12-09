@@ -1,10 +1,10 @@
-from __future__ import annotations
-
 """Train and evaluate NNSOM on frozen CNN embeddings (v1: LeNet-5 on MNIST; dataset and model facts from the config).
 
 All generated artifacts are written below outputs/v1_mnist/p2_som_training_visualization/som_nnsom_training through the
 paths declared in som.yaml.
 """
+
+from __future__ import annotations
 
 import argparse
 import json
@@ -43,6 +43,7 @@ from src.v1_mnist.component.utils.logging import setup_logger
 
 
 def parse_args() -> argparse.Namespace:
+    """Parse the command-line arguments of SOM training."""
     parser = argparse.ArgumentParser(
         description="Train NNSOM on frozen CNN embeddings (dataset and model from the config)."
     )
@@ -124,6 +125,7 @@ def train_som_pipeline(
         raise ValueError("Leakage protection violation: test data cannot be used for selection.")
 
     def resolve_path(p: str | Path) -> Path:
+        """Resolve ``p`` against the repository root unless it is already absolute."""
         path = Path(p)
         return path if path.is_absolute() else (REPO_ROOT / path).resolve()
 
@@ -359,6 +361,7 @@ def train_som_pipeline(
 
 
 def main() -> None:
+    """Train the SOM named in the config (command-line entry point)."""
     args = parse_args()
     train_som_pipeline(
         config_path=args.config,

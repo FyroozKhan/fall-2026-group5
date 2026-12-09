@@ -11,6 +11,7 @@ FASHION = InDistribution("fashion_mnist", "Fashion-MNIST", "class")
 
 
 def test_svhn_transform_is_grey_for_one_channel_and_colour_for_three() -> None:
+    """Check that SVHN transform is grey for one channel and colour for three."""
     pytest.importorskip("torchvision")
     from torchvision import transforms
 
@@ -19,6 +20,7 @@ def test_svhn_transform_is_grey_for_one_channel_and_colour_for_three() -> None:
     )
 
     def has_grey(transform: object) -> bool:
+        """Return True if the transform converts images to grayscale."""
         return any(isinstance(step, transforms.Grayscale) for step in transform.transforms)
 
     assert has_grey(image_transform("svhn", (28, 28)))  # the MNIST default, unchanged
@@ -29,6 +31,7 @@ def test_svhn_transform_is_grey_for_one_channel_and_colour_for_three() -> None:
 
 
 def test_norm_dependence_keys_follow_the_dataset() -> None:
+    """Check that norm dependence keys follow the dataset."""
     pytest.importorskip("scipy")
     from src.v1_mnist.component.p3_novelty_detection.novelty_benchmark.qe_norm_dependence import (
         analyze,
@@ -49,6 +52,7 @@ def test_norm_dependence_keys_follow_the_dataset() -> None:
 
 
 def test_landing_profile_and_top_neurons_name_the_dataset_class() -> None:
+    """Check landing profile and top neurons name the dataset class."""
     from src.v1_mnist.component.p3_novelty_detection.u_matrix_analysis.svhn_som_overlay import (
         class_landing_profile,
         top_missed_neurons,
@@ -64,6 +68,7 @@ def test_landing_profile_and_top_neurons_name_the_dataset_class() -> None:
 
 
 def test_unified_budget_key_follows_the_dataset() -> None:
+    """Check that unified budget key follows the dataset."""
     pytest.importorskip("torch")
     from src.v1_mnist.component.p3_novelty_detection.novelty_benchmark.unified_novelty_benchmark import (
         training_budget,
@@ -74,6 +79,7 @@ def test_unified_budget_key_follows_the_dataset() -> None:
 
 
 def test_qe_u_matrix_summary_names_the_dataset() -> None:
+    """Check QE U-matrix summary names the dataset."""
     from src.v1_mnist.component.p3_novelty_detection.u_matrix_analysis.run_qe_u_matrix import (
         evaluate_validation,
     )

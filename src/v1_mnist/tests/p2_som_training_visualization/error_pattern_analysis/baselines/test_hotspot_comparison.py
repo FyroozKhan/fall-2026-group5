@@ -1,3 +1,5 @@
+"""Tests for the hotspot comparison of the SOM against the baseline partitions."""
+
 from __future__ import annotations
 
 import json
@@ -20,6 +22,7 @@ CFG = RobustnessSettings(n_splits=5, n_permutations=5, min_errors=5, split_seed_
 
 
 def _toy() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Build a small toy dataset for the test."""
     rng = np.random.default_rng(0)
     cells = rng.integers(0, 10, 1000)
     labels = rng.integers(0, 3, 1000)
@@ -28,12 +31,14 @@ def _toy() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
 
 
 def test_hotspots_catch_more_errors_than_their_share_of_images() -> None:
+    """Check that hotspots catch more errors than their share of images."""
     cells, errors, _ = _toy()
     shares = hotspot_shares(cells, errors, 10, CFG)
     assert shares["mean_error_share_in_hotspots"] > 2 * shares["mean_image_share_in_hotspots"]
 
 
 def test_analyse_partition_uses_the_project_statistics() -> None:
+    """Check that analyse partition uses the project statistics."""
     cells, errors, labels = _toy()
     result = analyse_partition(cells, errors, labels, 10, 3, CFG)
     assert result["hotspot_concentration_held_out"]["median_ratio"] > 1.5
@@ -41,6 +46,7 @@ def test_analyse_partition_uses_the_project_statistics() -> None:
 
 
 def test_reproduction_check_detects_a_mismatch(tmp_path: Path) -> None:
+    """Check that reproduction check detects a mismatch."""
     cells, errors, labels = _toy()
     result = analyse_partition(cells, errors, labels, 10, 3, CFG)
     reference = tmp_path / "ref.json"
@@ -51,7 +57,9 @@ def test_reproduction_check_detects_a_mismatch(tmp_path: Path) -> None:
 
 
 def test_summarize_seeds_gives_median_and_range() -> None:
+    """Check that summarize seeds gives median and range."""
     def seed_result(ratio: float) -> dict:
+        """Build the saved result of one seed with the given concentration ratio."""
         return {"hotspot_concentration_held_out": {"median_ratio": ratio, "chance_median_ratio": 1.0, "p_value_vs_chance": 0.005},
                 "hotspot_shares": {"mean_image_share_in_hotspots": 0.04, "mean_error_share_in_hotspots": 0.2}}
     summary = summarize_seeds({0: seed_result(4.0), 1: seed_result(6.0), 2: seed_result(5.0)})

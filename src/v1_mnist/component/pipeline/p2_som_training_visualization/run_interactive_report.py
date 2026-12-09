@@ -26,6 +26,7 @@ from src.v1_mnist.component.pipeline.common import (  # noqa: E402
 
 
 def main() -> None:
+    """Build the interactive HTML report for the trained SOM (command-line entry point)."""
     parser = base_parser("Interactive HTML report for the trained SOM.", SOM_CONFIG)
     parser.add_argument("--split", choices=["train", "val"], default=None,
                         help="Split used for the detail panel (default: from the config).")

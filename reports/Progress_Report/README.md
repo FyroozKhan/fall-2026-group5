@@ -2,4 +2,4 @@
 
 This directory tracks the chronological weekly progress and milestones of the whole project (MNIST and Fashion-MNIST):
 
-- `Progress_Report_2026-12-05.md`: weekly logs from Week 1 to Week 15 (CNN baseline, SOM training and analysis, novelty detection, guided retraining, Fashion-MNIST, paper writing) and the plan to the final presentation on 2026-12-08.
+- `Progress_Report_2026-12-08.md`: weekly logs from Week 1 to Week 16 (CNN baseline, SOM training and analysis, novelty detection, guided retraining, Fashion-MNIST, paper writing, code release) up to the final presentation on 2026-12-08.

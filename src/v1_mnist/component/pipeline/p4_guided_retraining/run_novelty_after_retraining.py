@@ -33,6 +33,7 @@ LOGGER = logging.getLogger("v1_mnist.novelty_after_retraining")
 
 
 def main() -> None:
+    """Run one stage of novelty detection after retraining (command-line entry point)."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--config", default=DEFAULT_CONFIG)
     parser.add_argument("--stage", choices=("score", "compare"), required=True)

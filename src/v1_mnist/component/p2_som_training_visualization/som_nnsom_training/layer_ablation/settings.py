@@ -32,6 +32,7 @@ class SomRecipe:
 
     @property
     def num_neurons(self) -> int:
+        """Number of cells on the grid."""
         return self.grid_height * self.grid_width
 
 
@@ -66,34 +67,42 @@ class AblationSettings:
     dataset: DatasetSpec = DatasetSpec()   # dataset and network input size (Phase 1 config)
 
     def folder(self, kind: str) -> Path:
+        """Sub-folder of the run for one kind of output (embeddings, metrics, ...)."""
         return self.output_dir / kind
 
     def embedding_path(self, layer: str, split: str) -> Path:
+        """Path of the saved embeddings of one layer and split."""
         return self.folder("embeddings") / layer / f"{split}_features.npy"
 
     def metrics_path(self, layer: str, seed: int) -> Path:
+        """Path of the metrics file of one layer and SOM seed."""
         return self.folder("metrics") / f"{cell_name(layer, seed)}.json"
 
     @property
     def inputs_path(self) -> Path:
+        """Path of the input record (hashes of the inputs)."""
         return self.output_dir / "metadata" / "inputs.json"
 
     @property
     def extraction_path(self) -> Path:
+        """Path of the embedding-extraction record."""
         return self.folder("embeddings") / "extraction.json"
 
 
 def cell_name(layer: str, seed: int) -> str:
+    """Name of one ablation cell, e.g. ``fc1_seed3``."""
     return f"{layer}_seed{seed}"
 
 
 def run_id_for(name: str, recipe: SomRecipe, seeds: int, revision: str) -> str:
+    """Run ID of the feature-layer ablation, built from the SOM recipe and the number of seeds."""
     base = (f"{name}_som{recipe.grid_height}x{recipe.grid_width}_nb{recipe.init_neighborhood}"
             f"_ep{recipe.epochs}_seeds{seeds}")
     return base + (f"_{revision}" if revision else "")
 
 
 def _yaml(path: Path) -> dict[str, Any]:
+    """Read a YAML file into a dict."""
     return yaml.safe_load(path.read_text(encoding="utf-8"))
 
 

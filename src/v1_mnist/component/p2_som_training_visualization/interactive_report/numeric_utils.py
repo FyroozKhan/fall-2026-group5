@@ -40,6 +40,7 @@ def clean_values(values: ArrayLike, decimals: int = 4, sig: int | None = None) -
     out = arr.tolist()
 
     def fix(v: object) -> object:
+        """Replace NaN and infinite numbers by None, recursively inside lists."""
         if isinstance(v, list):
             return [fix(x) for x in v]
         return None if (v is None or not math.isfinite(v)) else v

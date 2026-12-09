@@ -33,6 +33,7 @@ LOGGER = logging.getLogger("v1_mnist.feature_layer_ablation")
 
 
 def main() -> None:
+    """Run one stage of the feature-layer ablation (command-line entry point)."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--config", default=DEFAULT_CONFIG)
     parser.add_argument("--stage", choices=("extract", "som", "compare"), required=True)

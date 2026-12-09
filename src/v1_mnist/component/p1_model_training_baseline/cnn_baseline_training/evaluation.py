@@ -1,3 +1,5 @@
+"""Evaluate the CNN on a split: accuracy, per-class report and confusion matrix."""
+
 from __future__ import annotations
 
 from typing import Any, Mapping

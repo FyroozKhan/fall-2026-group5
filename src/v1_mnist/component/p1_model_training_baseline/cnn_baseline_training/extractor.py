@@ -1,3 +1,5 @@
+"""Forward-hook feature extractor, and helpers to save and load embeddings."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -11,6 +13,7 @@ class FeatureExtractor:
     """Capture one module's output while retaining sample-level metadata."""
 
     def __init__(self, model: torch.nn.Module, layer_name: str) -> None:
+        """Register a forward hook on ``layer_name`` of ``model`` to collect its outputs."""
         self.model = model
         self.layer_name = layer_name
         self.features: list[np.ndarray] = []
@@ -40,6 +43,7 @@ class FeatureExtractor:
         confidence_all: list[np.ndarray] = []
 
         def hook(_module: Any, _inputs: Any, output: torch.Tensor) -> None:
+            """Store a detached CPU copy of the layer's output for the current batch."""
             self.features.append(output.detach().cpu().numpy())
 
         hook_handle = self._layer.register_forward_hook(hook)

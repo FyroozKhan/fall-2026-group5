@@ -33,6 +33,7 @@ from src.v1_mnist.component.p1_model_training_baseline.cnn_baseline_training.run
 
 
 def main() -> None:
+    """Train the LeNet-5 baseline and extract its embeddings, unless the results exist (command-line entry point)."""
     parser = base_parser("CNN baseline training: train LeNet-5 and extract embeddings.", CNN_CONFIG)
     args = parser.parse_args()
 

@@ -1,3 +1,5 @@
+"""Tests for the error-detection scores of the SOM cells and the baselines (AUROC, bootstrap)."""
+
 from __future__ import annotations
 
 import numpy as np
@@ -11,6 +13,7 @@ from src.v1_mnist.component.p2_som_training_visualization.error_pattern_analysis
 
 
 def _toy_data() -> tuple[np.ndarray, np.ndarray]:
+    """Build toy cells and errors, with the errors only in cells 0 and 1."""
     rng = np.random.default_rng(1)
     cells = rng.integers(0, 10, 600)
     errors = (cells < 2) & (rng.random(600) < 0.5)  # errors live in cells 0 and 1
@@ -18,6 +21,7 @@ def _toy_data() -> tuple[np.ndarray, np.ndarray]:
 
 
 def test_cell_error_scores_use_fit_rates_and_fall_back_for_unseen_cells() -> None:
+    """Check that cell error scores use fit rates and fall back for unseen cells."""
     cells = np.array([0, 0, 1, 1, 2])
     errors = np.array([1.0, 0.0, 0.0, 0.0, 1.0])
     scores = cell_error_scores(cells, errors, np.array([0, 1, 2, 3]), np.array([4]), num_cells=3)
@@ -25,6 +29,7 @@ def test_cell_error_scores_use_fit_rates_and_fall_back_for_unseen_cells() -> Non
 
 
 def test_error_cells_beat_a_constant_score_and_a_perfect_score_scores_one() -> None:
+    """Check that error cells beat a constant score and a perfect score scores one."""
     cells, errors = _toy_data()
     perfect = errors.astype(float)
     out = half_split_detection({"cells": [cells]}, {"perfect": perfect, "constant": np.zeros(600)},
@@ -36,6 +41,7 @@ def test_error_cells_beat_a_constant_score_and_a_perfect_score_scores_one() -> N
 
 
 def test_bootstrap_is_repeatable_and_contains_the_point_estimate() -> None:
+    """Check that bootstrap is repeatable and contains the point estimate."""
     cells, errors = _toy_data()
     score = (cells < 2).astype(float) + 0.01 * np.random.default_rng(2).random(600)
     first = bootstrap_auroc(errors, {"s": score}, resamples=50, seed=5)["s"]
@@ -45,5 +51,6 @@ def test_bootstrap_is_repeatable_and_contains_the_point_estimate() -> None:
 
 
 def test_summarize_reports_mean_and_percentile_range() -> None:
+    """Check that summarize reports mean and percentile range."""
     summary = summarize(np.arange(101, dtype=float))
     assert summary["mean"] == 50.0 and summary["lower"] == 2.5 and summary["upper"] == 97.5

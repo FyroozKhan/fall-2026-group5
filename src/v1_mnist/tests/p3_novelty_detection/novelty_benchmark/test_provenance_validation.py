@@ -8,6 +8,7 @@ from src.v1_mnist.component.utils import shared_provenance
 
 
 def test_rejects_noncanonical_input_path() -> None:
+    """Check that it rejects noncanonical input path."""
     manifest = shared_provenance.load_manifest()
     inputs = dict(manifest["inputs"])
     inputs["checkpoint"] = "incorrect/checkpoint.pth"
@@ -24,6 +25,7 @@ def test_rejects_noncanonical_input_path() -> None:
     reason="Frozen Phase 3 DVC inputs unavailable in this checkout",
 )
 def test_rejects_incorrect_input_hash(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Check that it rejects incorrect input hash."""
     manifest = shared_provenance.load_manifest()
     monkeypatch.setattr(
         shared_provenance, "sha256_file", lambda path: "0" * 64

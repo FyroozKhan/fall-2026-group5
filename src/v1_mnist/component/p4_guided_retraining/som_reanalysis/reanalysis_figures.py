@@ -87,6 +87,7 @@ def plot_cka(cka: dict[str, Any], path: Path) -> Path:
 
 
 def make_figures(settings: ReanalysisSettings, results: dict[str, Any]) -> list[Path]:
+    """Draw the re-analysis figures (map measures, purity maps, embedding similarity) and return their paths."""
     folder = settings.folder("figures")
     return [
         plot_measures(results["table"], settings, folder / "map_measures_by_arm.pdf"),

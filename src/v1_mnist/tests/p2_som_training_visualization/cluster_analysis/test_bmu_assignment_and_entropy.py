@@ -14,7 +14,9 @@ from src.v1_mnist.component.utils.stats import normalized_entropy
 
 class TestBMUAssignmentAndEntropy(unittest.TestCase):
 
+    """Tests for BMU assignment and entropy."""
     def test_entropy_pure_neuron_is_zero(self) -> None:
+        """Check that entropy pure neuron is zero."""
         counts = np.zeros(10, dtype=int)
         counts[3] = 25
 
@@ -25,6 +27,7 @@ class TestBMUAssignmentAndEntropy(unittest.TestCase):
         )
 
     def test_entropy_uniform_neuron_is_one(self) -> None:
+        """Check that entropy uniform neuron is one."""
         counts = np.ones(10, dtype=int)
 
         self.assertAlmostEqual(
@@ -34,6 +37,7 @@ class TestBMUAssignmentAndEntropy(unittest.TestCase):
         )
 
     def test_native_coordinate_payload_allows_staggered_grid(self) -> None:
+        """Check native coordinate payload allows staggered grid."""
         coordinates = np.zeros((2, 400), dtype=float)
 
         # Mimic a staggered topology: alternating rows use
@@ -88,6 +92,7 @@ class TestBMUAssignmentAndEntropy(unittest.TestCase):
         )
 
     def test_reconstruct_assignments(self) -> None:
+        """Check reconstruct assignments."""
         clusters = [
             np.array([0, 2]),
             np.array([1]),

@@ -1,5 +1,5 @@
 % Journal paper for Neurocomputing (Elsevier), elsarticle template.
-% Source of the numbers: reports/Latex_report/v1_mnist_fashion_mnist_report/Final_report.tex and outputs/.
+% Source of the numbers: reports/Latex_report/Final_Report/Final_report.tex and outputs/.
 % Build: pdflatex, bibtex, pdflatex, pdflatex.
 
 \documentclass[preprint,review,12pt]{elsarticle}
@@ -83,7 +83,7 @@ The main contributions of this paper are as follows.
   \item A reusable pipeline (CNN $\rightarrow$ embeddings $\rightarrow$ SOM $\rightarrow$ error analysis, novelty detection and guided retraining) that runs without modification on both datasets.
   \item Evidence that classification errors concentrate in regions where classes overlap on the map, on both datasets and for three grid sizes, well beyond chance.
   \item A controlled comparison with simple baselines, which shows that, in our experiments, the network's own confidence detected errors and far out-of-distribution inputs better than the map, and that k-means clustering located errors about as well as the SOM.
-  \item Two settings in which the SOM was useful: it scored higher than the network's confidence, on average, on unseen clothing classes (although the nearest-neighbor distance scored higher still), and on MNIST the training images it selected, once augmented, were followed by fewer errors in the affected regions (although least-confident images did about as well, and the gain over random images is not significant across seeds).
+  \item The SOM was useful in two settings. It scored higher than the network's confidence, on average, on unseen clothing classes (although the nearest-neighbor distance scored higher still). On MNIST, the training images that it selected, once augmented, were followed by fewer errors in the affected regions (although least-confident images did about as well, and the gain over random images is not significant across seeds).
 \end{itemize}
 
 The remainder of this paper is organized as follows. Section~\ref{sec:related} reviews related work. Section~\ref{sec:method} describes the pipeline and the experimental protocol. Section~\ref{sec:results} reports what works, what does not and what works best. Section~\ref{sec:discussion} explains the results and states the limitations, and Section~\ref{sec:conclusion} concludes the paper.
@@ -406,7 +406,7 @@ Energy & 0.927 & 0.783 \\
 Mahalanobis distance & 0.927 & 0.823 \\
 Nearest-neighbor distance & \textbf{0.966} & \textbf{0.842} \\
 QE minus max-softmax (95\% interval) & $-0.032$ ($-0.095$, $+0.032$) & $+0.046$ ($+0.034$, $+0.057$) \\
-QE minus nearest neighbor (95\% interval) & $-0.054$ ($-0.084$, $-0.024$) & $-0.048$ ($-0.071$, $-0.026$) \\ \bottomrule
+QE minus nearest-neighbor (95\% interval) & $-0.054$ ($-0.084$, $-0.024$) & $-0.048$ ($-0.071$, $-0.026$) \\ \bottomrule
 \end{tabular}
 
 \par\vspace{3pt}
@@ -485,7 +485,7 @@ Training a new SOM on each retrained network, SOM guidance changes the SVHN QE A
 \includegraphics[viewport=0 2 264 202,clip,width=0.47\linewidth]{mnist_p4_map_measures_by_arm.pdf}\\[1pt]
 \includegraphics[viewport=264 2 522 202,clip,width=0.47\linewidth]{mnist_p4_map_measures_by_arm.pdf}\hfill
 \includegraphics[viewport=522 2 785 202,clip,width=0.47\linewidth]{mnist_p4_map_measures_by_arm.pdf}
-\caption{Measures of the new SOMs trained on the retrained MNIST networks, on validation images. Each dot is one CNN seed, the black bar is the mean over seeds, and the dashed line is the original (Phase~2) map. The arms are normal training (standard, CF1), SOM-guided augmentation (augmented\_som, CF2) and random augmentation (augmented\_random). The six panels are cut from one figure produced by the project code and enlarged for reading; their content is unchanged.}
+\caption{Measures of the new SOMs trained on the retrained MNIST networks, on validation images. Each dot is one CNN seed, the black bar is the mean over seeds, and the dashed line is the original (Phase~2) map. The arms are normal training (standard, CF1), SOM-guided augmentation (augmented\_som, CF2) and random augmentation (augmented\_random). The six panels are cut from one figure produced by our code and enlarged for reading; their content is unchanged.}
 \label{fig:reanalysis}
 \end{figure}
 
@@ -587,7 +587,7 @@ Accuracy and the confusion matrix indicate how many errors occur and between whi
   \item SVHN is the only out-of-distribution dataset and it differs mainly in embedding length, also after retraining. The near-novelty splits share images and classes, so their $t$-intervals may be too narrow, and the random draw left the classes unbalanced.
   \item The baseline comparison covers only the $15\times15$ map, and on MNIST it uses three k-means initializations per seed. The headline grid was not chosen by the selection rule, which was not stable (Section~\ref{sec:method}).
   \item In Phase 4 the hotspots are defined by the SOM, which favors the SOM-guided arms on hotspot error; the pools come from a single SOM; and five seeds can only resolve relatively large differences. All Fashion-MNIST settings were copied from MNIST by design, so the pool rule and the curriculum schedule were not adapted to a dataset with many more errors.
-  \item The study design called for strong augmentation of high-error regions, but the pre-training check limited the ranges, and on Fashion-MNIST the baseline network classified altered hotspot images almost as well as the originals (58.4\% against 59.1\%; 73.6\% against 80.5\% on MNIST), so the added copies were close to duplicates for the network.
+  \item The study design called for strong augmentation of high-error regions, but the pre-training check limited the ranges. On Fashion-MNIST the baseline network classified altered hotspot images almost as well as the originals (58.4\% against 59.1\%; 73.6\% against 80.5\% on MNIST). The added copies were therefore close to duplicates for the network.
   \item A curriculum ordered by the network's confidence failed in the same way (MNIST hotspot error 22.6\%, against 21.4\% for the SOM order and 12.2\% for random order; Fashion-MNIST 50.0\%, 51.8\% and 42.1\%; Table~\ref{tab:retraining}), so C2 is largely failed by construction. The pacing rule (10\% more of the pool every 5 epochs) can also be read as the share of hard images in the training mix, under which the whole MNIST pool (8.6\% of the training set) would be used from the start.
   \item Many criteria and secondary comparisons were tested without a correction for multiple testing; only A1 was named primary in advance.
   \item The validation set was also used to select the network checkpoint. No analysis was added after the test evaluation apart from the ones labeled exploratory.
@@ -627,7 +627,7 @@ The authors thank the other authors of the NNSOM library (see \url{https://amir-
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{hotspot_examples_mnist_large.pdf}
-\caption{MNIST: one representative misclassification from each of the 11 hotspot cells (the validation error farthest from its cell), with its cell number, the network's confidence, and its true class $\rightarrow$ predicted class. The images are the project's own; the labels were set at print size by a script written with Claude Sonnet 5.5 (Anthropic) and checked by the authors (Section~\ref{sec:method}).}
+\caption{MNIST: one representative misclassification from each of the 11 hotspot cells (the validation error farthest from its cell), with its cell number, the network's confidence, and its true class $\rightarrow$ predicted class. The images are our own; the labels were set at print size by a script written with Claude Sonnet 5.5 (Anthropic) and checked by the authors (Section~\ref{sec:method}).}
 \label{fig:hotspot_mnist}
 \end{figure}
 

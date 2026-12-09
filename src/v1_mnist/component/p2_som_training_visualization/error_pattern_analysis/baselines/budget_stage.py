@@ -44,6 +44,7 @@ CELL_METHODS = ("som_cell", "kmeans_cell")
 
 @dataclass(frozen=True)
 class BudgetSettings:
+    """Settings of the same-budget comparison of the error detectors, read from its config."""
     config_path: Path
     baselines_config: str
     run_id: str
@@ -53,6 +54,7 @@ class BudgetSettings:
 
 
 def load_budget_settings(config_path: str | Path | None, repo_root: Path) -> BudgetSettings:
+    """Read the same-budget config and the baseline run it builds on, and return its settings."""
     cfg_path = resolve_path(repo_root, config_path or DEFAULT_CONFIG)
     raw = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
     base, analysis = load_baseline_settings(raw["inputs"]["baselines_config"], repo_root)
@@ -75,6 +77,7 @@ def hotspot_shares(baseline: dict[str, Any]) -> dict[str, dict[str, float]]:
 
 
 def run_budget(settings: BudgetSettings, repo_root: Path) -> dict[str, Any]:
+    """Flag the same share of images with every detector, count the mistakes each one catches, and save the results."""
     results_path = settings.output_dir / "results.json"
     ensure_not_done(results_path)
     base, analysis = load_baseline_settings(settings.baselines_config, repo_root)
@@ -113,6 +116,7 @@ def run_budget(settings: BudgetSettings, repo_root: Path) -> dict[str, Any]:
 
 
 def _write_csv(path: Path, budgets: dict[str, Any]) -> None:
+    """Write the same-budget results (one row per budget and method) to a CSV file."""
     with path.open("w", newline="", encoding="utf-8") as handle:
         w = csv.writer(handle)
         w.writerow(["budget", "method", "image_share", "error_share", "error_share_low", "error_share_high", "ratio"])

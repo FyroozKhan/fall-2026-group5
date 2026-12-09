@@ -37,6 +37,7 @@ CHOICE_MEASURES = ("qe_nnsom", "te1", "te12")   # validation features only, neve
 
 
 def _done(settings: GridSettings, map_id: str) -> bool:
+    """Return True when a map and its matching record already exist; stop if only one of them does."""
     model, record = settings.models_dir / f"{map_id}.npz", settings.records_dir / f"{map_id}.json"
     if record.is_file():
         saved = json.loads(record.read_text(encoding="utf-8"))
@@ -92,6 +93,7 @@ def records(settings: GridSettings, stage: str) -> list[dict[str, Any]]:
 
 
 def run_tune(settings: GridSettings, data: dict[str, np.ndarray]) -> None:
+    """Train the tuning maps for every grid and candidate starting neighbourhood."""
     for grid in settings.grids:
         for nb in settings.candidates(grid):
             train_map(settings, data, "tune", grid, nb, None)
@@ -128,6 +130,7 @@ def run_choose(settings: GridSettings) -> dict[int, int]:
 
 
 def load_choice(settings: GridSettings) -> dict[int, int]:
+    """Read the starting neighbourhood chosen for each grid by the 'choose' stage."""
     if not settings.choice_path.is_file():
         raise FileNotFoundError(f"{settings.choice_path} is missing: run the 'choose' stage first.")
     return {int(k): int(v) for k, v in json.loads(settings.choice_path.read_text(encoding="utf-8")).items()}

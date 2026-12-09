@@ -36,6 +36,7 @@ def _digits(per_class: int = 30) -> tuple[np.ndarray, np.ndarray]:
 
 
 def test_trainer_uses_the_rows_of_each_epoch_and_learns() -> None:
+    """Check that trainer uses the rows of each epoch and learns."""
     x, y = _digits()
     rows = {0: np.arange(30), 1: np.arange(60), 2: np.arange(90)}
     hot = np.arange(len(y)) < 10
@@ -47,6 +48,7 @@ def test_trainer_uses_the_rows_of_each_epoch_and_learns() -> None:
 
 
 def test_trainer_without_hotspots_records_the_overall_accuracy_only() -> None:
+    """Check trainer without hotspots records the overall accuracy only."""
     x, y = _digits()
     every = np.arange(len(y))
     result = train_cnn(x, y, x, y, None, lambda _e: every, SETTINGS, seed=1, device=CPU)
@@ -55,6 +57,7 @@ def test_trainer_without_hotspots_records_the_overall_accuracy_only() -> None:
 
 
 def test_same_seed_gives_the_same_training() -> None:
+    """Check that same seed gives the same training."""
     x, y = _digits()
     every = np.arange(len(y))
     hot = np.arange(len(y)) < 10
@@ -64,6 +67,7 @@ def test_same_seed_gives_the_same_training() -> None:
 
 
 def test_predict_returns_a_digit_and_a_confidence_per_image() -> None:
+    """Check that predict returns a digit and a confidence per image."""
     from src.v1_mnist.component.p1_model_training_baseline.cnn_baseline_training.lenet5 import (
         LeNet5,
     )
@@ -75,6 +79,7 @@ def test_predict_returns_a_digit_and_a_confidence_per_image() -> None:
 
 
 def test_arm_run_saves_its_files_and_the_record_is_written_last(tmp_path: Path) -> None:
+    """Check that arm run saves its files and the record is written last."""
     data = make_data()
     settings = SimpleNamespace(
         run_id="test_run", train=SETTINGS, checkpoints_dir=tmp_path / "checkpoints",

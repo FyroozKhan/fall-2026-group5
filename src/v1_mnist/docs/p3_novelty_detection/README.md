@@ -16,7 +16,7 @@ The held-out MNIST test split (the project's own 10,500-image split, not the off
 | U-Matrix analysis | [U-Matrix reproduction](u_matrix_analysis/U_MATRIX_REPRODUCTION.md) |
 | Novelty benchmark | [Consolidated evidence](novelty_benchmark/CONSOLIDATED_EVIDENCE.md), [why Isolation Forest and the autoencoder look odd on SVHN](novelty_benchmark/BASELINE_SCORE_ANALYSIS.md), [SVHN baseline diagnostic](novelty_benchmark/SVHN_BASELINE_DIAGNOSTIC.md) |
 | Held-out-class novelty (near novelty: train on 6 digits, the other 4 are novel; Review #5) | [Protocol](held_out_class_novelty/HELD_OUT_CLASS_NOVELTY_PROTOCOL.md) |
-| Report | `reports/Latex_report/v1_mnist_fashion_mnist_report/Final_report.tex` |
+| Report | `reports/Latex_report/Final_Report/Final_report.tex` |
 
 ## Implementation and configuration
 
@@ -51,9 +51,9 @@ random-control repeat differs from its original in six per-seed counts. Details 
 the [historical provenance audit](qe_novelty_detection/HISTORICAL_PROVENANCE_AUDIT.md).
 
 Each figure is the PDF a saved run wrote, copied by hand from the run's `pdf/` folder. The
-final report keeps one Phase 3 figure, the SVHN overlay
-(`reports/Latex_report/v1_mnist_fashion_mnist_report/fig/mnist_p3_svhn_som_overlay.pdf`, the same file as the
-`svhn_som_overlay.pdf` row below). The earlier stand-alone Phase 3 report, which also used the
+final report keeps one Phase 3 figure, the SVHN overlay, redrawn at print size for both datasets
+(`reports/Latex_report/Final_Report/fig/svhn_overlay_large.pdf`, drawn by `research_paper/scripts/paper_figures.py`
+from the saved tables of the `svhn_som_overlay` run in the row below; no value changed). The earlier stand-alone Phase 3 report, which also used the
 other four figures, is no longer in the working tree and stays in the git history; the table keeps
 the source run of every figure it used. The framework diagram and the GWU logo are not run outputs.
 

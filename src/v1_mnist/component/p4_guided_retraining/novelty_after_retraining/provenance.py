@@ -34,6 +34,7 @@ def current_inputs(settings: NoveltySettings) -> dict[str, Any]:
 
 
 def arm_and_seed(cell: str) -> tuple[str, int]:
+    """Split a cell name such as ``standard_seed3`` into its arm and seed."""
     arm, seed = cell.rsplit("_seed", 1)
     return arm, int(seed)
 

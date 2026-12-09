@@ -70,6 +70,7 @@ def endpoint_rows(settings: GridSettings, data: dict[str, np.ndarray], lowconf: 
 
 def summary(settings: GridSettings, rows: list[dict[str, float]],
             descriptive: dict[int, dict[str, dict[str, float]]], choice: dict[int, int]) -> dict[str, Any]:
+    """Summarise the grid comparison: per-grid means and ranges, the pre-registered contrasts and the descriptive table."""
     per_grid = {}
     for grid in settings.grids:
         per_grid[grid] = {}
@@ -108,6 +109,7 @@ def run_analyze(settings: GridSettings, data: dict[str, np.ndarray], choice: dic
             raise RuntimeError(f"{g}x{g}: {len(rs)} bootstrap maps, expected {settings.bootstrap_maps}.")
 
     def path(grid: int, nb: int, b: int) -> Path:
+        """Path of the saved map for one grid, starting neighbourhood and repeat."""
         return settings.models_dir / f"{boot_id(grid, nb, settings.epochs, b)}.npz"
 
     rows = endpoint_rows(settings, data, lowconf, choice, path)
@@ -163,6 +165,7 @@ def verify_saved_maps(settings: GridSettings, data: dict[str, np.ndarray]) -> di
                                         settings.expected["low_confidence_images"])
 
     def path(grid: int, nb: int, b: int) -> Path:
+        """Path of the reproduction map for one grid, starting neighbourhood and repeat."""
         return rep.map_path(grid, nb, settings.epochs, b)
 
     rows = endpoint_rows(settings, data, lowconf, choice, path)

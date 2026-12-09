@@ -1,3 +1,5 @@
+"""Tests for the fc2 feature extractor of the LeNet-5 baseline."""
+
 import numpy as np
 import torch
 from torch.utils.data import DataLoader, TensorDataset
@@ -7,12 +9,14 @@ from src.v1_mnist.component.p1_model_training_baseline.cnn_baseline_training.len
 
 
 def make_loader(n: int=20) -> DataLoader:
+    """Build a small loader of random 28x28 images and labels."""
     images = torch.randn(n, 1, 28, 28)
     labels = torch.randint(0, 10, (n,))
     return DataLoader(TensorDataset(images, labels), batch_size=10)
 
 
 def test_embedding_shape() -> None:
+    """Check embedding shape."""
     extractor = FeatureExtractor(LeNet5(num_classes=10).eval(), layer_name="fc2")
     features, labels, preds = extractor.extract(
         make_loader(), device=torch.device("cpu")
@@ -22,6 +26,7 @@ def test_embedding_shape() -> None:
 
 
 def test_embeddings_are_finite() -> None:
+    """Check that embeddings are finite."""
     extractor = FeatureExtractor(LeNet5(num_classes=10).eval(), layer_name="fc2")
     features, _, _ = extractor.extract(
         make_loader(), device=torch.device("cpu")
@@ -30,6 +35,7 @@ def test_embeddings_are_finite() -> None:
 
 
 def test_metadata_output() -> None:
+    """Check metadata output."""
     extractor = FeatureExtractor(LeNet5(num_classes=10).eval(), layer_name="fc2")
     features, labels, preds, ids, confidence, correct = extractor.extract(
         make_loader(),

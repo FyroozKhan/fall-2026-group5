@@ -57,6 +57,7 @@ from src.v1_mnist.component.utils.som_plotting import (
 
 
 def parse_args() -> argparse.Namespace:
+    """Parse the command-line arguments of the interactive SOM report."""
     parser = argparse.ArgumentParser(
         description="Interactive, self-contained HTML report for a trained SOM."
     )
@@ -85,6 +86,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def resolve_path(p: str | Path) -> Path:
+    """Resolve ``p`` against the repository root unless it is already absolute."""
     path = Path(p)
     return path if path.is_absolute() else (REPO_ROOT / path).resolve()
 
@@ -101,6 +103,7 @@ def as_split(s: EmbeddingSplit) -> dict:
 
 
 def main() -> None:
+    """Build the self-contained interactive HTML report for the selected SOM (command-line entry point)."""
     args = parse_args()
     warnings.simplefilter("ignore")
 

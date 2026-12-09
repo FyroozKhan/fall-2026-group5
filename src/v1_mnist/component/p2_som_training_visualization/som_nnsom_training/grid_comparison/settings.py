@@ -42,6 +42,7 @@ class Reproduction:
     retrain_auroc_tolerance: float
 
     def map_path(self, grid: int, nb: int, epochs: int, b: int) -> Path:
+        """Path of a reproduction map, built from the configured file-name pattern."""
         return self.maps_dir / self.model_pattern.format(grid=grid, nb=nb, epochs=epochs, b=b)
 
 
@@ -78,42 +79,52 @@ class GridSettings:
 
     @property
     def models_dir(self) -> Path:
+        """Folder holding the trained maps."""
         return self.output_dir / "models"
 
     @property
     def records_dir(self) -> Path:
+        """Folder holding one JSON record per trained map."""
         return self.output_dir / "records"
 
     @property
     def tables_dir(self) -> Path:
+        """Folder holding the result tables."""
         return self.output_dir / "tables"
 
     @property
     def inputs_path(self) -> Path:
+        """Path of the input record (hashes of the inputs)."""
         return self.output_dir / "metadata" / "inputs.json"
 
     @property
     def choice_path(self) -> Path:
+        """Path of the saved neighbourhood choice from the tuning stage."""
         return self.output_dir / "stage1_choice.json"
 
     @property
     def results_path(self) -> Path:
+        """Path of the run's results file."""
         return self.output_dir / "results.json"
 
     @property
     def figure_path(self) -> Path:
+        """Path of the results figure (PDF)."""
         return self.output_dir / "pdf" / "grid_comparison_results.pdf"
 
 
 def tune_id(grid: int, nb: int, epochs: int, seed: int) -> str:
+    """Run ID of a tuning map (grid, starting neighbourhood, epochs, seed)."""
     return f"tune_{grid}x{grid}_nb{nb}_ep{epochs}_s{seed}"
 
 
 def boot_id(grid: int, nb: int, epochs: int, b: int) -> str:
+    """Run ID of a comparison map (grid, starting neighbourhood, epochs, repeat)."""
     return f"boot_{grid}x{grid}_nb{nb}_ep{epochs}_b{b}"
 
 
 def _contrast(raw: dict[str, Any]) -> Contrast:
+    """Read one pre-registered contrast from the config, checking that its metric is known."""
     metric = str(raw["metric"])
     if metric not in METRICS:
         raise ValueError(f"Unknown metric {metric!r}; expected one of {METRICS}.")

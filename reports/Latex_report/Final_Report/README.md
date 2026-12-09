@@ -1,4 +1,4 @@
-# Combined capstone report: MNIST and Fashion-MNIST (`reports/Latex_report/v1_mnist_fashion_mnist_report/`)
+# Combined capstone report: MNIST and Fashion-MNIST (`reports/Latex_report/Final_Report/`)
 
 The formal capstone report for the whole project, on the theme of the project proposal
 (`proposals/Project_proposal.md`): *Post-Training Analysis and Novelty Detection Using Neural Network

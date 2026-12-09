@@ -1,3 +1,5 @@
+"""Extract the penultimate-layer (fc2) embeddings of every split with the trained LeNet-5, with sample IDs and SHA-256 checks."""
+
 from __future__ import annotations
 
 import argparse
@@ -231,6 +233,7 @@ def extract_embeddings(
 
 
 def main() -> None:
+    """Extract the embeddings of every split with the trained network (command-line entry point)."""
     parser = argparse.ArgumentParser(
         description="Extract deterministic, traceable LeNet-5 embeddings"
     )

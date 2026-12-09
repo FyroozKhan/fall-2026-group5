@@ -33,6 +33,7 @@ from src.v1_mnist.component.utils.retraining_summary import comparison_pairs
 
 
 def _write_idx(path: Path, magic: int, array: np.ndarray) -> None:
+    """Write an array in the IDX format of the MNIST files."""
     header = magic.to_bytes(4, "big") + len(array).to_bytes(4, "big")
     if magic == IMAGE_MAGIC:
         header += array.shape[1].to_bytes(4, "big") + array.shape[2].to_bytes(4, "big")
@@ -59,6 +60,7 @@ def tiny_mnist(tmp_path: Path) -> tuple[Path, Path]:
 
 
 def test_split_is_looked_up_by_saved_sample_ids(tiny_mnist: tuple[Path, Path]) -> None:
+    """Check that split is looked up by saved sample IDs."""
     data_root, emb = tiny_mnist
     train, val = load_train_val_images(data_root, emb)
     assert train.sample_ids.tolist() == [7, 0, 3, 9] and train.labels.tolist() == [7, 0, 3, 9]
@@ -68,6 +70,7 @@ def test_split_is_looked_up_by_saved_sample_ids(tiny_mnist: tuple[Path, Path]) -
 
 
 def test_wrong_data_folder_is_caught_by_the_label_check(tiny_mnist: tuple[Path, Path]) -> None:
+    """Check that wrong data folder is caught by the label check."""
     data_root, emb = tiny_mnist
     np.save(emb / "train_labels.npy", np.array([0, 0, 0, 0]))
     with pytest.raises(ValueError, match="differ from the saved labels"):
@@ -75,6 +78,7 @@ def test_wrong_data_folder_is_caught_by_the_label_check(tiny_mnist: tuple[Path, 
 
 
 def test_confusion_and_metrics_on_a_known_example() -> None:
+    """Check confusion and metrics on a known example."""
     y_true = np.array([0, 0, 1, 1, 2, 2])
     y_pred = np.array([0, 1, 1, 1, 2, 0])
     assert confusion(y_true, y_pred, 3).tolist() == [[1, 1, 0], [0, 2, 0], [1, 0, 1]]
@@ -88,6 +92,7 @@ def test_confusion_and_metrics_on_a_known_example() -> None:
 
 
 def test_paired_bootstrap_finds_a_clear_difference_and_not_a_null_one() -> None:
+    """Check that paired bootstrap finds a clear difference and not a null one."""
     a = np.zeros(400)
     b = np.zeros(400)
     b[:100] = 1.0  # b makes 100 more mistakes
@@ -100,6 +105,7 @@ def test_paired_bootstrap_finds_a_clear_difference_and_not_a_null_one() -> None:
 
 
 def test_seed_helpers() -> None:
+    """Check seed helpers."""
     errors = np.array([[1, 0, 0], [1, 1, 0]])
     assert seed_average_error(errors).tolist() == [1.0, 0.5, 0.0]
     assert seed_spread(np.array([1.0, 3.0]))["std"] == pytest.approx(1.4142135)
@@ -108,6 +114,7 @@ def test_seed_helpers() -> None:
 
 
 def test_comparison_pairs_pit_the_som_against_its_controls() -> None:
+    """Check that comparison pairs pit the SOM against its controls."""
     arms = (
         ArmSpec("standard", "standard"),
         ArmSpec("a_som", "augmentation", "som"),
@@ -123,6 +130,7 @@ def test_comparison_pairs_pit_the_som_against_its_controls() -> None:
 
 
 def test_paced_arms_are_compared_with_paced_controls_and_with_their_unpaced_twin() -> None:
+    """Check that paced arms are compared with paced controls and with their unpaced twin."""
     arms = (
         ArmSpec("standard", "standard"),
         ArmSpec("a_som", "augmentation", "som"),
@@ -137,6 +145,7 @@ def test_paced_arms_are_compared_with_paced_controls_and_with_their_unpaced_twin
 
 
 def test_stability_numbers_pick_out_falls_in_validation_accuracy() -> None:
+    """Check that stability numbers pick out falls in validation accuracy."""
     assert largest_drop(np.array([0.90, 0.95, 0.93, 0.96])) == pytest.approx(0.02)
     assert largest_drop(np.array([0.9, 0.95, 0.96])) == 0.0
     history = [
@@ -151,6 +160,7 @@ def test_stability_numbers_pick_out_falls_in_validation_accuracy() -> None:
 
 
 def _stamp_settings(tmp_path: Path, protocol_text: str, guard: float | None) -> SimpleNamespace:
+    """Write a protocol and config and return stamp settings that use them."""
     protocol = tmp_path / "protocol.md"
     protocol.write_text(protocol_text, encoding="utf-8")
     config = tmp_path / "config.yaml"
@@ -160,6 +170,7 @@ def _stamp_settings(tmp_path: Path, protocol_text: str, guard: float | None) -> 
 
 
 def test_stamp_refuses_open_items_and_an_empty_guard(tmp_path: Path) -> None:
+    """Check that stamp refuses open items and an empty guard."""
     with pytest.raises(ValueError, match="open items"):
         create_stamp(_stamp_settings(tmp_path, "Guard: [TBD]\n", 0.01))  # type: ignore[arg-type]
     with pytest.raises(ValueError, match="macro_f1_guard"):
@@ -167,6 +178,7 @@ def test_stamp_refuses_open_items_and_an_empty_guard(tmp_path: Path) -> None:
 
 
 def test_test_split_stays_closed_until_stamped_and_after_any_edit(tmp_path: Path) -> None:
+    """Check that test split stays closed until stamped and after any edit."""
     settings = _stamp_settings(tmp_path, "all fixed\n", 0.01)
     with pytest.raises(PermissionError, match="not frozen"):
         verify_stamp(settings)  # type: ignore[arg-type]
@@ -184,6 +196,7 @@ def test_test_split_stays_closed_until_stamped_and_after_any_edit(tmp_path: Path
 
 
 def test_the_fixed_evaluation_settings_are_in_the_config() -> None:
+    """Check that the fixed evaluation settings are in the config."""
     import yaml
 
     config = Path(__file__).resolve().parents[2] / "component" / "configs" / "retraining.yaml"

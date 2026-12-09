@@ -28,6 +28,7 @@ CURVES = (
 
 
 def _curve(history: list[dict[str, Any]], key: str) -> np.ndarray:
+    """Return one value of the training history (e.g. validation accuracy) per epoch."""
     return np.array([h[key] for h in history], dtype=float)
 
 

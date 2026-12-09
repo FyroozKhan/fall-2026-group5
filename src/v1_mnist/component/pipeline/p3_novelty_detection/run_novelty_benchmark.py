@@ -87,6 +87,7 @@ STEPS = [
 
 
 def main() -> None:
+    """Run the SVHN novelty benchmark steps (command-line entry point)."""
     run_phase3("Novelty benchmark", "SVHN novelty benchmark against the required baselines.", STEPS)
 
 

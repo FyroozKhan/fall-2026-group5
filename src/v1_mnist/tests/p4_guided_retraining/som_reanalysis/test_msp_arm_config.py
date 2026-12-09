@@ -11,10 +11,12 @@ CONFIGS = CODE_ROOT / "src/v1_mnist/component/configs"
 
 
 def _load(name: str) -> dict:
+    """Read one YAML config file."""
     return yaml.safe_load((CONFIGS / name).read_text(encoding="utf-8"))
 
 
 def test_only_the_run_name_arms_pairs_and_protocol_differ() -> None:
+    """Check that only the run name arms pairs and protocol differ."""
     primary, secondary = _load("som_reanalysis.yaml"), _load("som_reanalysis_msp_arm.yaml")
     assert secondary["run"]["name"] == "som_reanalysis_msp_arm" and secondary["run"]["revision"] == ""
     assert secondary["cells"]["arms"] == ["standard", "augmented_som", "augmented_msp"]

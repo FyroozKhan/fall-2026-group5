@@ -28,6 +28,7 @@ from src.v1_mnist.component.utils.logging import setup_logger  # noqa: E402
 
 
 def main() -> None:
+    """Build the hard-example pools and their controls (command-line entry point)."""
     parser = argparse.ArgumentParser(description="Hard example mining: SOM, max-softmax and random pools.")
     parser.add_argument("--config", default=DEFAULT_CONFIG)
     args = parser.parse_args()

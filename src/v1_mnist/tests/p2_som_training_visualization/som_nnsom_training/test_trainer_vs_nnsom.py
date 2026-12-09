@@ -19,6 +19,7 @@ from src.v1_mnist.component.p2_som_training_visualization.som_nnsom_training.tra
 
 
 def test_matches_nnsom_after_one_epoch() -> None:
+    """Check that it matches NNSOM after one epoch."""
     X = np.random.default_rng(0).normal(size=(300, 20))
     norm = MinMaxScaler((-1, 1)).fit(X).transform
     mine, hist = train_som_with_history(X, 4, 4, 3, 1, 10, norm, seed=42)

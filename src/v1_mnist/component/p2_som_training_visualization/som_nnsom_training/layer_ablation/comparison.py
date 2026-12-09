@@ -64,6 +64,7 @@ def compare(per_layer: dict[str, list[dict[str, Any]]], layers: tuple[str, str],
 
 
 def _write_tables(folder: Path, per_layer: dict[str, list[dict[str, Any]]], result: dict[str, Any]) -> None:
+    """Write the per-cell measures and the statements of the feature-layer ablation to CSV files."""
     folder.mkdir(parents=True, exist_ok=True)
     cols = (*STATEMENTS.values(), *REPORTED)
     with (folder / "cell_measures.csv").open("w", newline="", encoding="utf-8") as fh:

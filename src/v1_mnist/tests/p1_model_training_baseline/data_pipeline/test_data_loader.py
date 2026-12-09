@@ -1,3 +1,5 @@
+"""Tests for the MNIST data loaders: split sizes, image properties and class coverage."""
+
 from types import SimpleNamespace
 
 import numpy as np
@@ -7,6 +9,7 @@ from src.v1_mnist.component.p1_model_training_baseline.data_pipeline.image_datas
 
 
 def make_config() -> SimpleNamespace:
+    """Build a small config for the test."""
     return SimpleNamespace(
         paths=SimpleNamespace(data_root="../../All_Data"),
         dataset=SimpleNamespace(
@@ -26,6 +29,7 @@ def make_config() -> SimpleNamespace:
 
 @pytest.fixture(scope="session")
 def loaders() -> tuple:
+    """Build the train, validation and test loaders from the test config."""
     return get_dataloaders(
         make_config(),
         train_shuffle=False,
@@ -34,6 +38,7 @@ def loaders() -> tuple:
 
 
 def test_split_sizes(loaders: tuple) -> None:
+    """Check split sizes."""
     train, val, test, *_ = loaders
     assert [len(train.dataset), len(val.dataset), len(test.dataset)] == [
         49_000, 10_500, 10_500
@@ -41,6 +46,7 @@ def test_split_sizes(loaders: tuple) -> None:
 
 
 def test_image_properties(loaders: tuple) -> None:
+    """Check image properties."""
     train, *_ = loaders
     images, _ = next(iter(train))
     assert images.shape[1:] == (1, 28, 28)
@@ -49,5 +55,6 @@ def test_image_properties(loaders: tuple) -> None:
 
 
 def test_all_classes_present(loaders: tuple) -> None:
+    """Check all classes present."""
     *_, train_labels, _, _ = loaders
     assert np.array_equal(np.unique(train_labels), np.arange(10))

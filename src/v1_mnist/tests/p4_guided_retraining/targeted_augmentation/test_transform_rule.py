@@ -27,15 +27,18 @@ CHECKS = ROOT / "outputs/v1_fashion_mnist/p4_guided_retraining/targeted_augmenta
 
 
 def _transforms(config: Path) -> dict[str, float]:
+    """Read the augmentation ranges from a config."""
     return yaml.safe_load(config.read_text(encoding="utf-8"))["augmentation"]["transforms"]
 
 
 def _settings(tmp_path: Path, rule: dict[str, Any] | None) -> Any:
+    """Build settings with the MNIST ranges and, optionally, a check rule."""
     options = {"transforms": _transforms(MNIST), **({"transform_check": rule} if rule else {})}
     return SimpleNamespace(options=options, output_dir=tmp_path)
 
 
 def test_halving_twice_gives_the_ranges_fashion_mnist_uses() -> None:
+    """Check that halving twice gives the ranges Fashion-MNIST uses."""
     assert halved(_transforms(MNIST), 0) == pytest.approx(_transforms(MNIST))
     assert halved(_transforms(MNIST), 1) == pytest.approx(
         {"max_rotation_degrees": 5.0, "max_shift_pixels": 0.5, "min_zoom": 0.95, "max_zoom": 1.05, "max_shear_degrees": 4.0})
@@ -53,6 +56,7 @@ def test_the_recorded_fashion_mnist_checks_lead_the_rule_to_r3() -> None:
 
 
 def test_halving_stops_at_the_first_pass_and_after_the_allowed_number() -> None:
+    """Check that halving stops at the first pass and after the allowed number."""
     drops = iter([0.01])
     assert len(attempts_until_pass(_transforms(MNIST), 0.02, 2, lambda _t: next(drops))) == 1
     drops = iter([0.08, 0.03])
@@ -62,6 +66,7 @@ def test_halving_stops_at_the_first_pass_and_after_the_allowed_number() -> None:
 
 
 def test_training_uses_the_config_ranges_unless_halving_is_allowed(tmp_path: Path) -> None:
+    """Check that training uses the config ranges unless halving is allowed."""
     assert max_halvings(_settings(tmp_path, None)) == 0
     assert accepted_transforms(_settings(tmp_path, None)) == _transforms(MNIST)
     assert accepted_transforms(_settings(tmp_path, {"max_accuracy_drop": 0.02})) == _transforms(MNIST)

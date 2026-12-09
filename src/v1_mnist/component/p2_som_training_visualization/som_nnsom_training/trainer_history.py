@@ -33,6 +33,7 @@ class SOMTrainingHistory:
     neighborhood_radius: list[float]
 
     def to_dict(self) -> dict:
+        """Return the history as a plain dict (for saving to JSON)."""
         return asdict(self)
 
 

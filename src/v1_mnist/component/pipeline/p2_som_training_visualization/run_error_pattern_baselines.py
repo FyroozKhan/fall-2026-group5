@@ -38,6 +38,7 @@ from src.v1_mnist.component.utils.logging import setup_logger  # noqa: E402
 
 
 def main() -> None:
+    """Run one stage of the error-pattern baselines (command-line entry point)."""
     parser = argparse.ArgumentParser(description="Error pattern baselines (k-means, kNN impurity, max-softmax).")
     parser.add_argument("--config", default=DEFAULT_CONFIG)
     parser.add_argument("--stage", choices=["som", "kmeans", "final", "table", "all"], required=True)
