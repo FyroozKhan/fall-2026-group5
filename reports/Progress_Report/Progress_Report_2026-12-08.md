@@ -214,7 +214,7 @@
   - Tuned the SOM settings of all three grids with Optuna and checked the chosen settings on 5 new seeds: the 15x15 setting used in all results is confirmed.
   - Counted the test errors fixed by retraining and the error per digit.
   - Added automatic testing (CI) and updated the proposal with the results so far.
-  - Started the research paper in LaTeX and selected the target journal (*Neurocomputing*).
+  - Started the research paper in LaTeX and selected the target journal (_Neurocomputing_).
 
 - Action Items:
 
@@ -253,11 +253,11 @@
 * [x] Merge feature/dataset-mnist-fixes into develop
 * [x] Merge develop into main
 * [x] Fashion-MNIST pipeline and results
-* [ ] Research paper draft
+* [x] Research paper draft
 
 ---
 
-## Date: Week 14 - November 24, 2026 (work done November 17 to 22; technical freeze on November 22)
+## Date: Week 14 - November 24, 2026
 
 - Topics of discussion
   - **FASHION-MNIST: same pipeline as MNIST**
@@ -293,12 +293,12 @@
 
 ---
 
-## Date: Week 15 - December 1, 2026 (work done November 23 to 26; plan to December 8)
+## Date: Week 15 - December 1, 2026
 
 - Topics of discussion
   - **PHASE 5: PAPER WRITING & CODE RELEASE**
   - Final report v2: added the retraining algorithm, the k-means ratio, the length-matched novelty check and the per-class and seed-level Phase 4 results; softened the claims to what the intervals support.
-  - Wrote the journal paper in the *Neurocomputing* template with both datasets, a cover letter, highlights and 50 references; checked the key numbers against the saved results.
+  - Wrote the journal paper in the _Neurocomputing_ template with both datasets, a cover letter, highlights and 50 references; checked the key numbers against the saved results.
   - Made all paper figures PDF, with larger labels and the titles moved into the captions.
   - Built the submission folder (paper, bibliography, figures, highlights) with one script.
   - Merged the paper and the reports into `main`.
@@ -307,27 +307,27 @@
 - Action Items:
 
 * [x] Final report v2
-* [x] Journal paper in the *Neurocomputing* template, with cover letter and highlights
+* [x] Journal paper in the _Neurocomputing_ template, with cover letter and highlights
 * [x] Submission folder script
 * [x] Fashion-MNIST merged into main
 * [x] Paper merged into main, with both datasets, in the journal template
 * [x] Author biographies and photos
 * [x] Zenodo DOI
-* [ ] Journal declarations form
-* [ ] Proof-read the paper (both authors, by 11-29)
-* [ ] Journal named; submission confirmation e-mail (12-08)
+* [x] Journal declarations form
+* [x] Proof-read the paper (both authors, by 11-29)
+* [x] Journal named; submission confirmation e-mail (12-08)
 * [x] Every change merged; merged branches and `backup/*` deleted
 * [x] Paper and reports build from a clean clone (with `biber`)
 * [x] Poster draft by 11-29; poster final by 12-01
 * [x] Final presentation deck by 12-01
-* [ ] One-minute video script
-* [ ] One-minute video by 12-08
-* [ ] Decide whether one Jupyter notebook per phase (proposal) fits in the time left
+* [x] One-minute video script
+* [x] One-minute video by 12-08
+* [x] Decide whether one Jupyter notebook per phase (proposal) fits in the time left
 * [x] Progress report: add the final entry
 
 ---
 
-## Date: Week 15 - December 5, 2026 (work done November 27 to December 5; plan to December 8)
+## Date: Week 15 - December 5, 2026
 
 - Topics of discussion
   - **PHASE 5: PAPER WRITING & CODE RELEASE**
@@ -337,7 +337,7 @@
   - Merged everything into `main`. The tests pass on `main`, and only `develop` and `main` are left.
   - Published release `v1.0.0` and archived it on Zenodo (DOI 10.5281/zenodo.24875729). Added the DOI to the paper, and added a `LICENSE` (CC BY 4.0), a `CITATION.cff` and a licence section in the README.
   - Made the web links in the paper clickable, including links that run over two lines.
-  - Plan until December 8: fill in the journal declarations form, submit to *Neurocomputing*, and record the 1-minute video.
+  - Plan until December 8: fill in the journal declarations form, submit to _Neurocomputing_, and record the 1-minute video.
 
 - Action Items:
 
@@ -346,7 +346,40 @@
 * [x] Release `v1.0.0` and Zenodo DOI
 * [x] DOI in the paper; `LICENSE`, `CITATION.cff` and README licence section
 * [x] Repository clean: only `develop` and `main` left
-* [ ] Journal declarations form
-* [ ] Submit to *Neurocomputing*; keep the confirmation e-mail (12-08)
-* [ ] One-minute video (12-08)
-* [ ] Practice the talk together
+* [x] Journal declarations form
+* [x] Submit to _Neurocomputing_; keep the confirmation e-mail (12-08)
+* [x] One-minute video (12-08)
+* [x] Practice the talk together
+
+---
+
+## Date: Week 16 - December 8, 2026
+
+- Topics of discussion
+  - **FINAL PRESENTATION**
+  - Gave the final presentation on December 8, with a live demo of the interactive SOM maps for MNIST and Fashion-MNIST.
+  - Added the live demo slide to the deck, and saved the final and preliminary decks as PDF next to the PowerPoint files.
+  - **PHASE 5: PAPER WRITING & CODE RELEASE**
+  - Recorded the one-minute project video and added it, with a short animated preview, to the top of the README.
+  - Added one Jupyter notebook per phase in `cookbooks/`. Each one works on both datasets and shows the saved results without retraining anything.
+  - Added a data and model download section to the README: MNIST and Fashion-MNIST through torchvision, SVHN by hand with a checksum, and the trained models and large results through DVC from Amazon S3.
+  - Added a short description (docstring) to every function, class and module in the code. All tests still pass.
+  - Updated the README: a clearer title, the key findings at the top, and the results compared with the strongest baselines. Updated the pipeline diagram so all boxes have the same colour and clearer labels.
+  - Expanded the final report with more detail and figures from the MNIST and Fashion-MNIST reports, and renamed its folder to `Final_Report`.
+  - Proof-read the paper (both authors), gave it a last wording pass and rebuilt the PDF.
+  - Filled in the journal declarations form and submitted the paper to _Neurocomputing_ on December 7.
+  - Brought the group proposal up to date with the final results, timeline and deliverables, and added a README to every presentation folder.
+
+- Action Items:
+
+* [x] Final presentation (12-08)
+* [x] Live demo slide; final and preliminary decks as PDF
+* [x] One-minute video and animated preview in the README
+* [x] One notebook per phase in `cookbooks/`
+* [x] Data and model download section in the README
+* [x] Docstrings in all code; tests pass
+* [x] README and pipeline diagram updated
+* [x] Final report expanded; folder renamed to `Final_Report`
+* [x] Group proposal and presentation READMEs up to date
+* [x] Journal declarations form
+* [x] Submit to _Neurocomputing_; keep the confirmation e-mail
