@@ -297,59 +297,34 @@
 
 - Topics of discussion
   - **PHASE 5: PAPER WRITING & CODE RELEASE**
-  - Final report v2: added the retraining algorithm, the k-means ratio, the length-matched novelty check and the per-class and seed-level Phase 4 results; softened the claims to what the intervals support.
+  - Final report v2: added the retraining algorithm, the k-means ratio, the length-matched novelty check and the per-class and seed-level Phase 4 results; softened the claims to what the intervals support. Kept one final report; the MNIST and Fashion-MNIST final reports stay as the detail behind it, and `reports/README.md` says so.
   - Wrote the journal paper in the _Neurocomputing_ template with both datasets, a cover letter, highlights and 50 references; checked the key numbers against the saved results.
-  - Made all paper figures PDF, with larger labels and the titles moved into the captions.
+  - Revised the paper: clearer wording, redrawn figures, the algorithm boxes and the competing-interest statement. All figures are PDF, with larger labels and the titles moved into the captions, and the confusion matrices are two full-width figures.
   - Built the submission folder (paper, bibliography, figures, highlights) with one script.
-  - Merged the paper and the reports into `main`.
-  - Cleaned up the repo: removed the merged branches and the `backup/*` branches and tags.
+  - Made the final presentation, the 48x36 poster and the pipeline diagram, reviewed them and updated them after the paper revisions.
+  - Published release `v1.0.0` and archived it on Zenodo (DOI 10.5281/zenodo.24875729). Added the DOI to the paper with clickable web links, and added a `LICENSE` (CC BY 4.0), a `CITATION.cff` and a licence section in the README.
+  - Merged everything into `main`; the tests pass there. Cleaned up the repo: only `develop` and `main` are left.
+  - Plan until December 8: proof-read and submit the paper to _Neurocomputing_, record the one-minute video and practise the talk.
 
 - Action Items:
 
-* [x] Final report v2
+* [x] Final report v2; one final report kept
 * [x] Journal paper in the _Neurocomputing_ template, with cover letter and highlights
+* [x] Paper revised (wording, figures, algorithms, competing interest)
 * [x] Submission folder script
-* [x] Fashion-MNIST merged into main
-* [x] Paper merged into main, with both datasets, in the journal template
 * [x] Author biographies and photos
-* [x] Zenodo DOI
-* [x] Journal declarations form
-* [x] Proof-read the paper (both authors, by 11-29)
-* [x] Journal named; submission confirmation e-mail (12-08)
-* [x] Every change merged; merged branches and `backup/*` deleted
-* [x] Paper and reports build from a clean clone (with `biber`)
 * [x] Poster draft by 11-29; poster final by 12-01
-* [x] Final presentation deck by 12-01
-* [x] One-minute video script
-* [x] One-minute video by 12-08
-* [x] Decide whether one Jupyter notebook per phase (proposal) fits in the time left
-* [x] Progress report: add the final entry
-
----
-
-## Date: Week 15 - December 5, 2026
-
-- Topics of discussion
-  - **PHASE 5: PAPER WRITING & CODE RELEASE**
-  - Reviewed and merged the final presentation, the 48x36 poster and the pipeline diagram. Updated the deck and the poster after that.
-  - Revised the journal paper: clearer wording, redrawn figures, the algorithm boxes and the competing-interest statement. The confusion matrices are now two full-width figures.
-  - Kept one final report. The MNIST and Fashion-MNIST final reports stay as the detail behind it, and `reports/README.md` says so.
-  - Merged everything into `main`. The tests pass on `main`, and only `develop` and `main` are left.
-  - Published release `v1.0.0` and archived it on Zenodo (DOI 10.5281/zenodo.24875729). Added the DOI to the paper, and added a `LICENSE` (CC BY 4.0), a `CITATION.cff` and a licence section in the README.
-  - Made the web links in the paper clickable, including links that run over two lines.
-  - Plan until December 8: fill in the journal declarations form, submit to _Neurocomputing_, and record the 1-minute video.
-
-- Action Items:
-
-* [x] Final presentation, poster and pipeline diagram on `main`
-* [x] Paper revised and merged
-* [x] Release `v1.0.0` and Zenodo DOI
-* [x] DOI in the paper; `LICENSE`, `CITATION.cff` and README licence section
-* [x] Repository clean: only `develop` and `main` left
+* [x] Final presentation deck and pipeline diagram
+* [x] Release `v1.0.0` and Zenodo DOI; DOI in the paper
+* [x] `LICENSE`, `CITATION.cff` and README licence section
+* [x] Paper and reports build from a clean clone (with `biber`)
+* [x] Everything merged into `main`; only `develop` and `main` left
+* [x] Proof-read the paper (both authors)
 * [x] Journal declarations form
-* [x] Submit to _Neurocomputing_; keep the confirmation e-mail (12-08)
-* [x] One-minute video (12-08)
-* [x] Practice the talk together
+* [x] Submit to _Neurocomputing_; keep the confirmation e-mail
+* [x] One-minute video script and video
+* [x] Decide whether one Jupyter notebook per phase (proposal) fits in the time left
+* [x] Practise the talk together
 
 ---
 
