@@ -70,9 +70,28 @@ The same pipeline runs unchanged on **MNIST** and **Fashion-MNIST**.
 
 ## Pipeline
 
-<p align="center">
-  <img src="demo/project_pipeline/nnsom_project_pipeline.drawio.svg" alt="NNSOM project pipeline" width="85%">
-</p>
+```mermaid
+flowchart LR
+    D["MNIST / Fashion-MNIST split"] --> C["LeNet-5<br/>Train and evaluate"]
+    C --> F["Extract 84-D features"]
+    F --> S["Train 15×15 NNSOM"]
+
+    S --> E["Analyze clusters and error hotspots"]
+    E --> R["Select hard examples and matched controls"]
+    R --> T["Retrain CNNs; evaluate and build new SOMs"]
+
+    S --> V["Far novelty: SVHN on frozen CNN and SOM"]
+    V --> VC["Compare QE and U-matrix with baselines"]
+
+    D -.-> N["Five held-out-class splits"]
+    N --> NC["Near novelty: new CNN and SOM per split"]
+    NC --> NR["Score unseen classes and compare baselines"]
+
+    classDef lavender fill:#F4F1FA,stroke:#AB9BCF,color:#252A36;
+    classDef map fill:#F4F1FA,stroke:#AB9BCF,color:#252A36;
+    class D,C,F,E,R,T,V,VC,N,NC,NR lavender;
+    class S map;
+```
 
 ## Results
 
